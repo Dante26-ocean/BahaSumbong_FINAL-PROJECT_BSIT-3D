@@ -80,6 +80,7 @@ app.use(
       }
 
       // Permit only configured browser origins.
+
       if (allowedOrigins.has(origin)) {
         callback(null, true);
         return;
@@ -350,6 +351,40 @@ const reportPhotoViewRoutes =
 app.use(
   '/api/reports',
   reportPhotoViewRoutes(verifyFirebaseToken)
+);
+
+// =========================================
+// NEW: PROTECTED PROFILE PHOTO UPLOAD
+// =========================================
+
+// Allow approved residents to upload or
+// replace their own profile picture.
+//
+// POST /api/profile/photo
+
+const profilePhotoUploadRoutes =
+  require('./profile-photo-upload');
+
+app.use(
+  '/api/profile',
+  profilePhotoUploadRoutes(verifyFirebaseToken)
+);
+
+// =========================================
+// NEW: PROTECTED PROFILE PHOTO VIEWER
+// =========================================
+
+// Allow approved residents to securely
+// retrieve their own custom profile picture.
+//
+// GET /api/profile/photo
+
+const profilePhotoViewRoutes =
+  require('./profile-photo-view');
+
+app.use(
+  '/api/profile',
+  profilePhotoViewRoutes(verifyFirebaseToken)
 );
 
 // =========================================
