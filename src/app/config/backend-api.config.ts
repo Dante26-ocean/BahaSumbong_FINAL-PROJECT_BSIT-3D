@@ -1,25 +1,37 @@
+// Local Node.js backend
+ const LOCAL_BACKEND_URL =
+   'http://127.0.0.1:3000';
 
-/**
- * BahaSumbong Backend API Configuration
- *
- * Local development backend:
- * http://127.0.0.1:3000
- *
- * The URL will be updated when the backend
- * is deployed to an HTTPS hosting service.
- */
+ // Deployed Render backend
+ const PRODUCTION_BACKEND_URL =
+   'https://bahasumbong-backend.onrender.com';
 
-export const BACKEND_API_BASE_URL =
-  'http://127.0.0.1:3000';
+ const isLocalDevelopment =
+   typeof window !== 'undefined' &&
+   (
+     window.location.hostname === 'localhost' ||
+     window.location.hostname === '127.0.0.1'
+   );
 
-export function buildBackendApiUrl(
-  endpoint: string
-): string {
+ // SELECT BACKEND AUTOMATICALLY
 
-  const normalizedEndpoint = endpoint.startsWith('/')
-    ? endpoint
-    : `/${endpoint}`;
 
-  return `${BACKEND_API_BASE_URL}${normalizedEndpoint}`;
+ export const BACKEND_API_BASE_URL =
+   isLocalDevelopment
+     ? LOCAL_BACKEND_URL
+     : PRODUCTION_BACKEND_URL;
 
-}
+ // BUILD BACKEND API URL
+
+
+ export function buildBackendApiUrl(
+   endpoint: string
+ ): string {
+
+   const normalizedEndpoint =
+     endpoint.startsWith('/')
+       ? endpoint
+       : `/${endpoint}`;
+
+   return `${BACKEND_API_BASE_URL}${normalizedEndpoint}`;
+ }

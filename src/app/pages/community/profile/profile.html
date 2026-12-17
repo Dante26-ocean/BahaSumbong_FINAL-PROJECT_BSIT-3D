@@ -1,136 +1,793 @@
 
-<!-- ====================================== -->
-<!-- COMMUNITY RESIDENT PROFILE -->
-<!-- ====================================== -->
+<div
+  class="profile-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<section class="profile-page">
+  <!-- DESKTOP SIDEBAR -->
 
-  <h2>My Profile</h2>
+  <aside
+    class="profile-sidebar"
+    aria-label="Community navigation"
+  >
 
-  <!-- ==================================== -->
-  <!-- LOADING STATE -->
-  <!-- ==================================== -->
+    <div class="sidebar-top">
 
-  @if (isLoading) {
+      <div class="sidebar-logo-row">
 
-    <p>Loading your profile information...</p>
-
-  }
-
-  <!-- ==================================== -->
-  <!-- ERROR STATE -->
-  <!-- ==================================== -->
-
-  @else if (errorMessage) {
-
-    <p role="alert">
-      {{ errorMessage }}
-    </p>
-
-    <button
-      type="button"
-      (click)="refreshProfile()"
-    >
-      Try Again
-    </button>
-
-  }
-
-  <!-- ==================================== -->
-  <!-- RESIDENT PROFILE INFORMATION -->
-  <!-- ==================================== -->
-
-  @else if (residentProfile; as profile) {
-
-    <div class="profile-content">
-
-      <!-- GOOGLE PROFILE PHOTO -->
-
-      <div class="profile-photo">
-
-        @if (profile.photoURL) {
-
-          <img
-            [src]="profile.photoURL"
-            alt="Resident profile photo"
-            width="100"
-            height="100"
-            referrerpolicy="no-referrer"
-          />
-
-        } @else {
-
-          <p>No profile photo available.</p>
-
-        }
-
-      </div>
-
-      <!-- PROFILE DETAILS -->
-
-      <div class="profile-information">
-
-        <h3>Personal Information</h3>
-
-        <p>
-          <strong>Full Name:</strong>
-          {{ profile.displayName }}
-        </p>
-
-        <p>
-          <strong>Email Address:</strong>
-          {{ profile.email }}
-        </p>
-
-        <p>
-          <strong>Account Role:</strong>
-          {{ profile.role }}
-        </p>
-
-        <p>
-          <strong>Verification Status:</strong>
-          {{ profile.verificationStatus }}
-        </p>
-
-      </div>
-
-      <!-- ================================== -->
-      <!-- PROFILE NAVIGATION AND ACTIONS -->
-      <!-- ================================== -->
-
-      <div class="profile-actions">
-
-        <a routerLink="/community/edit-profile">
-          Edit Profile
-        </a>
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
 
         <button
           type="button"
-          (click)="refreshProfile()"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
         >
-          Refresh Profile
+          <mat-icon>menu</mat-icon>
         </button>
 
-        <a routerLink="/community/dashboard">
-          Back to Dashboard
-        </a>
+      </div>
+
+      <h1 class="system-name">
+
+        <strong>BahaSumbong:</strong>
+        A Flood Prone Area &amp;
+        Drainage Mapping System
+
+      </h1>
+
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+      >
+        <mat-icon>home</mat-icon>
+        <span>Home</span>
+      </a>
+
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Report"
+      >
+        <mat-icon>add_circle</mat-icon>
+        <span>Report</span>
+      </a>
+
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+        aria-label="My Reports"
+      >
+        <mat-icon>assignment</mat-icon>
+        <span>My reports</span>
+      </a>
+
+      <a
+        routerLink="/community/profile"
+        class="side-link active"
+        aria-label="My Profile"
+        aria-current="page"
+      >
+        <mat-icon>person</mat-icon>
+        <span>My profile</span>
+      </a>
+
+    </nav>
+
+    <!-- SYNCHRONIZED RESIDENT ACCOUNT -->
+
+    <div class="sidebar-account">
+
+      @if (accountPhotoUrl) {
+
+        <img
+          [src]="accountPhotoUrl"
+          class="account-avatar"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+
+      } @else {
+
+        <mat-icon class="account-fallback">
+          account_circle
+        </mat-icon>
+
+      }
+
+      <div class="account-text">
+
+        <strong>{{ accountName }}</strong>
+
+        <small>{{ accountEmail }}</small>
 
       </div>
 
     </div>
 
-  }
+  </aside>
 
-  <!-- ==================================== -->
-  <!-- FALLBACK STATE -->
-  <!-- ==================================== -->
+  <!-- MOBILE PROFILE HEADER -->
 
-  @else {
+  <header class="mobile-profile-header">
 
-    <p>
-      No resident profile information is available.
-    </p>
+    <a
+      routerLink="/community/dashboard"
+      class="mobile-back-link"
+      aria-label="Back to Home"
+    >
+      <mat-icon>arrow_back_ios</mat-icon>
+    </a>
 
-  }
+    <h1>My Profile</h1>
 
-</section>
+  </header>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="profile-main">
+
+    <!-- DESKTOP BACK TO HOME -->
+
+    <a
+      routerLink="/community/dashboard"
+      class="back-link"
+    >
+      <mat-icon>arrow_back_ios</mat-icon>
+      <span>Back to Home</span>
+    </a>
+
+    <!-- LOADING STATE -->
+
+    @if (isLoading || isLoggingOut) {
+
+      <div class="profile-state">
+
+        <mat-icon>hourglass_empty</mat-icon>
+
+        <p role="status">
+
+          @if (isLoggingOut) {
+
+            Signing out...
+
+          } @else {
+
+            Loading your profile information...
+
+          }
+
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ERROR STATE -->
+
+    @else if (errorMessage) {
+
+      <div class="profile-state">
+
+        <mat-icon class="error-icon">
+          error_outline
+        </mat-icon>
+
+        <p role="alert">
+          {{ errorMessage }}
+        </p>
+
+        <button
+          type="button"
+          class="retry-button"
+          (click)="refreshProfile()"
+        >
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+    <!-- SYNCHRONIZED RESIDENT PROFILE -->
+
+    @else if (residentProfile; as profile) {
+
+      <div class="profile-content">
+
+        <!-- PROFILE SUMMARY CARD -->
+
+        <section class="profile-summary profile-card">
+
+          <div class="profile-photo">
+
+            <!-- SAVED CUSTOM PROFILE PHOTO -->
+
+            @if (profile.photoURL) {
+
+              <img
+                [src]="profile.photoURL"
+                alt="Resident profile photo"
+                referrerpolicy="no-referrer"
+              >
+
+            } @else {
+
+              <mat-icon class="profile-photo-fallback">
+                account_circle
+              </mat-icon>
+
+            }
+
+          </div>
+
+          <div class="profile-identity">
+
+            <h2>{{ profile.displayName }}</h2>
+
+            <p class="resident-role">
+              Resident
+            </p>
+
+            <!-- CONTACT INFORMATION -->
+
+            <div class="profile-contact">
+
+              <div class="contact-item">
+
+                <mat-icon>mail_outline</mat-icon>
+
+                <span>
+                  {{ profile.email || 'Not provided' }}
+                </span>
+
+              </div>
+
+              <div class="contact-item">
+
+                <mat-icon>phone</mat-icon>
+
+                <span>
+                  {{ profile.phoneNumber || 'Not provided' }}
+                </span>
+
+              </div>
+
+            </div>
+
+            <!-- EXISTING VERIFICATION INFORMATION -->
+
+            <div class="profile-verification">
+
+              <span>
+
+                Verification:
+
+                <strong>
+                  {{ verificationStatusLabel }}
+                </strong>
+
+              </span>
+
+            </div>
+
+            <!-- CUSTOM PHOTO FALLBACK NOTICE -->
+
+            @if (photoLoadWarning) {
+
+              <p role="status">
+                {{ photoLoadWarning }}
+              </p>
+
+            }
+
+          </div>
+
+        </section>
+
+        <!-- PROFILE INFORMATION GRID -->
+
+        <div class="profile-information-grid">
+
+          <!-- PERSONAL INFORMATION: DESKTOP ONLY -->
+
+          <section
+            class="personal-information profile-card"
+          >
+
+            <h2 class="card-heading">
+
+              <mat-icon>info</mat-icon>
+
+              <span>Personal Information</span>
+
+            </h2>
+
+            <div class="personal-information-list">
+
+              <!-- FULL NAME -->
+
+              <div class="personal-information-row">
+
+                <mat-icon>person</mat-icon>
+
+                <div class="information-text">
+
+                  <span>Full Name</span>
+
+                  <strong>
+                    {{ profile.displayName }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <!-- ROLE -->
+
+              <div class="personal-information-row">
+
+                <mat-icon>people_outline</mat-icon>
+
+                <div class="information-text">
+
+                  <span>Role</span>
+
+                  <strong>Resident</strong>
+
+                </div>
+
+              </div>
+
+              <!-- EMAIL -->
+
+              <div class="personal-information-row">
+
+                <mat-icon>mail_outline</mat-icon>
+
+                <div class="information-text">
+
+                  <span>Email</span>
+
+                  <strong>
+                    {{ profile.email || 'Not provided' }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <!-- SYNCHRONIZED PHONE NUMBER -->
+
+              <div class="personal-information-row">
+
+                <mat-icon>phone</mat-icon>
+
+                <div class="information-text">
+
+                  <span>Phone number</span>
+
+                  <strong>
+                    {{ profile.phoneNumber || 'Not provided' }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <!-- SYNCHRONIZED ADDRESS -->
+
+              <div class="personal-information-row">
+
+                <mat-icon>location_on</mat-icon>
+
+                <div class="information-text">
+
+                  <span>Address / Location</span>
+
+                  <strong>
+                    {{ profile.address || 'Not provided' }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- ACCOUNT AND SUPPORT -->
+
+          <div class="profile-right-column">
+
+            <!-- ACCOUNT SECTION -->
+
+            <section class="account-card profile-card">
+
+              <h2 class="card-heading">
+
+                <mat-icon>settings</mat-icon>
+
+                <span>Account</span>
+
+              </h2>
+
+              <div class="profile-menu-list">
+
+                <!-- MY REPORTS -->
+
+                <a
+                  routerLink="/community/my-reports"
+                  class="profile-menu-item"
+                >
+
+                  <div class="menu-item-icon">
+
+                    <mat-icon>assignment</mat-icon>
+
+                  </div>
+
+                  <div class="menu-item-text">
+
+                    <strong>My Reports</strong>
+
+                    <span>
+                      View and manage your submitted reports
+                    </span>
+
+                  </div>
+
+                  <mat-icon class="menu-arrow">
+                    chevron_right
+                  </mat-icon>
+
+                </a>
+
+                <!-- EDIT PROFILE -->
+
+                <a
+                  routerLink="/community/edit-profile"
+                  class="profile-menu-item"
+                >
+
+                  <div class="menu-item-icon">
+
+                    <mat-icon>person</mat-icon>
+
+                  </div>
+
+                  <div class="menu-item-text">
+
+                    <strong>My Profile</strong>
+
+                    <span>
+                      Update your personal information
+                    </span>
+
+                  </div>
+
+                  <mat-icon class="menu-arrow">
+                    chevron_right
+                  </mat-icon>
+
+                </a>
+
+              </div>
+
+            </section>
+
+            <!-- SUPPORT SECTION -->
+
+            <section class="support-card profile-card">
+
+              <h2 class="card-heading">
+
+                <mat-icon>headset_mic</mat-icon>
+
+                <span>Support</span>
+
+              </h2>
+
+              <div class="profile-menu-list">
+
+                <!-- TERMS AND CONDITIONS -->
+
+                <a
+                  routerLink="/community/terms-and-conditions"
+                  class="profile-menu-item"
+                >
+
+                  <div class="menu-item-icon">
+
+                    <mat-icon>assignment_turned_in</mat-icon>
+
+                  </div>
+
+                  <div class="menu-item-text">
+
+                    <strong>Terms and Condition</strong>
+
+                    <span>
+                      Review our terms and conditions
+                      in the application
+                    </span>
+
+                  </div>
+
+                  <mat-icon class="menu-arrow">
+                    chevron_right
+                  </mat-icon>
+
+                </a>
+
+                <!-- HELP AND SUPPORT -->
+
+                <a
+                  routerLink="/community/help-center"
+                  class="profile-menu-item"
+                >
+
+                  <div class="menu-item-icon">
+
+                    <mat-icon>help</mat-icon>
+
+                  </div>
+
+                  <div class="menu-item-text">
+
+                    <strong>Help and Support</strong>
+
+                    <span>
+                      Get help or contact us
+                    </span>
+
+                  </div>
+
+                  <mat-icon class="menu-arrow">
+                    chevron_right
+                  </mat-icon>
+
+                </a>
+
+                <!-- ABOUT US -->
+
+                <a
+                  routerLink="/community/about-us"
+                  class="profile-menu-item"
+                >
+
+                  <div class="menu-item-icon">
+
+                    <mat-icon>info</mat-icon>
+
+                  </div>
+
+                  <div class="menu-item-text">
+
+                    <strong>About Us</strong>
+
+                    <span>
+                      Application information and version
+                    </span>
+
+                  </div>
+
+                  <mat-icon class="menu-arrow">
+                    chevron_right
+                  </mat-icon>
+
+                </a>
+
+              </div>
+
+            </section>
+
+          </div>
+
+        </div>
+
+        <!-- ====================================
+             DESKTOP AND MOBILE LOGOUT BUTTON
+             ==================================== -->
+
+        <section class="mobile-logout-section">
+
+          <button
+            type="button"
+            class="logout-button"
+            (click)="logoutDialog.showModal()"
+            [disabled]="isLoggingOut"
+            aria-haspopup="dialog"
+          >
+
+            <div class="logout-icon">
+
+              <mat-icon>exit_to_app</mat-icon>
+
+            </div>
+
+            <div class="logout-text">
+
+              <strong>Log Out</strong>
+
+              <span>Sign out from your account</span>
+
+            </div>
+
+            <mat-icon class="logout-arrow">
+              chevron_right
+            </mat-icon>
+
+          </button>
+
+        </section>
+
+      </div>
+
+    }
+
+    <!-- FALLBACK STATE -->
+
+    @else {
+
+      <div class="profile-state">
+
+        <mat-icon>person_outline</mat-icon>
+
+        <p>
+          No resident profile information is available.
+        </p>
+
+        <button
+          type="button"
+          class="retry-button"
+          (click)="refreshProfile()"
+        >
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+    @if (logoutErrorMessage) {
+
+      <p
+        class="logout-error"
+        role="alert"
+      >
+        {{ logoutErrorMessage }}
+      </p>
+
+    }
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+
+  <nav
+    class="mobile-profile-nav"
+    aria-label="Bottom navigation"
+  >
+
+    <a routerLink="/community/dashboard">
+
+      <mat-icon>home</mat-icon>
+
+      <span>Home</span>
+
+    </a>
+
+    <a routerLink="/community/create-report">
+
+      <mat-icon>add_circle</mat-icon>
+
+      <span>Reports</span>
+
+    </a>
+
+    <a routerLink="/community/my-reports">
+
+      <mat-icon>assignment</mat-icon>
+
+      <span>My Reports</span>
+
+    </a>
+
+    <a
+      routerLink="/community/profile"
+      class="active"
+      aria-current="page"
+    >
+
+      <mat-icon>person</mat-icon>
+
+      <span>My Profile</span>
+
+    </a>
+
+  </nav>
+
+  <!-- ======================================
+       LOGOUT CONFIRMATION DIALOG
+       ====================================== -->
+
+  <dialog
+    #logoutDialog
+    class="logout-confirmation-dialog"
+    aria-labelledby="logout-dialog-title"
+    aria-describedby="logout-dialog-description"
+  >
+
+    <div class="logout-dialog-content">
+
+      <!-- CONFIRMATION ICON -->
+
+      <div class="logout-dialog-icon">
+
+        <mat-icon>exit_to_app</mat-icon>
+
+      </div>
+
+      <!-- DIALOG TITLE -->
+
+      <h2 id="logout-dialog-title">
+
+        Confirm Logout
+
+      </h2>
+
+      <!-- CONFIRMATION MESSAGE -->
+
+      <p id="logout-dialog-description">
+
+        Are you sure you want to log out?
+
+      </p>
+
+      <!-- DIALOG ACTIONS -->
+
+      <div class="logout-dialog-actions">
+
+        <!-- CANCEL: REMAIN SIGNED IN -->
+
+        <button
+          type="button"
+          class="logout-cancel-button"
+          (click)="logoutDialog.close()"
+          autofocus
+        >
+          Cancel
+        </button>
+
+        <!-- CONFIRM: EXECUTE EXISTING LOGOUT -->
+
+        <button
+          type="button"
+          class="logout-confirm-button"
+          (click)="logoutDialog.close(); logout()"
+          [disabled]="isLoggingOut"
+        >
+          Log Out
+        </button>
+
+      </div>
+
+    </div>
+
+  </dialog>
+
+</div>

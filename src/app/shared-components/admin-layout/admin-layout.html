@@ -1,0 +1,437 @@
+
+<div
+  class="admin-layout"
+  [class.sidebar-collapsed]="sidebarCollapsed()"
+>
+
+  @if (isLoading()) {
+
+    <div class="screen-message" role="status">
+
+      <div class="loading-spinner"></div>
+
+      <p>Loading administrator account...</p>
+
+    </div>
+
+  } @else if (errorMessage()) {
+
+    <div class="screen-message" role="alert">
+
+      <mat-icon aria-hidden="true">
+        error_outline
+      </mat-icon>
+
+      <p>{{ errorMessage() }}</p>
+
+      <a
+        routerLink="/login"
+        class="return-link"
+      >
+        Back to Login
+      </a>
+
+    </div>
+
+  } @else if (adminReady()) {
+
+    <!-- =====================================
+         MOBILE DRAWER BACKDROP
+    ====================================== -->
+
+    @if (mobileMenuOpen()) {
+
+      <button
+        class="drawer-backdrop"
+        type="button"
+        aria-label="Close navigation menu"
+        (click)="closeMobileMenu()"
+      ></button>
+
+    }
+
+    <!-- =====================================
+         PERSISTENT ADMINISTRATOR SIDEBAR
+    ====================================== -->
+
+    <aside
+      id="admin-sidebar"
+      class="sidebar"
+      [class.is-open]="mobileMenuOpen()"
+      aria-label="Administrator navigation"
+    >
+
+      <div class="sidebar-top">
+
+        <div class="sidebar-logo-row">
+
+          <img
+            class="sidebar-logo"
+            src="/auth-pics/USTP-LOGO.jpg"
+            alt="USTP logo"
+          >
+
+          <!-- DESKTOP SIDEBAR TOGGLE -->
+
+          <button
+            type="button"
+            class="icon-button sidebar-toggle desktop-toggle"
+            (click)="toggleDesktopSidebar()"
+            [attr.aria-expanded]="!sidebarCollapsed()"
+            aria-controls="admin-sidebar"
+            aria-label="Toggle sidebar"
+          >
+
+            <mat-icon aria-hidden="true">
+              menu
+            </mat-icon>
+
+          </button>
+
+          <!-- MOBILE DRAWER CLOSE -->
+
+          <button
+            type="button"
+            class="icon-button sidebar-toggle drawer-close"
+            (click)="closeMobileMenu()"
+            aria-label="Close navigation menu"
+          >
+
+            <mat-icon aria-hidden="true">
+              menu
+            </mat-icon>
+
+          </button>
+
+        </div>
+
+        <h1 class="sidebar-system-name">
+
+          <strong>BahaSumbong:</strong>
+          A Flood Prone Area
+          &amp; Drainage Mapping System
+
+        </h1>
+
+      </div>
+
+      <!-- ===================================
+           DESKTOP AND DRAWER NAVIGATION
+      ==================================== -->
+
+      <nav
+        class="sidebar-links"
+        aria-label="Administrator pages"
+      >
+
+        @for (
+          item of navigationLinks;
+          track item.route
+        ) {
+
+          <a
+            class="side-link"
+            [routerLink]="item.route"
+            routerLinkActive="current"
+            [routerLinkActiveOptions]="activeLinkOptions"
+            ariaCurrentWhenActive="page"
+            [attr.aria-label]="item.label"
+            [attr.title]="item.label"
+            (click)="closeMobileMenu()"
+          >
+
+            <mat-icon aria-hidden="true">
+
+              {{ item.icon }}
+
+            </mat-icon>
+
+            <span class="side-label">
+
+              {{ item.label }}
+
+            </span>
+
+          </a>
+
+        }
+
+      </nav>
+
+      <!-- ===================================
+           PERSISTENT ADMINISTRATOR ACCOUNT
+      ==================================== -->
+
+      <div class="sidebar-account">
+
+        <a
+          class="account-identity"
+          routerLink="/admin/profile"
+          aria-label="Administrator profile"
+          (click)="closeMobileMenu()"
+        >
+
+          @if (adminPhotoURL()) {
+
+            <img
+              class="account-avatar"
+              [src]="adminPhotoURL()"
+              alt="Administrator profile photo"
+              referrerpolicy="no-referrer"
+              (error)="onAdminPhotoError()"
+            >
+
+          } @else {
+
+            <span
+              class="account-avatar account-avatar-fallback"
+            >
+
+              <mat-icon aria-hidden="true">
+                account_circle
+              </mat-icon>
+
+            </span>
+
+          }
+
+          <div class="account-copy">
+
+            <span
+              class="account-name"
+              [attr.title]="adminName()"
+            >
+
+              {{ adminName() }}
+
+            </span>
+
+            <span
+              class="account-email"
+              [attr.title]="adminEmail()"
+            >
+
+              {{ adminEmail() }}
+
+            </span>
+
+          </div>
+
+        </a>
+
+        <!-- =================================
+             NEW: ADMINISTRATOR ACCOUNT ACTIONS
+        ================================== -->
+
+        <div
+          class="account-actions"
+          role="group"
+          aria-label="Administrator account actions"
+        >
+
+          <!-- SIGN OUT -->
+
+          <button
+            type="button"
+            class="account-action sign-out-action"
+            [disabled]="isSigningOut()"
+            [attr.aria-label]="
+              isSigningOut()
+                ? 'Signing out'
+                : 'Sign Out'
+            "
+            title="Sign Out"
+            (click)="signOutAdministrator()"
+          >
+
+            <mat-icon aria-hidden="true">
+              exit_to_app
+            </mat-icon>
+
+            <span class="account-action-label">
+
+              {{
+                isSigningOut()
+                  ? 'Signing out...'
+                  : 'Sign Out'
+              }}
+
+            </span>
+
+          </button>
+
+          <!-- SUPPORT REQUESTS -->
+
+          <a
+            class="account-action support-action"
+            routerLink="/admin/support-requests"
+            routerLinkActive="account-action-current"
+            [routerLinkActiveOptions]="activeLinkOptions"
+            ariaCurrentWhenActive="page"
+            aria-label="Support Requests"
+            title="Support Requests"
+            (click)="closeMobileMenu()"
+          >
+
+            <mat-icon aria-hidden="true">
+              contact_support
+            </mat-icon>
+
+            <span class="account-action-label">
+              Support Requests
+            </span>
+
+          </a>
+
+        </div>
+
+        <!-- SIGN OUT ERROR -->
+
+        @if (signOutError()) {
+
+          <p
+            class="sign-out-error"
+            role="alert"
+          >
+
+            {{ signOutError() }}
+
+          </p>
+
+        }
+
+      </div>
+
+    </aside>
+
+    <!-- =====================================
+         MAIN ADMINISTRATOR AREA
+    ====================================== -->
+
+    <div class="shell-main">
+
+      <!-- PERSISTENT MOBILE HEADER -->
+
+      <header class="mobile-header">
+
+        <div class="mobile-header-row">
+
+          <button
+            type="button"
+            class="icon-button mobile-menu-button"
+            (click)="toggleMobileMenu()"
+            [attr.aria-expanded]="mobileMenuOpen()"
+            aria-controls="admin-sidebar"
+            aria-label="Open navigation menu"
+          >
+
+            <mat-icon aria-hidden="true">
+              menu
+            </mat-icon>
+
+          </button>
+
+          <img
+            class="mobile-logo"
+            src="/auth-pics/USTP-LOGO.jpg"
+            alt="USTP logo"
+          >
+
+          <span class="mobile-system-name">
+
+            Flood Prone Area &amp;
+            Drainage Mapping System
+
+          </span>
+
+          <!-- ADMINISTRATOR NOTIFICATIONS -->
+
+          <a
+            class="icon-button mobile-bell"
+            routerLink="/admin/notifications"
+            aria-label="Administrator notifications"
+          >
+
+            <mat-icon aria-hidden="true">
+              notifications_none
+            </mat-icon>
+
+            @if (
+              pendingNotificationCount() !== null &&
+              pendingNotificationCount()! > 0
+            ) {
+
+              <span class="notification-count">
+
+                {{
+                  pendingNotificationCount()! > 99
+                    ? '99+'
+                    : pendingNotificationCount()
+                }}
+
+              </span>
+
+            }
+
+          </a>
+
+        </div>
+
+      </header>
+
+      <!-- ===================================
+           CHILD ROUTER OUTLET
+      ==================================== -->
+
+      <main class="shell-content" id="admin-main">
+
+        <router-outlet></router-outlet>
+
+      </main>
+
+    </div>
+
+    <!-- =====================================
+         PERSISTENT MOBILE BOTTOM NAVIGATION
+    ====================================== -->
+
+    <nav
+      class="mobile-bottom-nav"
+      aria-label="Administrator bottom navigation"
+    >
+
+      @for (
+        item of navigationLinks;
+        track item.route
+      ) {
+
+        <a
+          class="bottom-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="activeLinkOptions"
+          ariaCurrentWhenActive="page"
+          (click)="closeMobileMenu()"
+        >
+
+          <mat-icon aria-hidden="true">
+
+            {{ item.icon }}
+
+          </mat-icon>
+
+          <span>
+
+            {{ item.label }}
+
+          </span>
+
+        </a>
+
+      }
+
+    </nav>
+
+  }
+
+</div>

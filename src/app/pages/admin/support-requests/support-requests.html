@@ -1,118 +1,210 @@
 
-<!-- ====================================== -->
-<!-- ADMINISTRATOR SUPPORT REQUESTS -->
-<!-- ====================================== -->
+<div class="support-page">
 
-<section class="admin-support-page">
+  <section class="support-main">
 
-  <!-- ==================================== -->
-  <!-- PAGE HEADER -->
-  <!-- ==================================== -->
+    <!-- BACK TO HOME -->
 
-  <header>
-
-    <h1>
+    <a
+      routerLink="/admin/dashboard"
+      class="back-link"
+    >
       <mat-icon aria-hidden="true">
-        support_agent
+        arrow_back_ios
       </mat-icon>
 
-      Support Requests
-    </h1>
-
-    <p>
-      Review and manage support requests
-      submitted by community residents.
-    </p>
-
-    <a routerLink="/admin/dashboard">
-
-      <mat-icon aria-hidden="true">
-        arrow_back
-      </mat-icon>
-
-      Back to Admin Dashboard
-
+      <span>Back to Home</span>
     </a>
 
-  </header>
+    <!-- PAGE HEADING -->
 
-  <hr>
+    <header class="support-heading">
 
-  <!-- ==================================== -->
-  <!-- LOADING AND ERROR STATES -->
-  <!-- ==================================== -->
+      <h1>Support Requests</h1>
 
-  @if (isLoading()) {
+      <p>
+        Review and manage support requests
+        submitted by community residents.
+      </p>
 
-    <p role="status">
-      Loading support requests...
-    </p>
+    </header>
 
-  } @else {
+    <!-- LOADING STATE -->
 
-    @if (errorMessage()) {
+    @if (isLoading()) {
 
-      <p role="alert">
+      <div class="screen-state">
+
         <mat-icon aria-hidden="true">
-          error_outline
+          hourglass_empty
         </mat-icon>
 
-        {{ errorMessage() }}
-      </p>
+        <p role="status">
+          Loading support requests...
+        </p>
 
-    }
+      </div>
 
-    @if (successMessage()) {
+    } @else {
 
-      <p role="status">
-        <mat-icon aria-hidden="true">
-          check_circle
-        </mat-icon>
+      <!-- STATUS FEEDBACK -->
 
-        {{ successMessage() }}
-      </p>
+      @if (errorMessage()) {
 
-    }
+        <div
+          class="feedback-message error-message"
+          role="alert"
+        >
+          <mat-icon aria-hidden="true">
+            error_outline
+          </mat-icon>
 
-    <!-- ================================ -->
-    <!-- REQUEST STATISTICS -->
-    <!-- ================================ -->
+          <span>{{ errorMessage() }}</span>
+        </div>
 
-    <section aria-label="Support request statistics">
+      }
 
-      <h2>Support Request Overview</h2>
+      @if (successMessage()) {
 
-      <p>
-        Total Requests:
-        <strong>{{ totalRequests() }}</strong>
-      </p>
+        <div
+          class="feedback-message success-message"
+          role="status"
+        >
+          <mat-icon aria-hidden="true">
+            check_circle
+          </mat-icon>
 
-      <p>
-        Open:
-        <strong>{{ openRequests() }}</strong>
-      </p>
+          <span>{{ successMessage() }}</span>
+        </div>
 
-      <p>
-        In Progress:
-        <strong>{{ inProgressRequests() }}</strong>
-      </p>
+      }
 
-      <p>
-        Resolved:
-        <strong>{{ resolvedRequests() }}</strong>
-      </p>
+      <!-- SUPPORT REQUEST OVERVIEW -->
 
-    </section>
+      <section
+        class="overview-section"
+        aria-label="Support request statistics"
+      >
 
-    <hr>
+        <h2>Support Request Overview</h2>
 
-    <!-- ================================ -->
-    <!-- STATUS FILTERS -->
-    <!-- ================================ -->
+        <div class="overview-grid">
 
-    <section aria-label="Filter support requests">
+          <div class="overview-card">
 
-      <h2>Filter Requests</h2>
+            <mat-icon aria-hidden="true">
+              support_agent
+            </mat-icon>
+
+            <div class="overview-information">
+
+              <span>Total Requests</span>
+
+              <strong>
+                {{ totalRequests() }}
+              </strong>
+
+            </div>
+
+          </div>
+
+          <div class="overview-card">
+
+            <mat-icon aria-hidden="true">
+              mail_outline
+            </mat-icon>
+
+            <div class="overview-information">
+
+              <span>Open</span>
+
+              <strong>
+                {{ openRequests() }}
+              </strong>
+
+            </div>
+
+          </div>
+
+          <div class="overview-card">
+
+            <mat-icon aria-hidden="true">
+              pending_actions
+            </mat-icon>
+
+            <div class="overview-information">
+
+              <span>In Progress</span>
+
+              <strong>
+                {{ inProgressRequests() }}
+              </strong>
+
+            </div>
+
+          </div>
+
+          <div class="overview-card">
+
+            <mat-icon aria-hidden="true">
+              check_circle_outline
+            </mat-icon>
+
+            <div class="overview-information">
+
+              <span>Resolved</span>
+
+              <strong>
+                {{ resolvedRequests() }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- SEARCH BAR -->
+
+      <div class="support-search-row">
+
+        <div class="search-box">
+
+          <mat-icon aria-hidden="true">
+            search
+          </mat-icon>
+
+          <input
+            type="text"
+            placeholder="Search for support request"
+            autocomplete="off"
+            aria-label="Search support requests"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+          >
+
+          @if (searchQuery()) {
+
+            <button
+              class="clear-search-button"
+              type="button"
+              aria-label="Clear search"
+              (click)="clearSearch()"
+            >
+              <mat-icon aria-hidden="true">
+                close
+              </mat-icon>
+            </button>
+
+          }
+
+        </div>
+
+      </div>
+
+      <!-- STATUS FILTER TABS -->
 
       <div
         class="support-status-filters"
@@ -127,315 +219,962 @@
 
           <button
             type="button"
+            class="filter-tab"
+            [class.active]="
+              selectedFilter() === filter.value
+            "
             [attr.aria-pressed]="
               selectedFilter() === filter.value
             "
             (click)="selectFilter(filter.value)"
           >
-
             {{ filter.label }}
-
           </button>
 
         }
 
       </div>
 
-    </section>
+      <!-- SUPPORT WORKSPACE -->
 
-    <hr>
+      <div
+        class="support-workspace"
+        [class.has-selection]="
+          selectedRequest() !== null
+        "
+      >
 
-    <!-- ================================ -->
-    <!-- SUPPORT REQUEST LIST -->
-    <!-- ================================ -->
+        <!-- REQUEST LIST -->
 
-    <section aria-label="Resident support requests">
+        <section
+          class="requests-panel"
+          aria-label="Resident support requests"
+        >
 
-      <h2>Resident Support Requests</h2>
+          <div class="list-heading">
 
-      <p>
-        Showing {{ filteredRequests().length }}
-        request(s).
-      </p>
+            <h2>Resident Support Requests</h2>
 
-      @if (filteredRequests().length === 0) {
+            <span>
+              {{ filteredRequests().length }}
+              request(s)
+            </span>
 
-        <p>
-          No support requests match the
-          selected status.
-        </p>
+          </div>
 
-      } @else {
+          <!-- EMPTY STATE -->
 
-        @for (
-          request of filteredRequests();
-          track request.id
-        ) {
+          @if (filteredRequests().length === 0) {
 
-          <article class="support-request-item">
+            <div class="empty-state">
 
-            <h3>
-              {{ request.subject }}
-            </h3>
+              <mat-icon aria-hidden="true">
+                inbox
+              </mat-icon>
 
-            <p>
-              <strong>Topic:</strong>
-              {{ getTopicLabel(request.topic) }}
-            </p>
+              @if (requests().length === 0) {
 
-            <p>
-              <strong>Status:</strong>
-              {{ request.status }}
-            </p>
-
-            <p>
-              <strong>Submitted:</strong>
-
-              @if (request.createdAt) {
-
-                {{ request.createdAt | date:'medium' }}
+                <p>No support requests received.</p>
 
               } @else {
 
-                Date unavailable
+                <p>No matching support requests found.</p>
 
               }
 
-            </p>
-
-            <button
-              type="button"
-              (click)="viewRequest(request.id)"
-            >
-
-              <mat-icon aria-hidden="true">
-                visibility
-              </mat-icon>
-
-              View Request Details
-
-            </button>
-
-            <hr>
-
-          </article>
-
-        }
-
-      }
-
-    </section>
-
-    <!-- ================================ -->
-    <!-- SELECTED REQUEST DETAILS -->
-    <!-- ================================ -->
-
-    @if (selectedRequest(); as request) {
-
-      <section
-        class="selected-support-request"
-        aria-label="Selected support request details"
-      >
-
-        <hr>
-
-        <h2>
-          <mat-icon aria-hidden="true">
-            description
-          </mat-icon>
-
-          Support Request Details
-        </h2>
-
-        <p>
-          <strong>Reference ID:</strong>
-          {{ request.id }}
-        </p>
-
-        <p>
-          <strong>Resident ID:</strong>
-          {{ request.residentId }}
-        </p>
-
-        <p>
-          <strong>Topic:</strong>
-          {{ getTopicLabel(request.topic) }}
-        </p>
-
-        <p>
-          <strong>Subject:</strong>
-          {{ request.subject }}
-        </p>
-
-        <h3>Resident Message</h3>
-
-        <p class="support-message">
-          {{ request.message }}
-        </p>
-
-        <p>
-          <strong>Current Status:</strong>
-          {{ request.status }}
-        </p>
-
-        <p>
-          <strong>Submitted:</strong>
-
-          @if (request.createdAt) {
-
-            {{ request.createdAt | date:'medium' }}
+            </div>
 
           } @else {
 
-            Date unavailable
+            <div class="support-request-list">
+
+              @for (
+                request of filteredRequests();
+                track request.id
+              ) {
+
+                <button
+                  type="button"
+                  class="support-request-item"
+                  [class.selected]="
+                    selectedRequestId() === request.id
+                  "
+                  [attr.aria-pressed]="
+                    selectedRequestId() === request.id
+                  "
+                  [attr.aria-label]="
+                    'View request: ' + request.subject
+                  "
+                  (click)="viewRequest(request.id)"
+                >
+
+                  <!-- TOPIC ICON -->
+
+                  <div class="request-icon">
+
+                    <mat-icon aria-hidden="true">
+                      {{ getTopicIcon(request.topic) }}
+                    </mat-icon>
+
+                  </div>
+
+                  <!-- REQUEST INFORMATION -->
+
+                  <div class="request-information">
+
+                    <h3>
+                      {{ request.subject || 'Support Request' }}
+                    </h3>
+
+                    <!-- RESIDENT NAME -->
+
+                    @if (
+                      selectedRequestId() === request.id
+                    ) {
+
+                      @if (selectedResident(); as resident) {
+
+                        <p class="request-topic">
+
+                          <strong>
+                            {{
+                              resident.displayName ||
+                              'Name unavailable'
+                            }}
+                          </strong>
+
+                        </p>
+
+                      }
+
+                    }
+
+                    <p class="request-topic">
+                      {{ getTopicLabel(request.topic) }}
+                    </p>
+
+                    <p class="request-date">
+
+                      @if (request.createdAt) {
+
+                        {{
+                          request.createdAt
+                            | date:'MMM d, y'
+                        }}
+
+                        |
+
+                        {{
+                          request.createdAt
+                            | date:'h:mm a'
+                        }}
+
+                      } @else {
+
+                        Date unavailable
+
+                      }
+
+                    </p>
+
+                  </div>
+
+                  <!-- STATUS AND ARROW -->
+
+                  <div class="request-card-end">
+
+                    <span
+                      class="status-pill"
+                      [class.open-status]="
+                        request.status === 'open'
+                      "
+                      [class.progress-status]="
+                        request.status === 'in_progress'
+                      "
+                      [class.resolved-status]="
+                        request.status === 'resolved'
+                      "
+                    >
+                      {{ getStatusLabel(request.status) }}
+                    </span>
+
+                    <mat-icon
+                      class="request-arrow"
+                      aria-hidden="true"
+                    >
+                      chevron_right
+                    </mat-icon>
+
+                  </div>
+
+                </button>
+
+              }
+
+            </div>
 
           }
-        </p>
 
-        @if (request.updatedAt) {
+        </section>
 
-          <p>
-            <strong>Last Updated:</strong>
-            {{ request.updatedAt | date:'medium' }}
-          </p>
+        <!-- SELECTED REQUEST DETAILS -->
+
+        @if (selectedRequest(); as request) {
+
+          <section
+            class="selected-support-request"
+            aria-label="Selected support request details"
+          >
+
+            <div class="detail-heading">
+
+              <div class="detail-heading-title">
+
+                <mat-icon aria-hidden="true">
+                  description
+                </mat-icon>
+
+                <h2>Support Request Details</h2>
+
+              </div>
+
+              <button
+                type="button"
+                class="close-details-button"
+                aria-label="Close request details"
+                title="Close details"
+                (click)="closeRequestDetails()"
+              >
+                <mat-icon aria-hidden="true">
+                  close
+                </mat-icon>
+              </button>
+
+            </div>
+
+            <!-- SELECTED REQUEST SUMMARY -->
+
+            <div class="detail-summary">
+
+              <h3>
+                {{ request.subject || 'Support Request' }}
+              </h3>
+
+              <span
+                class="status-pill"
+                [class.open-status]="
+                  request.status === 'open'
+                "
+                [class.progress-status]="
+                  request.status === 'in_progress'
+                "
+                [class.resolved-status]="
+                  request.status === 'resolved'
+                "
+              >
+                {{ getStatusLabel(request.status) }}
+              </span>
+
+            </div>
+
+            <!-- RESIDENT ACCOUNT INFORMATION -->
+
+            <section
+              class="resident-message-section"
+              aria-label="Resident account information"
+            >
+
+              <h3>
+
+                <mat-icon aria-hidden="true">
+                  person
+                </mat-icon>
+
+                Resident Information
+
+              </h3>
+
+              <!-- LOADING RESIDENT INFORMATION -->
+
+              @if (isLoadingResident()) {
+
+                <p
+                  class="section-description"
+                  role="status"
+                >
+                  Loading resident information...
+                </p>
+
+              }
+
+              <!-- RESIDENT INFORMATION ERROR -->
+
+              @else if (residentErrorMessage()) {
+
+                <div
+                  class="feedback-message error-message"
+                  role="alert"
+                >
+
+                  <mat-icon aria-hidden="true">
+                    error_outline
+                  </mat-icon>
+
+                  <span>
+                    {{ residentErrorMessage() }}
+                  </span>
+
+                </div>
+
+                <div class="reply-form-actions">
+
+                  <button
+                    type="button"
+                    class="action-button progress-button"
+                    (click)="refreshResidentInformation()"
+                  >
+
+                    <mat-icon aria-hidden="true">
+                      refresh
+                    </mat-icon>
+
+                    Try Again
+
+                  </button>
+
+                </div>
+
+              }
+
+              <!-- ACTUAL RESIDENT DETAILS -->
+
+              @else if (selectedResident(); as resident) {
+
+                <dl class="detail-information">
+
+                  <!-- FULL NAME -->
+
+                  <div class="detail-field">
+
+                    <dt>Full Name</dt>
+
+                    <dd>
+                      <strong>
+                        {{
+                          resident.displayName ||
+                          'Name unavailable'
+                        }}
+                      </strong>
+                    </dd>
+
+                  </div>
+
+                  <!-- EMAIL ADDRESS -->
+
+                  <div class="detail-field">
+
+                    <dt>Email</dt>
+
+                    <dd>
+                      {{
+                        resident.email ||
+                        'Not provided'
+                      }}
+                    </dd>
+
+                  </div>
+
+                  <!-- PHONE NUMBER -->
+
+                  <div class="detail-field">
+
+                    <dt>Phone Number</dt>
+
+                    <dd>
+                      {{
+                        resident.phoneNumber ||
+                        'Not provided'
+                      }}
+                    </dd>
+
+                  </div>
+
+                  <!-- ADDRESS / LOCATION -->
+
+                  <div class="detail-field">
+
+                    <dt>Address / Location</dt>
+
+                    <dd>
+                      {{
+                        resident.address ||
+                        'Not provided'
+                      }}
+                    </dd>
+
+                  </div>
+
+                  <!-- ACCOUNT ROLE -->
+
+                  <div class="detail-field">
+
+                    <dt>Account Role</dt>
+
+                    <dd>Resident</dd>
+
+                  </div>
+
+                  <!-- ACCOUNT VERIFICATION -->
+
+                  <div class="detail-field">
+
+                    <dt>Verification Status</dt>
+
+                    <dd>
+
+                      <span
+                        class="status-pill"
+                        [class.resolved-status]="
+                          resident.verificationStatus ===
+                          'approved'
+                        "
+                        [class.open-status]="
+                          resident.verificationStatus ===
+                          'pending'
+                        "
+                        [class.progress-status]="
+                          resident.verificationStatus !==
+                          'approved' &&
+                          resident.verificationStatus !==
+                          'pending'
+                        "
+                      >
+                        {{
+                          getVerificationLabel(
+                            resident.verificationStatus
+                          )
+                        }}
+                      </span>
+
+                    </dd>
+
+                  </div>
+
+                </dl>
+
+                <!-- VIEW COMPLETE RESIDENT DETAILS -->
+
+                <div class="status-actions">
+
+                  <a
+                    class="action-button progress-button"
+                    [routerLink]="[
+                      '/admin/user-details',
+                      resident.uid
+                    ]"
+                  >
+
+                    <mat-icon aria-hidden="true">
+                      person_search
+                    </mat-icon>
+
+                    View Complete Resident Details
+
+                    <mat-icon aria-hidden="true">
+                      chevron_right
+                    </mat-icon>
+
+                  </a>
+
+                </div>
+
+              } @else {
+
+                <p class="section-description">
+                  Resident information is currently unavailable.
+                </p>
+
+              }
+
+            </section>
+
+            <!-- SUPPORT REQUEST INFORMATION -->
+
+            <section class="manage-request-section">
+
+              <h3>Request Information</h3>
+
+              <dl class="detail-information">
+
+                <div class="detail-field">
+
+                  <dt>Reference ID</dt>
+
+                  <dd>{{ request.id }}</dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                  <dt>Resident ID</dt>
+
+                  <dd>
+                    {{ request.residentId || 'Unavailable' }}
+                  </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                  <dt>Topic</dt>
+
+                  <dd>
+                    {{ getTopicLabel(request.topic) }}
+                  </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                  <dt>Submitted</dt>
+
+                  <dd>
+
+                    @if (request.createdAt) {
+
+                      {{ request.createdAt | date:'medium' }}
+
+                    } @else {
+
+                      Date unavailable
+
+                    }
+
+                  </dd>
+
+                </div>
+
+                @if (request.updatedAt) {
+
+                  <div class="detail-field">
+
+                    <dt>Last Updated</dt>
+
+                    <dd>
+                      {{ request.updatedAt | date:'medium' }}
+                    </dd>
+
+                  </div>
+
+                }
+
+              </dl>
+
+            </section>
+
+            <!-- RESIDENT MESSAGE -->
+
+            <section class="resident-message-section">
+
+              <h3>
+
+                <mat-icon aria-hidden="true">
+                  chat_bubble_outline
+                </mat-icon>
+
+                Resident Message
+
+              </h3>
+
+              <p class="support-message">
+                {{ request.message }}
+              </p>
+
+            </section>
+
+            <!-- MANAGE REQUEST STATUS -->
+
+            <section class="manage-request-section">
+
+              <h3>Manage Request</h3>
+
+              <div class="status-actions">
+
+                @if (request.status === 'open') {
+
+                  <button
+                    type="button"
+                    class="action-button progress-button"
+                    [disabled]="updatingRequestId() !== null"
+                    (click)="
+                      updateRequestStatus(
+                        request.id,
+                        'in_progress'
+                      )
+                    "
+                  >
+
+                    <mat-icon aria-hidden="true">
+                      pending_actions
+                    </mat-icon>
+
+                    Mark In Progress
+
+                  </button>
+
+                }
+
+                @if (
+                  request.status === 'open' ||
+                  request.status === 'in_progress'
+                ) {
+
+                  <button
+                    type="button"
+                    class="action-button resolved-button"
+                    [disabled]="updatingRequestId() !== null"
+                    (click)="
+                      updateRequestStatus(
+                        request.id,
+                        'resolved'
+                      )
+                    "
+                  >
+
+                    <mat-icon aria-hidden="true">
+                      check_circle
+                    </mat-icon>
+
+                    Mark Resolved
+
+                  </button>
+
+                } @else {
+
+                  <p class="resolved-notice">
+
+                    <mat-icon aria-hidden="true">
+                      check_circle
+                    </mat-icon>
+
+                    This support request has been resolved.
+
+                  </p>
+
+                }
+
+              </div>
+
+              @if (updatingRequestId() === request.id) {
+
+                <p class="processing-text" role="status">
+                  Updating request status...
+                </p>
+
+              }
+
+            </section>
+
+            <!-- ADMINISTRATOR REPLIES -->
+
+            <section
+              class="support-replies-section"
+              aria-label="Administrator support replies"
+            >
+
+              <h3>
+
+                <mat-icon aria-hidden="true">
+                  forum
+                </mat-icon>
+
+                Administrator Replies
+
+              </h3>
+
+              <p class="section-description">
+                Send a written response to the resident.
+                Saved replies cannot be edited or deleted.
+              </p>
+
+              <!-- REPLY FORM -->
+
+              <form
+                class="support-reply-form"
+                (ngSubmit)="sendSupportReply(request.id)"
+              >
+
+                <div class="support-reply-field">
+
+                  <label for="supportReplyMessage">
+                    Your Reply *
+                  </label>
+
+                  <textarea
+                    id="supportReplyMessage"
+                    name="supportReplyMessage"
+                    [(ngModel)]="replyMessage"
+                    required
+                    minlength="5"
+                    maxlength="2000"
+                    rows="5"
+                    placeholder="Write your response to the resident..."
+                    [disabled]="isSendingReply()"
+                  ></textarea>
+
+                  <div class="character-counter">
+                    {{ replyMessage.length }} /
+                    {{ maximumReplyLength }} characters
+                  </div>
+
+                </div>
+
+                @if (replyErrorMessage()) {
+
+                  <div
+                    class="feedback-message error-message"
+                    role="alert"
+                  >
+
+                    <mat-icon aria-hidden="true">
+                      error_outline
+                    </mat-icon>
+
+                    <span>{{ replyErrorMessage() }}</span>
+
+                  </div>
+
+                }
+
+                @if (replySuccessMessage()) {
+
+                  <div
+                    class="feedback-message success-message"
+                    role="status"
+                  >
+
+                    <mat-icon aria-hidden="true">
+                      check_circle
+                    </mat-icon>
+
+                    <span>{{ replySuccessMessage() }}</span>
+
+                  </div>
+
+                }
+
+                <div class="reply-form-actions">
+
+                  <button
+                    type="submit"
+                    class="action-button send-reply-button"
+                    [disabled]="
+                      isSendingReply() ||
+                      replyMessage.trim().length < minimumReplyLength ||
+                      replyMessage.trim().length > maximumReplyLength
+                    "
+                  >
+
+                    @if (isSendingReply()) {
+
+                      <mat-icon aria-hidden="true">
+                        hourglass_empty
+                      </mat-icon>
+
+                      Sending Reply...
+
+                    } @else {
+
+                      <mat-icon aria-hidden="true">
+                        send
+                      </mat-icon>
+
+                      Send Reply
+
+                    }
+
+                  </button>
+
+                </div>
+
+              </form>
+
+              <!-- REAL-TIME REPLY HISTORY -->
+
+              <div class="reply-history-heading">
+
+                <h3>Reply History</h3>
+
+                <span>
+                  {{ replies().length }} reply(s)
+                </span>
+
+              </div>
+
+              @if (isLoadingReplies()) {
+
+                <p class="section-description" role="status">
+                  Loading administrator replies...
+                </p>
+
+              } @else if (repliesError()) {
+
+                <div
+                  class="feedback-message error-message"
+                  role="alert"
+                >
+
+                  <mat-icon aria-hidden="true">
+                    error_outline
+                  </mat-icon>
+
+                  <span>{{ repliesError() }}</span>
+
+                </div>
+
+              } @else if (replies().length === 0) {
+
+                <div class="empty-replies">
+
+                  <mat-icon aria-hidden="true">
+                    chat_bubble_outline
+                  </mat-icon>
+
+                  <p>
+                    No administrator replies have
+                    been sent for this request yet.
+                  </p>
+
+                </div>
+
+              } @else {
+
+                <div class="support-replies-list">
+
+                  @for (
+                    reply of replies();
+                    track reply.id
+                  ) {
+
+                    <article class="support-reply-item">
+
+                      <div class="reply-header">
+
+                        <div class="reply-avatar">
+
+                          <mat-icon aria-hidden="true">
+                            support_agent
+                          </mat-icon>
+
+                        </div>
+
+                        <div class="reply-author">
+
+                          <h4>Administrator Reply</h4>
+
+                          <span>
+
+                            @if (reply.createdAt) {
+
+                              {{
+                                reply.createdAt
+                                  | date:'medium'
+                              }}
+
+                            } @else {
+
+                              Date unavailable
+
+                            }
+
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                      <p class="support-reply-message">
+                        {{ reply.message }}
+                      </p>
+
+                    </article>
+
+                  }
+
+                </div>
+
+              }
+
+            </section>
+
+            <button
+              type="button"
+              class="close-bottom-button"
+              (click)="closeRequestDetails()"
+            >
+              Close Details
+            </button>
+
+          </section>
 
         }
 
-        <!-- ============================ -->
-        <!-- ADMINISTRATOR STATUS ACTIONS -->
-        <!-- ============================ -->
-
-        <h3>Manage Request</h3>
-
-        @if (request.status === 'open') {
-
-          <button
-            type="button"
-            [disabled]="updatingRequestId() !== null"
-            (click)="updateRequestStatus(
-              request.id,
-              'in_progress'
-            )"
-          >
-
-            <mat-icon aria-hidden="true">
-              pending_actions
-            </mat-icon>
-
-            Mark In Progress
-
-          </button>
-
-          <button
-            type="button"
-            [disabled]="updatingRequestId() !== null"
-            (click)="updateRequestStatus(
-              request.id,
-              'resolved'
-            )"
-          >
-
-            <mat-icon aria-hidden="true">
-              check_circle
-            </mat-icon>
-
-            Mark Resolved
-
-          </button>
-
-        } @else if (
-          request.status === 'in_progress'
-        ) {
-
-          <button
-            type="button"
-            [disabled]="updatingRequestId() !== null"
-            (click)="updateRequestStatus(
-              request.id,
-              'resolved'
-            )"
-          >
-
-            <mat-icon aria-hidden="true">
-              check_circle
-            </mat-icon>
-
-            Mark Resolved
-
-          </button>
-
-        } @else {
-
-          <p>
-            This support request has been
-            marked as resolved.
-          </p>
-
-        }
-
-        @if (updatingRequestId() === request.id) {
-
-          <p role="status">
-            Updating request status...
-          </p>
-
-        }
-
-        <p>
-          <button
-            type="button"
-            (click)="closeRequestDetails()"
-          >
-
-            <mat-icon aria-hidden="true">
-              close
-            </mat-icon>
-
-            Close Details
-
-          </button>
-        </p>
-
-      </section>
+      </div>
 
     }
 
-  }
+    <!-- ACADEMIC DEMONSTRATION INFORMATION -->
 
-  <hr>
+    <details class="important-information">
 
-  <!-- ==================================== -->
-  <!-- DEMONSTRATION INFORMATION -->
-  <!-- ==================================== -->
+      <summary>
 
-  <section>
+        <mat-icon aria-hidden="true">
+          info_outline
+        </mat-icon>
 
-    <h2>
-      <mat-icon aria-hidden="true">
-        info_outline
-      </mat-icon>
+        <span>Important Information</span>
 
-      Important Information
-    </h2>
+        <mat-icon
+          class="information-arrow"
+          aria-hidden="true"
+        >
+          expand_more
+        </mat-icon>
 
-    <p>
-      Support requests are for questions
-      and technical concerns related
-      to BahaSumbong.
-    </p>
+      </summary>
 
-    <p>
-      Changing the request status does not
-      automatically send an email or reply
-      to the resident.
-    </p>
+      <div class="information-body">
 
-    <p>
-      BahaSumbong is an academic demonstration
-      system and is not an official
-      emergency response service.
-    </p>
+        <p>
+          Support requests are for questions
+          and technical concerns related
+          to BahaSumbong.
+        </p>
+
+        <p>
+          Changing a request status creates
+          an in-app status notification for
+          the resident. It does not send an email.
+        </p>
+
+        <p>
+          Administrator replies are saved
+          separately from status changes.
+          Sending a reply does not automatically
+          change the request status.
+        </p>
+
+        <p>
+          BahaSumbong is an academic demonstration
+          system and is not an official
+          emergency response service.
+        </p>
+
+      </div>
+
+    </details>
 
   </section>
 
-</section>
+</div>

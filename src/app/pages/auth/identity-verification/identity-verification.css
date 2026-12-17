@@ -178,6 +178,13 @@
   opacity: 0;
 }
 
+/* RESPONSIVE CAMERA VISIBILITY */
+
+/* Desktop: Show Upload Photo only */
+.camera-tile {
+  display: none;
+}
+
 /* ANGULAR MATERIAL ICONS */
 .tile-icon {
   display: block;
@@ -429,6 +436,11 @@ button:disabled {
     bottom: auto;
     font-size: 9px;
     line-height: 12px;
+  }
+
+  /* Mobile: Show Take Photo and Upload Photo */
+  .camera-tile {
+    display: flex;
   }
 
   .upload-tile {

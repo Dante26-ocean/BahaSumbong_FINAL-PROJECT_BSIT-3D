@@ -48,6 +48,12 @@ import { Profile as AdminProfile } from './pages/admin/profile/profile';
 import { SupportRequests } from './pages/admin/support-requests/support-requests';
 
 // =========================================
+// PERSISTENT ADMINISTRATOR LAYOUT
+// =========================================
+
+import { AdminLayout } from './shared-components/admin-layout/admin-layout';
+
+// =========================================
 // ROUTE GUARDS
 // =========================================
 
@@ -60,9 +66,7 @@ import { approvedResidentGuard } from './guards/approved-resident.guard';
 
 export const routes: Routes = [
 
-  // =========================================
   // DEFAULT ROUTE
-  // =========================================
 
   {
     path: '',
@@ -70,9 +74,9 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
 
-  // =========================================
+  // =======================================
   // AUTHENTICATION ROUTES
-  // =========================================
+  // =======================================
 
   {
     path: 'login',
@@ -104,9 +108,9 @@ export const routes: Routes = [
     title: 'Registration Submitted | BahaSumbong'
   },
 
-  // =========================================
+  // =======================================
   // COMMUNITY ROUTES
-  // =========================================
+  // =======================================
 
   {
     path: 'community/dashboard',
@@ -143,9 +147,9 @@ export const routes: Routes = [
     title: 'Community Map | BahaSumbong'
   },
 
-  // =========================================
+  // =======================================
   // COMMUNITY PROFILE ROUTES
-  // =========================================
+  // =======================================
 
   {
     path: 'community/profile',
@@ -161,9 +165,9 @@ export const routes: Routes = [
     title: 'Edit Profile | BahaSumbong'
   },
 
-  // =========================================
+  // =======================================
   // COMMUNITY NOTIFICATIONS
-  // =========================================
+  // =======================================
 
   {
     path: 'community/notifications',
@@ -172,9 +176,9 @@ export const routes: Routes = [
     title: 'My Notifications | BahaSumbong'
   },
 
-  // =========================================
+  // =======================================
   // COMMUNITY SUPPORT ROUTES
-  // =========================================
+  // =======================================
 
   {
     path: 'community/help-center',
@@ -204,10 +208,6 @@ export const routes: Routes = [
     title: 'About Us | BahaSumbong'
   },
 
-  // =========================================
-  // STEP 105.2 - TERMS AND CONDITIONS
-  // =========================================
-
   {
     path: 'community/terms-and-conditions',
     component: TermsAndConditions,
@@ -215,69 +215,113 @@ export const routes: Routes = [
     title: 'Terms and Conditions | BahaSumbong'
   },
 
-  // =========================================
+  // =======================================
   // ADMINISTRATOR ROUTES
-  // =========================================
+  // =======================================
 
   {
-    path: 'admin/dashboard',
-    component: AdminDashboard,
-    canActivate: [adminGuard],
-    title: 'Admin Dashboard | BahaSumbong'
+    path: 'admin',
+
+    canActivateChild: [adminGuard],
+
+    children: [
+
+      // DEFAULT ADMINISTRATOR ROUTE
+
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+
+      // ===================================
+      // PERSISTENT ADMINISTRATOR LAYOUT
+      // ===================================
+
+      {
+        path: '',
+        component: AdminLayout,
+
+        children: [
+
+          // ADMIN DASHBOARD
+
+          {
+            path: 'dashboard',
+            component: AdminDashboard,
+            title: 'Admin Dashboard | BahaSumbong'
+          },
+
+          // ADMIN REPORTS
+
+          {
+            path: 'reports',
+            component: Reports,
+            title: 'Community Reports Management | BahaSumbong'
+          },
+
+          // ADMIN MAP
+
+          {
+            path: 'map',
+            component: AdminMap,
+            title: 'Administrator Map | BahaSumbong'
+          },
+
+          // VERIFICATION REQUESTS
+
+          {
+            path: 'verification-requests',
+            component: VerificationRequests,
+            title: 'Verification Requests | BahaSumbong'
+          },
+
+          // RESIDENT DETAILS
+
+          {
+            path: 'user-details/:uid',
+            component: UserDetails,
+            title: 'Resident Details | BahaSumbong'
+          },
+
+          // ADMIN NOTIFICATIONS
+
+          {
+            path: 'notifications',
+            component: AdminNotifications,
+            title: 'Administrator Notifications | BahaSumbong'
+          },
+
+          // ADMIN PROFILE
+
+          {
+            path: 'profile',
+            component: AdminProfile,
+            title: 'Administrator Profile | BahaSumbong'
+          },
+
+          // =================================
+          // ADMIN SUPPORT REQUESTS
+          // FINAL PERSISTENT LAYOUT INTEGRATION
+          // =================================
+
+          {
+            path: 'support-requests',
+            component: SupportRequests,
+            title: 'Support Requests | BahaSumbong'
+          }
+
+        ]
+
+      }
+
+    ]
+
   },
 
-  {
-    path: 'admin/reports',
-    component: Reports,
-    canActivate: [adminGuard],
-    title: 'Community Reports Management | BahaSumbong'
-  },
-
-  {
-    path: 'admin/map',
-    component: AdminMap,
-    canActivate: [adminGuard],
-    title: 'Administrator Map | BahaSumbong'
-  },
-
-  {
-    path: 'admin/verification-requests',
-    component: VerificationRequests,
-    canActivate: [adminGuard],
-    title: 'Verification Requests | BahaSumbong'
-  },
-
-  {
-    path: 'admin/user-details/:uid',
-    component: UserDetails,
-    canActivate: [adminGuard],
-    title: 'Resident Details | BahaSumbong'
-  },
-
-  {
-    path: 'admin/notifications',
-    component: AdminNotifications,
-    canActivate: [adminGuard],
-    title: 'Administrator Notifications | BahaSumbong'
-  },
-
-  {
-    path: 'admin/profile',
-    component: AdminProfile,
-    canActivate: [adminGuard],
-    title: 'Administrator Profile | BahaSumbong'
-  },
-
-  {
-    path: 'admin/support-requests',
-    component: SupportRequests,
-    canActivate: [adminGuard],
-    title: 'Support Requests | BahaSumbong'
-  },
-
-  // =========================================
+  // =======================================
   // UNKNOWN ROUTES
-  // =========================================
+  // =======================================
 
   {
     path: '**',

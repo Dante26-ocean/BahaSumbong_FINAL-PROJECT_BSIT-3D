@@ -1,12 +1,30 @@
 
-import { Component } from '@angular/core';
+import {
+  Component,
+  inject
+} from '@angular/core';
 
 import { RouterLink } from '@angular/router';
-
 import { MatIconModule } from '@angular/material/icon';
 
+import { auth } from '../../../../firebase';
+
+import {
+  ResidentProfileService
+} from '../../../../services/resident-profile.service';
+
 // =========================================
-// ABOUT US FEATURE STRUCTURE
+// ABOUT US CARD STRUCTURE
+// =========================================
+
+interface AboutCard {
+  title: string;
+  description: string;
+  icon: string;
+}
+
+// =========================================
+// SYSTEM FEATURE STRUCTURE
 // =========================================
 
 interface SystemFeature {
@@ -27,10 +45,6 @@ interface SystemRole {
   icon: string;
 }
 
-// =========================================
-// ABOUT US COMPONENT
-// =========================================
-
 @Component({
   selector: 'app-about-us',
   standalone: true,
@@ -42,6 +56,57 @@ interface SystemRole {
   styleUrl: './about-us.css',
 })
 export class AboutUs {
+
+  // =========================================
+  // CENTRALIZED RESIDENT PROFILE
+  // =========================================
+
+  private readonly profileService =
+    inject(ResidentProfileService);
+
+  private get synchronizedProfile() {
+
+    const profile =
+      this.profileService.profile();
+
+    if (
+      !profile ||
+      auth.currentUser?.uid !== profile.uid
+    ) {
+      return null;
+    }
+
+    return profile;
+
+  }
+
+  get displayName(): string {
+    return this.synchronizedProfile?.displayName
+      || 'Resident';
+  }
+
+  get accountEmail(): string {
+    return this.synchronizedProfile?.email
+      || '';
+  }
+
+  get accountPhotoUrl(): string | null {
+    return this.synchronizedProfile?.photoURL
+      || null;
+  }
+
+  // =========================================
+  // DESKTOP SIDEBAR
+  // =========================================
+
+  sidebarCollapsed = false;
+
+  toggleSidebar(): void {
+
+    this.sidebarCollapsed =
+      !this.sidebarCollapsed;
+
+  }
 
   // =========================================
   // SYSTEM INFORMATION
@@ -59,10 +124,6 @@ export class AboutUs {
     'to review reports, monitor mapped locations, and update ' +
     'the status of submitted reports.';
 
-  // =========================================
-  // SYSTEM OBJECTIVE
-  // =========================================
-
   readonly systemObjective =
     'The main objective of BahaSumbong is to provide a ' +
     'centralized platform for community reporting and mapping ' +
@@ -72,7 +133,52 @@ export class AboutUs {
     'that may require attention.';
 
   // =========================================
-  // SYSTEM FEATURES
+  // FIGMA ABOUT US CARDS
+  // =========================================
+
+  readonly aboutCards: AboutCard[] = [
+
+    {
+      title: 'Mission',
+      description:
+        'To provide a simple and reliable platform for ' +
+        'reporting, mapping, and monitoring flood and ' +
+        'drainage-related problems in the community.',
+      icon: 'track_changes'
+    },
+
+    {
+      title: 'Vision',
+      description:
+        'A safer and more resilient community through ' +
+        'collaborative reporting and data-driven ' +
+        'decision making.',
+      icon: 'visibility'
+    },
+
+    {
+      title: 'Our Team',
+      description:
+        'We are a group of dedicated BSIT students ' +
+        'from USTP, committed to creating solutions ' +
+        'that help our community be better prepared ' +
+        'and more informed about flood and drainage concerns.',
+      icon: 'groups'
+    },
+
+    {
+      title: 'Our Goal',
+      description:
+        'To make it easier for everyone to report problems, ' +
+        'track their status, and help build a safer and ' +
+        'more flood-resilient community.',
+      icon: 'lightbulb_outline'
+    }
+
+  ];
+
+  // =========================================
+  // EXISTING SYSTEM FEATURES
   // =========================================
 
   readonly features: SystemFeature[] = [
@@ -81,9 +187,10 @@ export class AboutUs {
       title: 'Community Reporting',
       description:
         'Approved residents can submit reports about ' +
-        'flooding, blocked drainage, and damaged drainage ' +
-        'structures. Reports include descriptions, ' +
-        'locations, and supporting photos.',
+        'flooding, clogged drainage, broken drains or gutters, ' +
+        'overflowing water, and other drainage-related issues. ' +
+        'Reports include a title, description, problem level, ' +
+        'location, address, and supporting photos.',
       icon: 'description',
       route: '/community/create-report',
       routeLabel: 'Create Report'
@@ -125,8 +232,9 @@ export class AboutUs {
       title: 'Help and Support',
       description:
         'Residents can find answers to common questions ' +
-        'and submit support requests concerning ' +
-        'their accounts or the BahaSumbong system.',
+        'through the Help Center and use the Contact Us ' +
+        'button to compose an email to the administrator ' +
+        'through Gmail.',
       icon: 'help_outline',
       route: '/community/help-center',
       routeLabel: 'Open Help Center'
@@ -155,7 +263,7 @@ export class AboutUs {
         'Authorized administrators review resident ' +
         'verification requests, examine community reports, ' +
         'monitor mapped report locations, update report ' +
-        'statuses, and manage submitted support requests.',
+        'statuses, and manage existing support requests.',
       icon: 'admin_panel_settings'
     }
 

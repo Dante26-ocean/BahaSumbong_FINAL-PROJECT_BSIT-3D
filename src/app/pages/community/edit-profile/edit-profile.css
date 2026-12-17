@@ -1,0 +1,1597 @@
+
+/* ==========================================
+   BAHASUMBONG
+   EDIT PROFILE - FINAL FIGMA DESIGN
+   ========================================== */
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.edit-profile-page {
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+  --border-color: #BCCBD9;
+  --locked-color: #C7D8E8;
+
+  --sidebar-width: 260px;
+  --collapsed-width: 78px;
+
+  width: 100%;
+  min-height: 100dvh;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.material-icons {
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* ==========================================
+   SIDEBAR TOGGLE
+   ========================================== */
+
+.sidebar-toggle-input {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip-path: inset(50%);
+
+  white-space: nowrap;
+}
+
+/* ==========================================
+   DESKTOP SIDEBAR
+   ========================================== */
+
+.edit-sidebar {
+  position: fixed;
+
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  z-index: 40;
+
+  display: flex;
+  flex-direction: column;
+
+  width: var(--sidebar-width);
+  height: 100dvh;
+
+  padding: 27px 15px 22px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  transition: width 0.2s ease;
+}
+
+.sidebar-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 5px;
+}
+
+.sidebar-logo {
+  display: block;
+
+  width: 81px;
+  height: 81px;
+
+  object-fit: contain;
+
+  background: #FFFFFF;
+  border-radius: 11px;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: var(--background-color);
+
+  cursor: pointer;
+}
+
+.sidebar-toggle .material-icons {
+  font-size: 32px;
+}
+
+.sidebar-toggle-input:focus-visible
+  ~ .edit-sidebar .sidebar-toggle {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+.system-name {
+  margin: 18px 0 0;
+
+  text-align: center;
+
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.6px;
+}
+
+/* ==========================================
+   SIDEBAR NAVIGATION
+   ========================================== */
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  margin-top: 40px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-height: 44px;
+
+  padding: 10px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  color: var(--background-color);
+
+  font-size: 14px;
+
+  transition: background 0.15s ease;
+}
+
+.side-link .material-icons {
+  font-size: 25px;
+}
+
+.side-link.active {
+  background: rgba(231, 240, 250, 0.18);
+
+  border-color: rgba(231, 240, 250, 0.2);
+
+  box-shadow:
+    inset 0 0 12px rgba(255, 255, 255, 0.04);
+}
+
+.side-link:hover {
+  background: rgba(231, 240, 250, 0.15);
+}
+
+/* ==========================================
+   SIDEBAR ACCOUNT
+   ========================================== */
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  margin: auto 4px 0;
+
+  padding-top: 19px;
+
+  border-top: 1px solid
+    rgba(231, 240, 250, 0.2);
+}
+
+.account-avatar {
+  width: 40px;
+  height: 40px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-fallback {
+  font-size: 40px;
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  min-width: 0;
+}
+
+.account-text strong,
+.account-text small {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-text strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.account-text small {
+  font-size: 12px;
+}
+
+/* ==========================================
+   COLLAPSED DESKTOP SIDEBAR
+   ========================================== */
+
+.sidebar-toggle-input:checked ~ .edit-sidebar {
+  width: var(--collapsed-width);
+
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.sidebar-toggle-input:checked
+  ~ .edit-sidebar .sidebar-logo-row {
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 13px;
+
+  padding: 0;
+}
+
+.sidebar-toggle-input:checked
+  ~ .edit-sidebar .sidebar-logo {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 8px;
+}
+
+.sidebar-toggle-input:checked
+  ~ .edit-sidebar .system-name,
+
+.sidebar-toggle-input:checked
+  ~ .edit-sidebar .nav-text,
+
+.sidebar-toggle-input:checked
+  ~ .edit-sidebar .account-text {
+  display: none;
+}
+
+.sidebar-toggle-input:checked
+  ~ .edit-sidebar .side-link {
+  justify-content: center;
+
+  padding: 10px 0;
+}
+
+.sidebar-toggle-input:checked
+  ~ .edit-sidebar .sidebar-account {
+  justify-content: center;
+
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* ==========================================
+   MOBILE HEADER: HIDDEN ON DESKTOP
+   ========================================== */
+
+.mobile-edit-header {
+  display: none;
+}
+
+/* ==========================================
+   MAIN CONTENT
+   ========================================== */
+
+.edit-main {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin-left: var(--sidebar-width);
+
+  padding: 25px 29px 30px 22px;
+
+  transition: margin-left 0.2s ease;
+}
+
+.sidebar-toggle-input:checked ~ .edit-main {
+  margin-left: var(--collapsed-width);
+}
+
+/* ==========================================
+   BACK TO HOME
+   ========================================== */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 6px;
+
+  min-height: 24px;
+
+  margin-bottom: 19px;
+
+  font-size: 12px;
+}
+
+.back-link .material-icons {
+  font-size: 18px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* ==========================================
+   PROFILE CONTENT
+   ========================================== */
+
+.edit-profile-content {
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto;
+}
+
+/* ==========================================
+   PROFILE SUMMARY CARD
+   ========================================== */
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+
+  gap: 46px;
+
+  min-height: 130px;
+
+  padding: 8px 23px 15px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+
+  background: var(--background-color);
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.25);
+}
+
+/* ==========================================
+   PROFILE PHOTO
+   ========================================== */
+
+.profile-photo-area {
+  position: relative;
+
+  flex-shrink: 0;
+
+  width: 104px;
+  height: 104px;
+}
+
+.profile-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  border-radius: 50%;
+}
+
+.profile-photo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.photo-fallback {
+  font-size: 104px;
+}
+
+/* ==========================================
+   CHANGE PHOTO CAMERA BUTTON
+   ========================================== */
+
+.change-photo-button {
+  position: absolute;
+
+  right: 0;
+  bottom: 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 25px;
+  height: 25px;
+
+  padding: 0;
+
+  border: 2px solid var(--background-color);
+  border-radius: 50%;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  box-shadow:
+    1px 2px 3px rgba(13, 36, 64, 0.3);
+}
+
+.change-photo-button .material-icons {
+  font-size: 16px;
+}
+
+.change-photo-label {
+  display: none;
+}
+
+/* ==========================================
+   PROFILE IDENTITY
+   ========================================== */
+
+.profile-identity {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.profile-identity h2 {
+  margin: 0;
+
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  overflow-wrap: anywhere;
+}
+
+.resident-role {
+  margin: 4px 0 12px;
+
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ==========================================
+   PROFILE CONTACT INFORMATION
+   ========================================== */
+
+.profile-contact {
+  display: inline-flex;
+  align-items: stretch;
+
+  max-width: 100%;
+
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.25);
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  padding: 4px 12px;
+
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.contact-item + .contact-item {
+  border-left: 1px solid #738597;
+}
+
+.contact-item .material-icons {
+  font-size: 17px;
+}
+
+.contact-item > span:last-child {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   EDIT PROFILE FORM
+   ========================================== */
+
+.edit-profile-form {
+  width: 100%;
+
+  margin-top: 30px;
+}
+
+/* ==========================================
+   PERSONAL INFORMATION CARD
+   ========================================== */
+
+.personal-information {
+  min-width: 0;
+
+  padding: 14px 22px 20px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  background: var(--background-color);
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.25);
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin: 0;
+
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.card-heading .material-icons {
+  font-size: 20px;
+}
+
+.information-list {
+  display: flex;
+  flex-direction: column;
+
+  margin-top: 24px;
+}
+
+/* ==========================================
+   PERSONAL INFORMATION ROWS
+   ========================================== */
+
+.form-group {
+  display: grid;
+
+  grid-template-columns:
+    24px
+    minmax(0, 1fr);
+
+  align-items: start;
+
+  column-gap: 9px;
+
+  min-width: 0;
+  min-height: 55px;
+
+  padding: 9px 0 5px;
+
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* ==========================================
+   FIELD ICONS
+   ========================================== */
+
+.field-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 24px;
+  height: 26px;
+
+  margin-top: 1px;
+}
+
+.field-icon .material-icons {
+  font-size: 23px;
+}
+
+/* ==========================================
+   FIELD LABEL AND CONTENT
+   ========================================== */
+
+.field-content {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+
+  min-width: 0;
+}
+
+.field-content > label {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ==========================================
+   EDITABLE INPUT FIELDS
+   ========================================== */
+
+.input-wrapper {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+
+.input-wrapper input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 25px;
+
+  padding: 3px 34px 3px 3px;
+
+  border: none;
+  border-radius: 5px;
+
+  outline: none;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.input-wrapper input::placeholder {
+  color: #60758B;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--accent-color);
+
+  background: rgba(255, 255, 255, 0.45);
+
+  box-shadow:
+    0 0 0 2px rgba(8, 102, 255, 0.1);
+}
+
+.input-wrapper input:disabled {
+  opacity: 0.65;
+
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   PENCIL ICON
+   ========================================== */
+
+.field-action {
+  position: absolute;
+
+  top: 50%;
+  right: 5px;
+
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 23px;
+  height: 24px;
+
+  color: var(--primary-color);
+
+  cursor: pointer;
+}
+
+.field-action .material-icons {
+  font-size: 20px;
+}
+
+/* ==========================================
+   LOCKED ROLE AND EMAIL INPUTS
+   ========================================== */
+
+.locked-field {
+  background: var(--locked-color);
+
+  border-color: transparent;
+}
+
+.locked-field input {
+  color: #536B82;
+
+  cursor: default;
+}
+
+.lock-icon {
+  position: absolute;
+
+  top: 50%;
+  right: 7px;
+
+  transform: translateY(-50%);
+
+  font-size: 17px;
+
+  color: var(--primary-color);
+
+  pointer-events: none;
+}
+
+/* ==========================================
+   INPUT VALIDATION
+   ========================================== */
+
+.input-wrapper:has(input.ng-invalid.ng-touched),
+
+.input-wrapper:has(input.ng-invalid.ng-dirty) {
+  border-color: #B42318;
+}
+
+.field-error {
+  margin: 4px 0 0;
+
+  color: #B42318;
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   VERIFICATION STATUS
+   ========================================== */
+
+.verification-status {
+  margin: 12px 0 0 33px;
+
+  color: #496079;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.verification-status strong {
+  text-transform: capitalize;
+
+  color: #237A45;
+}
+
+/* ==========================================
+   SUCCESS AND ERROR MESSAGES
+   ========================================== */
+
+.form-error,
+.form-success {
+  max-width: 650px;
+
+  margin: 16px auto 0;
+
+  padding: 11px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.form-error {
+  border-color: #E8B4B4;
+
+  background: #FFDFDF;
+  color: #B42318;
+}
+
+.form-success {
+  border-color: #A7D4B5;
+
+  background: #E4F4E9;
+  color: #237A45;
+}
+
+/* ==========================================
+   SAVE AND CANCEL ACTIONS
+   ========================================== */
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+
+  width: 100%;
+
+  margin-top: 39px;
+}
+
+.save-button {
+  display: block;
+
+  width: 52%;
+  min-height: 39px;
+
+  padding: 10px 15px;
+
+  border: 1px solid var(--primary-color);
+  border-radius: 5px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  font-size: 12px;
+  font-weight: 400;
+
+  transition: background 0.15s ease;
+}
+
+.save-button:hover:not(:disabled) {
+  background: #1B3B5D;
+}
+
+.save-button:disabled {
+  opacity: 0.55;
+}
+
+.cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 30px;
+
+  padding: 5px 15px;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+}
+
+.cancel-button:hover {
+  color: var(--accent-color);
+
+  text-decoration: underline;
+}
+
+.reset-button {
+  padding: 4px 10px;
+
+  border: none;
+  background: transparent;
+
+  color: #536B82;
+
+  font-size: 11px;
+
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ==========================================
+   LOADING AND ERROR STATES
+   ========================================== */
+
+.profile-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  min-height: 300px;
+
+  padding: 25px;
+
+  text-align: center;
+}
+
+.profile-state > .material-icons {
+  font-size: 36px;
+}
+
+.profile-state p {
+  max-width: 450px;
+
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.error-icon {
+  color: #B42318;
+}
+
+.state-back-button {
+  padding: 10px 18px;
+
+  border-radius: 6px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  font-size: 13px;
+}
+
+/* ==========================================
+   SMALL DESKTOP / LAPTOP
+   ========================================== */
+
+@media (min-width: 901px) and (max-width: 1100px) {
+
+  .edit-main {
+    padding-right: 24px;
+  }
+
+  .profile-summary {
+    gap: 40px;
+  }
+
+  .profile-identity h2 {
+    font-size: 24px;
+  }
+
+  .personal-information {
+    padding-left: 20px;
+    padding-right: 25px;
+  }
+
+  .contact-item {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+}
+
+/* ==========================================
+   LARGE DESKTOP
+   ========================================== */
+
+@media (min-width: 1400px) {
+
+  .edit-main {
+    padding-left: 30px;
+    padding-right: 35px;
+  }
+
+  .profile-summary {
+    min-height: 150px;
+
+    padding: 16px 28px;
+  }
+
+  .profile-photo-area {
+    width: 115px;
+    height: 115px;
+  }
+
+  .photo-fallback {
+    font-size: 115px;
+  }
+
+  .profile-identity h2 {
+    font-size: 28px;
+  }
+
+  .personal-information {
+    padding: 20px 27px 25px;
+  }
+
+  .form-group {
+    min-height: 63px;
+  }
+
+  .field-content > label {
+    font-size: 12px;
+  }
+
+  .input-wrapper input {
+    font-size: 14px;
+  }
+
+  .save-button {
+    min-height: 44px;
+
+    font-size: 14px;
+  }
+
+}
+
+/* ==========================================
+   TABLET AND MOBILE
+   ========================================== */
+
+@media (max-width: 900px) {
+
+  .edit-profile-page {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100dvh;
+  }
+
+  .edit-sidebar,
+  .sidebar-toggle-input,
+  .back-link {
+    display: none;
+  }
+
+  /* ========================================
+     MOBILE HEADER
+     ======================================== */
+
+  .mobile-edit-header {
+    display: flex;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    gap: 20px;
+
+    width: 100%;
+    min-height: 64px;
+
+    padding: 10px 17px;
+
+    background: var(--primary-color);
+    color: var(--background-color);
+
+    border-radius: 0 0 11px 11px;
+  }
+
+  .mobile-back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 27px;
+    height: 40px;
+  }
+
+  .mobile-back-link .material-icons {
+    font-size: 22px;
+  }
+
+  .mobile-header-text {
+    min-width: 0;
+  }
+
+  .mobile-header-text h1 {
+    margin: 0;
+
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .mobile-header-text p {
+    margin: 2px 0 0;
+
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  /* ========================================
+     MOBILE MAIN CONTENT
+     ======================================== */
+
+  .edit-main,
+  .sidebar-toggle-input:checked ~ .edit-main {
+    flex: 1;
+
+    width: 100%;
+    max-width: 700px;
+
+    min-height: 0;
+
+    margin: 0 auto;
+
+    padding:
+      16px
+      10px
+      calc(38px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ========================================
+     MOBILE PROFILE PHOTO
+     ======================================== */
+
+  .profile-summary {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 0;
+
+    min-height: 0;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 0;
+
+    background: transparent;
+
+    box-shadow: none;
+  }
+
+  .profile-photo-area {
+    width: 100px;
+    height: 100px;
+  }
+
+  .profile-photo {
+    padding: 3px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+
+    box-shadow:
+      1px 2px 2px rgba(13, 36, 64, 0.15);
+  }
+
+  .profile-photo img {
+    border-radius: 50%;
+  }
+
+  .photo-fallback {
+    font-size: 92px;
+  }
+
+  .change-photo-button {
+    width: 28px;
+    height: 28px;
+
+    right: 0;
+    bottom: 5px;
+
+    border-width: 3px;
+  }
+
+  .change-photo-button .material-icons {
+    font-size: 17px;
+  }
+
+  .change-photo-label {
+    display: block;
+
+    margin: 8px 0 0;
+
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Desktop summary information is hidden
+     on mobile, as shown in Figma. */
+
+  .profile-identity {
+    display: none;
+  }
+
+  /* ========================================
+     MOBILE EDIT FORM
+     ======================================== */
+
+  .edit-profile-form {
+    margin-top: 36px;
+  }
+
+  .personal-information {
+    padding: 9px 14px 16px;
+
+    border-radius: 13px;
+  }
+
+  .card-heading {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .card-heading .material-icons {
+    display: none;
+  }
+
+  .information-list {
+    margin-top: 8px;
+  }
+
+  /* ========================================
+     MOBILE PERSONAL INFORMATION ROWS
+     ======================================== */
+
+  .form-group {
+    grid-template-columns:
+      26px
+      minmax(0, 1fr);
+
+    align-items: center;
+
+    column-gap: 9px;
+
+    min-height: 53px;
+
+    padding: 7px 0;
+
+    border-bottom: none;
+  }
+
+  .field-icon {
+    align-self: center;
+
+    width: 25px;
+    height: 25px;
+
+    margin: 0;
+
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+
+    background: var(--background-color);
+
+    box-shadow:
+      1px 2px 2px rgba(13, 36, 64, 0.2);
+  }
+
+  .field-icon .material-icons {
+    font-size: 20px;
+  }
+
+  .field-content {
+    gap: 1px;
+  }
+
+  .field-content > label {
+    font-size: 11px;
+  }
+
+  /* ========================================
+     MOBILE INPUT FIELDS
+     ======================================== */
+
+  .input-wrapper {
+    min-height: 28px;
+
+    border: 1px solid #A9BDCF;
+    border-radius: 6px;
+
+    background: transparent;
+  }
+
+  .input-wrapper input {
+    min-height: 27px;
+
+    padding: 5px 28px 5px 7px;
+
+    font-size: 12px;
+  }
+
+  .locked-field {
+    background: var(--locked-color);
+
+    border-color: var(--locked-color);
+  }
+
+  .field-action {
+    right: 4px;
+
+    width: 21px;
+    height: 23px;
+  }
+
+  .field-action .material-icons {
+    font-size: 17px;
+  }
+
+  .lock-icon {
+    right: 6px;
+
+    font-size: 15px;
+  }
+
+  .field-error {
+    font-size: 10px;
+  }
+
+  .verification-status {
+    margin: 9px 0 0 35px;
+
+    font-size: 10px;
+  }
+
+  /* ========================================
+     MOBILE SAVE AND CANCEL
+     ======================================== */
+
+  .form-actions {
+    gap: 10px;
+
+    margin-top: 34px;
+
+    padding: 0 12px;
+  }
+
+  .save-button {
+    width: 100%;
+    min-height: 40px;
+
+    border-radius: 6px;
+
+    font-size: 13px;
+  }
+
+  .cancel-button {
+    min-height: 31px;
+
+    font-size: 13px;
+  }
+
+  .reset-button {
+    font-size: 11px;
+  }
+
+  .form-error,
+  .form-success {
+    margin-left: 4px;
+    margin-right: 4px;
+
+    font-size: 11px;
+  }
+
+}
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+   ========================================== */
+
+@media (min-width: 600px) and (max-width: 900px) {
+
+  .mobile-edit-header {
+    min-height: 78px;
+
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .mobile-header-text h1 {
+    font-size: 20px;
+  }
+
+  .mobile-header-text p {
+    font-size: 13px;
+  }
+
+  .edit-main,
+  .sidebar-toggle-input:checked ~ .edit-main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .profile-photo-area {
+    width: 120px;
+    height: 120px;
+  }
+
+  .photo-fallback {
+    font-size: 112px;
+  }
+
+  .change-photo-label {
+    font-size: 14px;
+  }
+
+  .personal-information {
+    padding: 18px 25px 23px;
+  }
+
+  .card-heading {
+    font-size: 16px;
+  }
+
+  .form-group {
+    grid-template-columns:
+      34px
+      minmax(0, 1fr);
+
+    column-gap: 12px;
+
+    min-height: 66px;
+  }
+
+  .field-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .field-icon .material-icons {
+    font-size: 24px;
+  }
+
+  .field-content > label {
+    font-size: 13px;
+  }
+
+  .input-wrapper,
+  .input-wrapper input {
+    min-height: 36px;
+  }
+
+  .input-wrapper input {
+    font-size: 14px;
+  }
+
+  .verification-status {
+    margin-left: 46px;
+
+    font-size: 12px;
+  }
+
+  .form-actions {
+    max-width: 450px;
+
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .save-button {
+    min-height: 45px;
+
+    font-size: 14px;
+  }
+
+}
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+   ========================================== */
+
+@media (max-width: 360px) {
+
+  .mobile-edit-header {
+    gap: 16px;
+
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .mobile-header-text h1 {
+    font-size: 16px;
+  }
+
+  .mobile-header-text p {
+    font-size: 10px;
+  }
+
+  .edit-main,
+  .sidebar-toggle-input:checked ~ .edit-main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .personal-information {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .form-group {
+    column-gap: 8px;
+  }
+
+  .field-content > label {
+    font-size: 10px;
+  }
+
+  .input-wrapper input {
+    font-size: 11px;
+  }
+
+  .form-actions {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+}
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+   ========================================== */
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .edit-sidebar,
+  .edit-main,
+  .side-link,
+  .save-button {
+    transition: none;
+  }
+
+}

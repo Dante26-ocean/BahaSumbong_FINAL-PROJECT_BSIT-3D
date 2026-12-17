@@ -575,17 +575,6 @@ module.exports = function createReportPhotoRoutes(
 
       } finally {
 
-        // =====================================
-        // RELEASE UPLOAD LOCK
-        // =====================================
-
-        // Release the lock after success or
-        // a handled error.
-
-        // A server restart clears these locks.
-        // This implementation does not provide
-        // cross-process or crash recovery locks.
-
         activePhotoUploads.delete(reportId);
       }
     }

@@ -1,197 +1,503 @@
 
-<section class="admin-map-page">
+<div class="admin-map-page">
 
-  <h1>Administrator Report Map</h1>
-
-  <p>
-    View flooding and drainage problem locations
-    reported by community residents.
-  </p>
-
-  <p>
-    Click an orange marker to view the
-    corresponding report information.
-  </p>
-
-  <!-- LEAFLET MAP -->
-
-  <div
-    #mapContainer
-    class="map-container"
-    role="region"
-    aria-label="Administrator community reports map"
-  ></div>
-
-  <hr>
-
-  <!-- FIRESTORE REPORT INFORMATION -->
-
-  <h2>Community Report Locations</h2>
-
-  @if (isLoading()) {
-
-    <p>Loading community report locations...</p>
-
-  } @else if (errorMessage()) {
-
-    <p role="alert">
-      {{ errorMessage() }}
-    </p>
-
-  } @else {
-
-    <p>
-      <strong>Total Community Reports:</strong>
-      {{ totalReports() }}
-    </p>
-
-    <p>
-      <strong>Reports with Map Coordinates:</strong>
-      {{ mappedReports().length }}
-    </p>
-
-    @if (mappedReports().length === 0) {
-
-      <p>
-        No community reports with valid
-        map coordinates are available yet.
-      </p>
-
-    } @else {
-
-      <p>
-        Select any orange marker to inspect
-        the corresponding resident report.
-      </p>
-
-    }
-
-  }
-
-  <hr>
-
-  <!-- SELECTED REPORT DETAILS -->
-
-  @if (selectedReport(); as report) {
-
-    <h2>Selected Community Report</h2>
-
-    <p>
-      <strong>Report ID:</strong>
-      {{ report.id }}
-    </p>
-
-    <p>
-      <strong>Resident ID:</strong>
-      {{ report.residentId }}
-    </p>
-
-    <p>
-      <strong>Problem Type:</strong>
-      {{ report.problemType }}
-    </p>
-
-    <p>
-      <strong>Description:</strong>
-      {{ report.description }}
-    </p>
-
-    <p>
-      <strong>Current Status:</strong>
-      {{ report.status }}
-    </p>
-
-    <p>
-      <strong>Latitude:</strong>
-      {{ report.latitude.toFixed(6) }}
-    </p>
-
-    <p>
-      <strong>Longitude:</strong>
-      {{ report.longitude.toFixed(6) }}
-    </p>
-
-    <p>
-      <strong>Date Submitted:</strong>
-
-      @if (report.createdAt) {
-
-        {{ report.createdAt | date:'medium' }}
-
-      } @else {
-
-        Date unavailable
-
-      }
-
-    </p>
-
-    @if (report.updatedAt) {
-
-      <p>
-        <strong>Last Updated:</strong>
-        {{ report.updatedAt | date:'medium' }}
-      </p>
-
-    }
+  <section class="map-main">
 
     <!-- =====================================
-         STEP 100.3
-         DIRECT REPORT MANAGEMENT NAVIGATION
-         ===================================== -->
+         BACK TO HOME
+    ====================================== -->
 
-    <h3>Administrator Report Management</h3>
-
-    <p>
-      Open this specific report to review
-      its supporting photos and manage
-      its current status.
-    </p>
-
-    <p>
-      <a
-        routerLink="/admin/reports"
-        [queryParams]="{
-          reportId: report.id
-        }"
-      >
-        Manage This Report
-      </a>
-    </p>
-
-    <!-- EXISTING CLEAR SELECTION -->
-
-    <button
-      type="button"
-      (click)="clearSelectedReport()"
+    <a
+      routerLink="/admin/dashboard"
+      class="back-link"
     >
-      Clear Selection
-    </button>
 
-  } @else {
+      <mat-icon aria-hidden="true">
+        arrow_back_ios
+      </mat-icon>
 
-    <h3>Selected Report</h3>
+      <span>Back to Home</span>
 
-    <p>
-      No report selected.
-      Click an orange marker on the map.
-    </p>
+    </a>
 
-  }
+    <!-- =====================================
+         PAGE HEADING
+    ====================================== -->
 
-  <hr>
+    <header class="map-heading">
 
-  <!-- DISCLAIMER -->
+      <h1>Community Flood &amp; Drainage Map</h1>
 
-  <p class="map-note">
-    Note: Reported locations are based on
-    resident submissions and have not
-    necessarily been independently verified.
+      <p>
+        Explore flooding and drainage problem
+        locations reported by all community
+        residents in Tagoloan, Misamis Oriental,
+        Philippines.
+      </p>
 
-    This map is intended for academic
-    demonstration only.
-    It does not predict flooding or replace
-    official disaster monitoring systems.
-  </p>
+      <p class="map-legend">
 
-</section>
+        <strong class="orange-text">
+          Orange markers:
+        </strong>
+
+        Submitted reports from community residents.
+
+      </p>
+
+    </header>
+
+    <!-- =====================================
+         INTERACTIVE COMMUNITY MAP
+    ====================================== -->
+
+    <section
+      class="map-section"
+      aria-label="Community report locations"
+    >
+
+      <p class="map-instruction">
+
+        Click an
+
+        <strong class="orange-text">
+          orange dot
+        </strong>
+
+        on the map to view its report information.
+
+      </p>
+
+      <!-- LEAFLET MAP CONTAINER -->
+
+      <div
+        #mapContainer
+        class="map-container"
+        role="region"
+        aria-label="Administrator community reports map"
+      ></div>
+
+    </section>
+
+    <!-- =====================================
+         COMMUNITY REPORT INFORMATION
+    ====================================== -->
+
+    <section class="map-information-card">
+
+      <!-- ===================================
+           LEFT SIDE: COMMUNITY REPORT OVERVIEW
+      ==================================== -->
+
+      <div class="report-overview">
+
+        <div class="information-heading">
+
+          <mat-icon aria-hidden="true">
+            assignment
+          </mat-icon>
+
+          <h2>Community Report Locations</h2>
+
+        </div>
+
+        <!-- LOADING STATE -->
+
+        @if (isLoading()) {
+
+          <p
+            class="map-state-message"
+            role="status"
+          >
+
+            Loading community report locations...
+
+          </p>
+
+        }
+
+        <!-- ERROR STATE -->
+
+        @else if (errorMessage()) {
+
+          <p
+            class="map-error-message"
+            role="alert"
+          >
+
+            {{ errorMessage() }}
+
+          </p>
+
+        }
+
+        <!-- REPORT STATISTICS -->
+
+        @else {
+
+          <dl class="overview-information">
+
+            <div class="overview-row">
+
+              <dt>Total community reports</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>{{ totalReports() }}</dd>
+
+            </div>
+
+            <div class="overview-row">
+
+              <dt>Reports with map coordinates</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>{{ mappedReports().length }}</dd>
+
+            </div>
+
+            <div class="overview-row">
+
+              <dt>Reports without valid coordinates</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>{{ unmappedReports() }}</dd>
+
+            </div>
+
+          </dl>
+
+          <!-- ADMINISTRATOR MAP ACCESS -->
+
+          <div class="administrator-map-access">
+
+            <div class="information-heading">
+
+              <mat-icon aria-hidden="true">
+                check_box
+              </mat-icon>
+
+              <h3>All Community Reports</h3>
+
+            </div>
+
+            <div class="access-description">
+
+              @if (mappedReports().length === 0) {
+
+                <p>
+                  No community reports with valid
+                  map coordinates are available yet.
+                </p>
+
+              } @else {
+
+                <p>
+                  You are viewing report locations
+                  submitted by all community residents.
+                </p>
+
+                <p>
+                  Select an orange marker to inspect
+                  the corresponding report.
+                </p>
+
+              }
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+      <!-- ===================================
+           INFORMATION CARD DIVIDER
+      ==================================== -->
+
+      <div
+        class="information-divider"
+        aria-hidden="true"
+      ></div>
+
+      <!-- ===================================
+           RIGHT SIDE: SELECTED REPORT
+      ==================================== -->
+
+      <div class="selected-report-section">
+
+        <div class="selected-report-heading">
+
+          <h2>Selected Community Report</h2>
+
+          @if (selectedReport()) {
+
+            <button
+              type="button"
+              class="clear-selection-button"
+              aria-label="Clear selected report"
+              title="Clear selection"
+              (click)="clearSelectedReport()"
+            >
+
+              <mat-icon aria-hidden="true">
+                close
+              </mat-icon>
+
+            </button>
+
+          }
+
+        </div>
+
+        <!-- SELECTED REPORT INFORMATION -->
+
+        @if (selectedReport(); as report) {
+
+          <h3 class="selected-report-title">
+
+            {{ report.title }}
+
+          </h3>
+
+          <dl class="selected-report-information">
+
+            <div class="report-detail-row">
+
+              <dt>Report ID</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>{{ report.id }}</dd>
+
+            </div>
+
+            <div class="report-detail-row">
+
+              <dt>Resident ID</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>
+
+                {{ report.residentId || 'Unavailable' }}
+
+              </dd>
+
+            </div>
+
+            <div class="report-detail-row">
+
+              <dt>Problem Type</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>
+
+                {{ getProblemTypeLabel(report.problemType) }}
+
+              </dd>
+
+            </div>
+
+            <div class="report-detail-row">
+
+              <dt>Status</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>
+
+                {{ getStatusLabel(report.status) }}
+
+              </dd>
+
+            </div>
+
+            <div class="report-detail-row">
+
+              <dt>Address / Location</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>
+
+                {{
+                  report.locationDescription ||
+                  'Not provided'
+                }}
+
+              </dd>
+
+            </div>
+
+            <div class="report-detail-row">
+
+              <dt>Latitude</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>
+
+                {{ report.latitude.toFixed(6) }}
+
+              </dd>
+
+            </div>
+
+            <div class="report-detail-row">
+
+              <dt>Longitude</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>
+
+                {{ report.longitude.toFixed(6) }}
+
+              </dd>
+
+            </div>
+
+            <div class="report-detail-row">
+
+              <dt>Date Submitted</dt>
+
+              <span aria-hidden="true">:</span>
+
+              <dd>
+
+                @if (report.createdAt) {
+
+                  {{ report.createdAt | date:'medium' }}
+
+                } @else {
+
+                  Date unavailable
+
+                }
+
+              </dd>
+
+            </div>
+
+            @if (report.updatedAt) {
+
+              <div class="report-detail-row">
+
+                <dt>Last Updated</dt>
+
+                <span aria-hidden="true">:</span>
+
+                <dd>
+
+                  {{ report.updatedAt | date:'medium' }}
+
+                </dd>
+
+              </div>
+
+            }
+
+          </dl>
+
+          <!-- REPORT DESCRIPTION -->
+
+          @if (report.description) {
+
+            <div class="report-description">
+
+              <h4>Description</h4>
+
+              <p>
+
+                {{ report.description }}
+
+              </p>
+
+            </div>
+
+          }
+
+          <!-- REPORT MANAGEMENT NAVIGATION -->
+
+          <div class="report-actions">
+
+            <a
+              class="report-details-link"
+              routerLink="/admin/reports"
+              [queryParams]="{
+                reportId: report.id
+              }"
+            >
+
+              View Report Details
+
+            </a>
+
+          </div>
+
+        }
+
+        <!-- NO SELECTED REPORT -->
+
+        @else {
+
+          <div class="no-selected-report">
+
+            <mat-icon aria-hidden="true">
+              location_on
+            </mat-icon>
+
+            <div>
+
+              <p>
+                No report selected.
+              </p>
+
+              <p>
+                Click an orange marker on the map
+                to view its report information.
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    </section>
+
+    <!-- =====================================
+         ACADEMIC DEMONSTRATION DISCLAIMER
+    ====================================== -->
+
+    <footer class="map-note">
+
+      <p>
+        Reported locations are based on resident
+        submissions and have not necessarily
+        been independently verified.
+      </p>
+
+      <p>
+        This map is intended for academic
+        demonstration only.
+      </p>
+
+      <p>
+        It does not predict or automatically
+        detect flooding, or replace official
+        disaster monitoring systems.
+      </p>
+
+    </footer>
+
+  </section>
+
+</div>

@@ -1,0 +1,1054 @@
+
+/* ==========================================
+   BAHASUMBONG
+   ADMIN NOTIFICATIONS FINAL FIGMA UI
+========================================== */
+
+:host {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.notifications-page {
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+
+  width: 100%;
+  min-width: 0;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+
+  opacity: 0.6;
+}
+
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+mat-icon {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   MAIN CONTENT
+========================================== */
+
+/*
+  The persistent AdminLayout handles:
+  - Desktop sidebar
+  - Collapsed sidebar
+  - Mobile drawer
+  - Mobile header
+  - Mobile bottom navigation
+*/
+
+.notifications-main {
+  display: flex;
+  flex-direction: column;
+
+  position: relative;
+
+  width: 100%;
+  max-width: 1500px;
+
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin: 0 auto;
+
+  padding: 25px 36px 36px;
+
+  container-type: inline-size;
+}
+
+/* ==========================================
+   BACK TO HOME
+========================================== */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 5px;
+
+  min-height: 24px;
+
+  margin-left: -16px;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+
+  text-decoration: none;
+}
+
+.back-link mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
+
+.notifications-heading {
+  margin-top: 7px;
+}
+
+.notifications-heading h1 {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.notifications-heading p {
+  margin: 9px 0 0;
+
+  color: #496079;
+
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   NOTIFICATIONS CONTENT
+========================================== */
+
+.notifications-content {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 32px;
+}
+
+/* ==========================================
+   SEARCH ROW
+========================================== */
+
+.notifications-search-row {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  width: 100%;
+
+  margin-bottom: 21px;
+}
+
+/* ==========================================
+   SEARCH BOX
+========================================== */
+
+.search-box {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  width: 354px;
+  max-width: 100%;
+
+  min-width: 0;
+  height: 44px;
+
+  padding: 0 13px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 8px;
+
+  background: transparent;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.search-box mat-icon {
+  width: 23px;
+  height: 23px;
+
+  color: var(--primary-color);
+
+  font-size: 23px;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+
+  height: 100%;
+
+  padding: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+}
+
+.search-box input::placeholder {
+  color: #6E849C;
+
+  opacity: 1;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent-color);
+
+  box-shadow:
+    0 0 0 2px rgba(8, 102, 255, 0.08);
+}
+
+/* ==========================================
+   REFRESH NOTIFICATIONS
+========================================== */
+
+.refresh-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 38px;
+  height: 38px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: var(--primary-color);
+}
+
+.refresh-button mat-icon {
+  width: 21px;
+  height: 21px;
+
+  font-size: 21px;
+}
+
+.refresh-button:hover {
+  background: rgba(13, 36, 64, 0.07);
+}
+
+/* ==========================================
+   NOTIFICATION FILTER TABS
+========================================== */
+
+.notification-tabs {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 25px;
+
+  width: 100%;
+
+  margin-bottom: 22px;
+}
+
+.notification-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+
+  min-width: 0;
+  min-height: 44px;
+
+  padding: 10px 7px;
+
+  border: 1px solid #C0CEDC;
+  border-radius: 6px;
+
+  background: var(--background-color);
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+
+  text-align: center;
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.23);
+
+  overflow: hidden;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.notification-tab:hover {
+  background: #DCE8F5;
+}
+
+/* ACTIVE TAB BOTTOM UNDERLINE */
+
+.notification-tab::after {
+  content: '';
+
+  position: absolute;
+
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+
+  height: 3px;
+
+  background: transparent;
+}
+
+.notification-tab.active::after {
+  background: var(--primary-color);
+}
+
+.notification-tab.active {
+  border-color: #B5C5D5;
+}
+
+/* ==========================================
+   NOTIFICATIONS LIST
+========================================== */
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 0 10px;
+}
+
+/* ==========================================
+   HORIZONTAL NOTIFICATION CARD
+========================================== */
+
+.notification-card {
+  display: grid;
+
+  grid-template-columns:
+    102px minmax(0, 1fr) 34px;
+
+  align-items: center;
+
+  column-gap: 30px;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: 88px;
+
+  padding: 3px 15px 3px 9px;
+
+  border: 1px solid #B9C8D8;
+  border-radius: 12px;
+
+  background: var(--background-color);
+
+  color: var(--primary-color);
+
+  text-decoration: none;
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.22);
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.notification-card:hover {
+  border-color: #9AB2CA;
+
+  background: #DFEAF6;
+
+  box-shadow:
+    1px 3px 5px rgba(13, 36, 64, 0.18);
+}
+
+.notification-card:active {
+  background: #D7E5F3;
+}
+
+/* ==========================================
+   NOTIFICATION THUMBNAIL
+========================================== */
+
+.notification-thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 80px;
+
+  min-width: 0;
+
+  border-radius: 4px;
+
+  background: #D3E2F1;
+
+  color: var(--primary-color);
+
+  overflow: hidden;
+}
+
+/* ACTUAL COMMUNITY REPORT IMAGE */
+
+.notification-thumbnail img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  border-radius: inherit;
+}
+
+/* MATERIAL ICON FALLBACK */
+
+.notification-thumbnail mat-icon {
+  width: 39px;
+  height: 39px;
+
+  font-size: 39px;
+}
+
+/* VERIFICATION REQUEST */
+
+.verification-thumbnail {
+  background: #D4E3F3;
+
+  color: var(--primary-color);
+}
+
+/* SUPPORT REQUEST */
+
+.support-thumbnail {
+  background: #D4E3F3;
+
+  color: var(--primary-color);
+}
+
+/* ==========================================
+   NOTIFICATION INFORMATION
+========================================== */
+
+.notification-information {
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+
+  gap: 6px;
+
+  min-width: 0;
+
+  padding: 8px 0;
+}
+
+/* NOTIFICATION TITLE */
+
+.notification-title {
+  display: -webkit-box;
+
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow: hidden;
+  overflow-wrap: anywhere;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* LOCATION OR REQUEST TYPE */
+
+.notification-subtitle {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+/* SUBMISSION DATE */
+
+.notification-date {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   RIGHT NAVIGATION ARROW
+========================================== */
+
+.notification-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  justify-self: end;
+
+  width: 34px;
+  height: 44px;
+
+  color: var(--primary-color);
+}
+
+.notification-arrow mat-icon {
+  width: 34px;
+  height: 34px;
+
+  font-size: 34px;
+}
+
+/* ==========================================
+   LOADING / ERROR / EMPTY STATES
+========================================== */
+
+.notifications-state {
+  display: flex;
+  flex: 1;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 300px;
+
+  padding: 24px 14px;
+
+  color: var(--primary-color);
+
+  text-align: center;
+}
+
+.notifications-state p {
+  max-width: 420px;
+
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.notifications-empty {
+  min-height: 280px;
+}
+
+.state-icon {
+  width: 36px;
+  height: 36px;
+
+  font-size: 36px;
+}
+
+.error-icon,
+.state-error {
+  color: #B42318;
+}
+
+.state-action-button {
+  padding: 10px 20px;
+
+  border: 1px solid var(--primary-color);
+  border-radius: 7px;
+
+  background: var(--primary-color);
+
+  color: var(--background-color);
+
+  font-size: 13px;
+}
+
+.state-action-button:hover {
+  background: #1B3B5D;
+}
+
+.clear-filter-button {
+  padding: 6px 10px;
+
+  border: none;
+
+  background: transparent;
+
+  color: var(--accent-color);
+
+  font-size: 12px;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================
+   RESPONSIVE CONTENT WIDTH
+========================================== */
+
+/*
+  These container queries respond to the
+  actual content width when the administrator
+  expands or collapses the desktop sidebar.
+*/
+
+@container (max-width: 850px) {
+
+  .notification-tabs {
+    gap: 16px;
+  }
+
+  .notification-card {
+    column-gap: 25px;
+  }
+
+}
+
+@container (max-width: 650px) {
+
+  .notification-tabs {
+    gap: 10px;
+  }
+
+  .notification-tab {
+    font-size: 11px;
+  }
+
+  .notification-card {
+    column-gap: 18px;
+  }
+
+  .notifications-list {
+    padding: 0 4px;
+  }
+
+}
+
+@container (max-width: 500px) {
+
+  .notification-tabs {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .notification-card {
+    grid-template-columns:
+      76px minmax(0, 1fr) 25px;
+
+    column-gap: 12px;
+
+    padding: 5px 8px;
+
+    min-height: 84px;
+  }
+
+  .notification-thumbnail {
+    height: 72px;
+  }
+
+  .notification-arrow {
+    width: 25px;
+  }
+
+  .notification-arrow mat-icon {
+    width: 27px;
+    height: 27px;
+
+    font-size: 27px;
+  }
+
+}
+
+/* ==========================================
+   SMALL DESKTOP / LAPTOP
+========================================== */
+
+@media (min-width: 901px) and (max-width: 1200px) {
+
+  .notifications-main {
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+
+  .notifications-heading h1 {
+    font-size: 27px;
+  }
+
+}
+
+/* ==========================================
+   TABLET AND MOBILE
+========================================== */
+
+@media (max-width: 900px) {
+
+  .notifications-main {
+    max-width: 850px;
+
+    min-height: max(
+      0px,
+      calc(
+        100dvh -
+        149px -
+        env(safe-area-inset-bottom, 0px)
+      )
+    );
+
+    /*
+      The persistent AdminLayout provides
+      the bottom navigation spacing.
+    */
+
+    padding: 18px 22px 28px;
+  }
+
+  .back-link {
+    margin-left: 0;
+
+    font-size: 11px;
+  }
+
+  .back-link mat-icon {
+    width: 16px;
+    height: 16px;
+
+    font-size: 16px;
+  }
+
+  .notifications-heading {
+    margin-top: 10px;
+  }
+
+  .notifications-heading h1 {
+    font-size: 25px;
+  }
+
+  .notifications-heading p {
+    font-size: 13px;
+  }
+
+  .notifications-content {
+    margin-top: 24px;
+  }
+
+  .notifications-search-row {
+    margin-bottom: 18px;
+  }
+
+  .notifications-state {
+    min-height: 250px;
+  }
+
+  .notifications-state p {
+    font-size: 13px;
+  }
+
+}
+
+/* ==========================================
+   MOBILE DEVICES
+========================================== */
+
+@media (max-width: 600px) {
+
+  .notifications-main {
+    padding: 15px 14px 24px;
+  }
+
+  .notifications-heading h1 {
+    font-size: 23px;
+  }
+
+  .notifications-heading p {
+    margin-top: 7px;
+
+    font-size: 12px;
+  }
+
+  .notifications-content {
+    margin-top: 22px;
+  }
+
+  /* MOBILE SEARCH BAR */
+
+  .notifications-search-row {
+    gap: 5px;
+
+    margin-bottom: 17px;
+  }
+
+  .search-box {
+    flex: 1;
+
+    width: auto;
+
+    height: 42px;
+
+    gap: 9px;
+
+    padding: 0 11px;
+  }
+
+  .search-box input {
+    font-size: 12px;
+  }
+
+  .search-box mat-icon {
+    width: 21px;
+    height: 21px;
+
+    font-size: 21px;
+  }
+
+  .refresh-button {
+    width: 34px;
+    height: 38px;
+  }
+
+  /* MOBILE FILTER TABS */
+
+  .notification-tabs {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+
+    margin-bottom: 18px;
+  }
+
+  .notification-tab {
+    min-height: 40px;
+
+    padding: 9px 6px;
+
+    font-size: 11px;
+  }
+
+  /* MOBILE NOTIFICATION CARDS */
+
+  .notifications-list {
+    gap: 12px;
+
+    padding: 0 2px;
+  }
+
+  .notification-card {
+    grid-template-columns:
+      76px minmax(0, 1fr) 25px;
+
+    column-gap: 12px;
+
+    min-height: 84px;
+
+    padding: 5px 8px;
+
+    border-radius: 10px;
+  }
+
+  .notification-thumbnail {
+    height: 72px;
+  }
+
+  .notification-thumbnail mat-icon {
+    width: 31px;
+    height: 31px;
+
+    font-size: 31px;
+  }
+
+  .notification-information {
+    gap: 4px;
+
+    padding: 5px 0;
+  }
+
+  .notification-title {
+    font-size: 12px;
+  }
+
+  .notification-subtitle {
+    font-size: 11px;
+  }
+
+  .notification-date {
+    font-size: 10px;
+  }
+
+  .notification-arrow {
+    width: 25px;
+  }
+
+  .notification-arrow mat-icon {
+    width: 27px;
+    height: 27px;
+
+    font-size: 27px;
+  }
+
+  .notifications-state p {
+    font-size: 12px;
+  }
+
+}
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+========================================== */
+
+@media (max-width: 360px) {
+
+  .notifications-main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .notifications-heading h1 {
+    font-size: 21px;
+  }
+
+  .notification-tab {
+    font-size: 10px;
+  }
+
+  .notification-card {
+    grid-template-columns:
+      62px minmax(0, 1fr) 21px;
+
+    column-gap: 9px;
+
+    min-height: 78px;
+
+    padding: 5px 6px;
+  }
+
+  .notification-thumbnail {
+    height: 64px;
+  }
+
+  .notification-title {
+    font-size: 11px;
+  }
+
+  .notification-subtitle,
+  .notification-date {
+    font-size: 10px;
+  }
+
+  .notification-arrow {
+    width: 21px;
+  }
+
+  .notification-arrow mat-icon {
+    width: 24px;
+    height: 24px;
+
+    font-size: 24px;
+  }
+
+}
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+========================================== */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-color);
+
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .search-box,
+  .notification-tab,
+  .notification-card {
+    transition: none;
+  }
+
+}

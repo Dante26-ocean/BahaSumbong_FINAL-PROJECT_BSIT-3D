@@ -1,53 +1,1359 @@
 
 /* =========================================
    COMMUNITY MAP
-   FUNCTIONALITY-FIRST STYLING
+   BAHASUMBONG FIGMA UI INTEGRATION
    ========================================= */
 
 :host {
   display: block;
   width: 100%;
+  min-height: 100dvh;
 }
 
-/* Main map page */
-.community-map-page {
+* {
   box-sizing: border-box;
-  width: 100%;
-  padding: 16px;
 }
 
-/* Leaflet map container */
-.map-container {
-  width: 100%;
-  height: 65vh;
-  min-height: 350px;
-  max-height: 650px;
+.community-map-page {
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+  --sidebar-width: 267px;
+  --collapsed-width: 78px;
 
+  width: 100%;
+  min-height: 100dvh;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+mat-icon {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   DESKTOP SIDEBAR
+   ========================================= */
+
+.map-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+
+  z-index: 40;
+
+  display: flex;
+  flex-direction: column;
+
+  width: var(--sidebar-width);
+  height: 100dvh;
+
+  padding: 26px 16px 22px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  transition: width 0.2s ease;
+}
+
+.sidebar-top {
+  width: 100%;
+}
+
+.sidebar-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 8px;
+}
+
+.sidebar-logo {
+  width: 81px;
+  height: 81px;
+
+  object-fit: contain;
+
+  border-radius: 11px;
+  background: #FFFFFF;
+}
+
+.sidebar-toggle,
+.drawer-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: var(--background-color);
+}
+
+.sidebar-toggle mat-icon,
+.drawer-close mat-icon {
+  width: 32px;
+  height: 32px;
+
+  font-size: 32px;
+}
+
+.drawer-close {
+  display: none;
+}
+
+.system-name {
+  margin: 17px 0 0;
+
+  text-align: center;
+
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+}
+
+/* =========================================
+   SIDEBAR NAVIGATION
+   ========================================= */
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  margin-top: 40px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-height: 44px;
+  padding: 10px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  color: var(--background-color);
+
+  text-decoration: none;
+  font-size: 14px;
+
+  transition: background 0.15s ease;
+}
+
+.side-link mat-icon {
+  width: 25px;
+  height: 25px;
+
+  font-size: 25px;
+}
+
+.side-link:hover,
+.side-link:focus-visible {
+  background: rgba(231, 240, 250, 0.15);
+
+  border-color: rgba(231, 240, 250, 0.15);
+}
+
+/* =========================================
+   SIDEBAR ACCOUNT
+   ========================================= */
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  margin: auto 8px 0;
+  padding-top: 19px;
+
+  border-top: 1px solid rgba(231, 240, 250, 0.2);
+}
+
+.account-avatar {
+  width: 40px;
+  height: 40px;
+
+  flex-shrink: 0;
+
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.account-fallback {
+  width: 40px;
+  height: 40px;
+
+  font-size: 40px;
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  min-width: 0;
+}
+
+.account-text strong {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.account-text small {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 12px;
+}
+
+/* =========================================
+   COLLAPSED SIDEBAR
+   ========================================= */
+
+.sidebar-collapsed .map-sidebar {
+  width: var(--collapsed-width);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.sidebar-collapsed .sidebar-logo-row {
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 13px;
+  padding: 0;
+}
+
+.sidebar-collapsed .sidebar-logo {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 8px;
+}
+
+.sidebar-collapsed .system-name,
+.sidebar-collapsed .side-link span,
+.sidebar-collapsed .account-text {
+  display: none;
+}
+
+.sidebar-collapsed .side-link {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.sidebar-collapsed .sidebar-account {
+  justify-content: center;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* =========================================
+   HIDDEN DESKTOP MOBILE ELEMENTS
+   ========================================= */
+
+.mobile-map-header,
+.mobile-map-nav,
+.mobile-menu-backdrop {
+  display: none;
+}
+
+/* =========================================
+   MAIN CONTENT
+   ========================================= */
+
+.map-main {
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin-left: var(--sidebar-width);
+  padding: 24px 15px 20px;
+
+  transition: margin-left 0.2s ease;
+}
+
+.sidebar-collapsed .map-main {
+  margin-left: var(--collapsed-width);
+}
+
+/* =========================================
+   BACK TO HOME
+   ========================================= */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  margin: 0 0 13px 3px;
+
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.back-link mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* =========================================
+   PAGE HEADING
+   ========================================= */
+
+.map-heading {
+  margin-left: 3px;
+}
+
+.map-heading h1 {
+  margin: 0;
+
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.map-introduction {
+  margin: 8px 10px 0;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.map-introduction p {
+  margin: 0;
+}
+
+.marker-legend {
+  line-height: 1.5;
+}
+
+.blue-marker-text {
+  color: #0866FF;
+  font-weight: 700;
+}
+
+.orange-marker-text {
+  color: #A65D00;
+  font-weight: 700;
+}
+
+/* =========================================
+   LEAFLET MAP SECTION
+   ========================================= */
+
+.map-section {
+  margin-top: 33px;
+}
+
+.map-instruction {
+  margin: 0 0 6px;
+
+  color: #161616;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.map-container {
   position: relative;
 
-  border: 1px solid #cccccc;
-  border-radius: 8px;
+  /*
+    Keep Leaflet's internal layers below
+    the mobile sidebar and navigation.
+  */
+
+  z-index: 0;
+  isolation: isolate;
+
+  width: 100%;
+  height: clamp(320px, 49dvh, 650px);
+
+  background: #DCE7EE;
+
+  border: 1px solid #C2D1DE;
+  border-radius: 6px;
 
   overflow: hidden;
 }
 
-/* Informational note */
-.map-note {
-  margin-top: 12px;
-  font-size: 14px;
+/* =========================================
+   REPORT INFORMATION CARD
+   ========================================= */
+
+.map-information-card {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  gap: 0;
+
+  margin: 19px 8px 0;
+  padding: 13px 10px 10px;
+
+  border: 1px solid #C4D2E0;
+  border-radius: 10px;
+}
+
+.map-information-left {
+  min-width: 0;
+
+  padding: 0 18px 0 0;
+
+  border-right: 1px solid #73808D;
+}
+
+.map-information-right {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  padding: 0 0 0 21px;
+}
+
+/* =========================================
+   PANEL HEADINGS
+   ========================================= */
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.panel-heading mat-icon {
+  width: 19px;
+  height: 19px;
+
+  color: var(--primary-color);
+  font-size: 19px;
+}
+
+.selected-report-heading {
+  margin: 0 0 10px;
+
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+/* =========================================
+   SAVED REPORT COUNT
+   ========================================= */
+
+.report-count-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 17px;
+
+  color: #161616;
+
+  font-size: 11px;
   line-height: 1.5;
 }
 
-/* Mobile responsiveness */
-@media (max-width: 600px) {
+.report-count-row strong {
+  font-weight: 700;
+}
+
+.count-colon {
+  font-weight: 700;
+}
+
+/* =========================================
+   NEW REPORT LOCATION
+   ========================================= */
+
+.new-location-section {
+  margin-top: 17px;
+}
+
+.new-location-section .panel-heading {
+  color: #161616;
+}
+
+.empty-location {
+  margin: 12px 0 4px 40px;
+
+  color: #161616;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.empty-location p,
+.empty-saved-report p {
+  margin: 0;
+}
+
+.new-location-content {
+  margin-top: 13px;
+}
+
+.location-information-list {
+  margin: 0 0 10px;
+}
+
+.selection-success {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 6px;
+
+  color: #237A45;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.selection-success mat-icon {
+  width: 17px;
+  height: 17px;
+
+  font-size: 17px;
+}
+
+.panel-message {
+  margin: 10px 0;
+
+  color: #161616;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.panel-error {
+  margin: 10px 0;
+
+  color: #B42318;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   NEW LOCATION ACTIONS
+   ========================================= */
+
+.location-actions {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  margin-top: 12px;
+}
+
+.clear-location-button,
+.use-location-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+
+  flex: 1 1 140px;
+
+  min-height: 38px;
+
+  padding: 8px 10px;
+
+  border: 1px solid var(--primary-color);
+  border-radius: 7px;
+
+  text-align: center;
+  text-decoration: none;
+
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+.clear-location-button {
+  background: transparent;
+  color: var(--primary-color);
+}
+
+.use-location-button {
+  background: var(--primary-color);
+  color: var(--background-color);
+}
+
+.clear-location-button:hover {
+  background: rgba(13, 36, 64, 0.06);
+}
+
+.use-location-button:hover {
+  background: #183858;
+}
+
+/* =========================================
+   SELECTED SAVED REPORT
+   ========================================= */
+
+.saved-report-information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  margin: 0 0 8px 12px;
+}
+
+.information-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 38%)
+    minmax(0, 1fr);
+
+  gap: 8px;
+
+  color: #161616;
+
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.information-row dt {
+  margin: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.information-row dd {
+  position: relative;
+
+  min-width: 0;
+
+  margin: 0;
+  padding-left: 13px;
+
+  overflow-wrap: anywhere;
+}
+
+.information-row dd::before {
+  content: ":";
+
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.saved-report-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.view-report-link {
+  color: var(--accent-color);
+
+  font-size: 12px;
+  line-height: 1.4;
+
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.view-report-link:hover {
+  color: #0046B8;
+}
+
+.empty-saved-report {
+  margin: 5px 12px;
+
+  color: #161616;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   DISCLAIMER
+   ========================================= */
+
+.map-note {
+  margin: 9px 8px 0;
+
+  color: #161616;
+
+  text-align: center;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   SMALL DESKTOP / LAPTOP
+   ========================================= */
+
+@media (min-width: 901px) and (max-width: 1100px) {
+
+  .map-heading h1 {
+    font-size: 23px;
+  }
+
+  .map-introduction {
+    font-size: 12px;
+  }
+
+  .map-information-card {
+    margin-left: 7px;
+    margin-right: 7px;
+  }
+
+  .map-information-left {
+    padding-right: 12px;
+  }
+
+  .map-information-right {
+    padding-left: 15px;
+  }
+
+  .information-row {
+    font-size: 11px;
+  }
+
+}
+
+/* =========================================
+   TABLET AND MOBILE
+   ========================================= */
+
+@media (max-width: 900px) {
 
   .community-map-page {
-    padding: 10px;
+    min-height: 100dvh;
+  }
+
+  /* Hide normal desktop sidebar. */
+
+  .map-sidebar {
+    display: none;
+  }
+
+  /* =====================================
+     MOBILE DRAWER
+     ===================================== */
+
+  .map-sidebar.mobile-open,
+  .sidebar-collapsed .map-sidebar.mobile-open {
+    display: flex;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    z-index: 60;
+
+    width: min(267px, 85vw);
+    height: 100dvh;
+
+    padding: 24px 16px 22px;
+
+    box-shadow: 6px 0 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .mobile-menu-backdrop {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 50;
+
+    padding: 0;
+
+    border: none;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .drawer-close {
+    display: flex;
+  }
+
+  /* Reset collapsed sidebar inside mobile drawer. */
+
+  .sidebar-collapsed .sidebar-logo-row {
+    flex-direction: row;
+    justify-content: space-between;
+
+    padding: 0 8px;
+  }
+
+  .sidebar-collapsed .sidebar-logo {
+    width: 81px;
+    height: 81px;
+  }
+
+  .sidebar-collapsed .system-name,
+  .sidebar-collapsed .side-link span {
+    display: block;
+  }
+
+  .sidebar-collapsed .account-text {
+    display: flex;
+  }
+
+  .sidebar-collapsed .side-link {
+    justify-content: flex-start;
+
+    padding: 10px 11px;
+  }
+
+  .sidebar-collapsed .sidebar-account {
+    justify-content: flex-start;
+
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+
+  /* =====================================
+     MOBILE HEADER
+     ===================================== */
+
+  .mobile-map-header {
+    position: relative;
+
+    z-index: 20;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+    min-height: 92px;
+
+    padding: 12px;
+
+    background: var(--primary-color);
+    color: var(--background-color);
+
+    border-radius: 0 0 12px 12px;
+  }
+
+  .mobile-menu-button,
+  .mobile-notification {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 44px;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    color: var(--background-color);
+    text-decoration: none;
+  }
+
+  .mobile-menu-button mat-icon,
+  .mobile-notification mat-icon {
+    width: 25px;
+    height: 25px;
+
+    font-size: 25px;
+  }
+
+  .mobile-logo {
+    flex-shrink: 0;
+
+    width: 54px;
+    height: 54px;
+
+    object-fit: contain;
+
+    background: #FFFFFF;
+    border-radius: 10px;
+  }
+
+  .mobile-system-name {
+    flex: 1;
+
+    min-width: 0;
+
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  /* =====================================
+     MOBILE MAIN CONTENT
+     ===================================== */
+
+  .map-main,
+  .sidebar-collapsed .map-main {
+    width: 100%;
+    max-width: 850px;
+    min-height: 0;
+
+    margin: 0 auto;
+
+    padding:
+      16px
+      10px
+      calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .back-link {
+    margin: 0 0 12px;
+
+    font-size: 11px;
+  }
+
+  .back-link mat-icon {
+    width: 16px;
+    height: 16px;
+
+    font-size: 16px;
+  }
+
+  .map-heading {
+    margin: 0;
+  }
+
+  .map-heading h1 {
+    font-size: clamp(14px, 4.5vw, 23px);
+
+    line-height: 1.3;
+    letter-spacing: -0.3px;
+  }
+
+  .map-introduction {
+    margin: 6px 7px 0;
+
+    font-size: clamp(10px, 2.9vw, 13px);
+    line-height: 1.5;
+  }
+
+  /* =====================================
+     MOBILE MAP
+     ===================================== */
+
+  .map-section {
+    margin-top: 30px;
+  }
+
+  .map-instruction {
+    margin-bottom: 5px;
+
+    font-size: 11px;
   }
 
   .map-container {
-    height: 60dvh;
-    min-height: 300px;
+    width: 100%;
+
+    height: auto;
+    aspect-ratio: 1.12;
+
+    min-height: 230px;
+    max-height: 450px;
+
+    border-radius: 5px;
+  }
+
+  /* =====================================
+     STACKED INFORMATION CARD
+     ===================================== */
+
+  .map-information-card {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 0;
+
+    margin: 13px 0 0;
+    padding: 11px 10px;
+
+    border-radius: 10px;
+  }
+
+  .map-information-left {
+    padding: 0 0 17px;
+
+    border-right: none;
+    border-bottom: 1px solid #73808D;
+  }
+
+  .map-information-right {
+    padding: 15px 0 0;
+  }
+
+  .panel-heading {
+    gap: 6px;
+
+    font-size: 12px;
+  }
+
+  .panel-heading mat-icon {
+    width: 18px;
+    height: 18px;
+
+    font-size: 18px;
+  }
+
+  .report-count-row {
+    gap: 10px;
+
+    margin-top: 13px;
+
+    font-size: 11px;
+  }
+
+  .new-location-section {
+    margin-top: 15px;
+  }
+
+  .empty-location {
+    margin: 9px 0 0;
+
+    font-size: 11px;
+  }
+
+  .selected-report-heading {
+    margin-bottom: 10px;
+
+    font-size: 12px;
+  }
+
+  .saved-report-information {
+    margin-left: 15px;
+
+    gap: 4px;
+  }
+
+  .information-row {
+    grid-template-columns:
+      minmax(0, 37%)
+      minmax(0, 1fr);
+
+    font-size: 11px;
+  }
+
+  .saved-report-actions {
+    padding-top: 13px;
+  }
+
+  .view-report-link {
+    font-size: 11px;
+  }
+
+  .empty-saved-report {
+    margin: 5px 0;
+
+    font-size: 11px;
+  }
+
+  .map-note {
+    margin: 12px 4px 0;
+
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  /* =====================================
+     MOBILE BOTTOM NAVIGATION
+     ===================================== */
+
+  .mobile-map-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    z-index: 30;
+
+    min-height: 60px;
+
+    padding:
+      6px
+      5px
+      calc(5px + env(safe-area-inset-bottom, 0px));
+
+    background: var(--background-color);
+
+    border-top: 1px solid #C7D4E1;
+  }
+
+  .mobile-map-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    min-height: 44px;
+
+    padding: 3px 2px;
+
+    color: var(--primary-color);
+    text-decoration: none;
+  }
+
+  .mobile-map-nav mat-icon {
+    width: 25px;
+    height: 25px;
+
+    font-size: 25px;
+  }
+
+  .mobile-map-nav span {
+    position: relative;
+
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .mobile-map-nav a.active span::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+
+    height: 2px;
+
+    border-radius: 2px;
+
+    background: var(--primary-color);
+  }
+
+}
+
+/* =========================================
+   TABLET
+   ========================================= */
+
+@media (min-width: 600px) and (max-width: 900px) {
+
+  .mobile-map-header {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .map-main,
+  .sidebar-collapsed .map-main {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .map-heading h1 {
+    font-size: 25px;
+  }
+
+  .map-introduction {
+    font-size: 14px;
+  }
+
+  .map-container {
+    aspect-ratio: 1.65;
+    min-height: 350px;
+    max-height: 480px;
+  }
+
+  .map-information-card {
+    padding: 18px;
+  }
+
+  .panel-heading,
+  .selected-report-heading {
+    font-size: 15px;
+  }
+
+  .information-row,
+  .report-count-row,
+  .empty-location,
+  .empty-saved-report,
+  .panel-message,
+  .view-report-link {
+    font-size: 13px;
+  }
+
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+   ========================================= */
+
+@media (max-width: 360px) {
+
+  .mobile-map-header {
+    min-height: 75px;
+
+    gap: 7px;
+
+    padding: 10px 9px;
+  }
+
+  .mobile-menu-button,
+  .mobile-notification {
+    width: 30px;
+  }
+
+  .mobile-menu-button mat-icon,
+  .mobile-notification mat-icon {
+    width: 22px;
+    height: 22px;
+
+    font-size: 22px;
+  }
+
+  .mobile-logo {
+    width: 43px;
+    height: 43px;
+  }
+
+  .mobile-system-name {
+    font-size: 13px;
+  }
+
+  .map-main,
+  .sidebar-collapsed .map-main {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .map-introduction {
+    font-size: 10px;
+  }
+
+  .map-instruction {
+    font-size: 10px;
+  }
+
+  .map-container {
+    min-height: 225px;
+  }
+
+  .panel-heading,
+  .selected-report-heading {
+    font-size: 11px;
+  }
+
+  .report-count-row,
+  .empty-location,
+  .empty-saved-report {
+    font-size: 10px;
+  }
+
+  .information-row {
+    font-size: 10px;
+  }
+
+  .saved-report-information {
+    margin-left: 8px;
+  }
+
+  .mobile-map-nav span {
+    font-size: 9px;
+  }
+
+  .location-actions {
+    flex-direction: column;
+  }
+
+  .clear-location-button,
+  .use-location-button {
+    flex: initial;
+    width: 100%;
+  }
+
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+   ========================================= */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+/* =========================================
+   REDUCED MOTION
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .map-sidebar,
+  .map-main,
+  .side-link {
+    transition: none;
   }
 
 }

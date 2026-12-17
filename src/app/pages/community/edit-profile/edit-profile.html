@@ -1,208 +1,754 @@
 
-<!-- ====================================== -->
-<!-- COMMUNITY RESIDENT EDIT PROFILE -->
-<!-- ====================================== -->
+<div class="edit-profile-page">
 
-<section class="edit-profile-page">
+  <!-- DESKTOP SIDEBAR TOGGLE -->
 
-  <h2>Edit Profile</h2>
+  <input
+    type="checkbox"
+    id="sidebarCollapsed"
+    class="sidebar-toggle-input"
+    aria-label="Collapse sidebar"
+  />
 
-  <!-- ==================================== -->
-  <!-- LOADING STATE -->
-  <!-- ==================================== -->
+  <!-- ======================================
+       DESKTOP SIDEBAR
+       ====================================== -->
 
-  @if (isLoading) {
+  <aside class="edit-sidebar">
 
-    <p>Loading your profile information...</p>
+    <div class="sidebar-logo-row">
 
-  } @else if (!isAuthorized) {
+      <img
+        src="/auth-pics/USTP-LOGO.jpg"
+        class="sidebar-logo"
+        alt="USTP logo"
+      />
 
-    <!-- UNAUTHORIZED OR ERROR STATE -->
+      <label
+        for="sidebarCollapsed"
+        class="sidebar-toggle"
+        title="Toggle sidebar"
+      >
+        <span class="material-icons">menu</span>
+      </label>
 
-    <p role="alert">
-      {{ errorMessage || 'Unable to access your profile.' }}
-    </p>
+    </div>
 
-    <a routerLink="/community/profile">
-      Back to My Profile
-    </a>
+    <h1 class="system-name">
+      <strong>BahaSumbong:</strong>
+      A Flood Prone Area &amp;
+      Drainage Mapping System
+    </h1>
 
-  } @else {
+    <!-- SIDEBAR NAVIGATION -->
 
-    <!-- ================================== -->
-    <!-- PROFILE INFORMATION -->
-    <!-- ================================== -->
+    <nav class="sidebar-nav">
 
-    <div class="edit-profile-content">
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+      >
+        <span class="material-icons">home</span>
+        <span class="nav-text">Home</span>
+      </a>
 
-      <!-- GOOGLE PROFILE PHOTO -->
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Report"
+      >
+        <span class="material-icons">add_circle</span>
+        <span class="nav-text">Report</span>
+      </a>
 
-      <div class="profile-photo">
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+        aria-label="My Reports"
+      >
+        <span class="material-icons">assignment</span>
+        <span class="nav-text">My reports</span>
+      </a>
 
-        @if (photoURL) {
+      <a
+        routerLink="/community/profile"
+        class="side-link active"
+        aria-label="My Profile"
+      >
+        <span class="material-icons">person</span>
+        <span class="nav-text">My profile</span>
+      </a>
 
-          <img
-            [src]="photoURL"
-            alt="Resident profile photo"
-            width="100"
-            height="100"
-            referrerpolicy="no-referrer"
-          />
+    </nav>
 
-        } @else {
+    <!-- SIDEBAR ACCOUNT -->
 
-          <p>No profile photo available.</p>
+    <div class="sidebar-account">
 
-        }
+      @if (photoURL) {
+
+        <img
+          [src]="photoURL"
+          class="account-avatar"
+          alt="Resident profile photo"
+          referrerpolicy="no-referrer"
+        />
+
+      } @else {
+
+        <span class="material-icons account-fallback">
+          account_circle
+        </span>
+
+      }
+
+      <div class="account-text">
+
+        <strong>
+          {{ displayName || 'Resident' }}
+        </strong>
+
+        <small>{{ email }}</small>
 
       </div>
 
-      <!-- ================================== -->
-      <!-- EDIT PROFILE FORM -->
-      <!-- ================================== -->
+    </div>
 
-      <form
-        (ngSubmit)="saveProfile()"
-        #editProfileForm="ngForm"
-      >
+  </aside>
 
-        <h3>Personal Information</h3>
+  <!-- ======================================
+       MOBILE HEADER
+       ====================================== -->
 
-        <!-- DISPLAY NAME -->
+  <header class="mobile-edit-header">
 
-        <div class="form-group">
+    <a
+      routerLink="/community/profile"
+      class="mobile-back-link"
+      aria-label="Back to My Profile"
+    >
+      <span class="material-icons">
+        arrow_back_ios
+      </span>
+    </a>
 
-          <label for="displayName">
-            Full Name
-          </label>
+    <div class="mobile-header-text">
 
-          <input
-            type="text"
-            id="displayName"
-            name="displayName"
-            [(ngModel)]="displayName"
-            minlength="2"
-            maxlength="100"
-            required
-            [disabled]="isSaving"
-            #nameInput="ngModel"
-          />
+      <h1>My Profile</h1>
 
-          @if (
-            nameInput.invalid &&
-            (nameInput.dirty || nameInput.touched)
-          ) {
+      <p>Update your Personal information</p>
 
-            <p role="alert">
-              Please enter a name containing
-              2 to 100 characters.
+    </div>
+
+  </header>
+
+  <!-- ======================================
+       MAIN CONTENT
+       ====================================== -->
+
+  <main class="edit-main">
+
+    <a
+      routerLink="/community/dashboard"
+      class="back-link"
+    >
+      <span class="material-icons">
+        arrow_back_ios
+      </span>
+
+      <span>Back to Home</span>
+    </a>
+
+    <!-- LOADING STATE -->
+
+    @if (isLoading) {
+
+      <div class="profile-state">
+
+        <span class="material-icons">
+          hourglass_empty
+        </span>
+
+        <p role="status">
+          Loading your profile information...
+        </p>
+
+      </div>
+
+    } @else if (!isAuthorized) {
+
+      <!-- UNAUTHORIZED OR ERROR STATE -->
+
+      <div class="profile-state">
+
+        <span class="material-icons error-icon">
+          error_outline
+        </span>
+
+        <p role="alert">
+          {{ errorMessage || 'Unable to access your profile.' }}
+        </p>
+
+        <a
+          routerLink="/community/profile"
+          class="state-back-button"
+        >
+          Back to My Profile
+        </a>
+
+      </div>
+
+    } @else {
+
+      <div class="edit-profile-content">
+
+        <!-- ==================================
+             PROFILE SUMMARY CARD
+             ================================== -->
+
+        <section class="profile-summary">
+
+          <div class="profile-photo-area">
+
+            <div class="profile-photo">
+
+              <!-- CUSTOM PHOTO OR LOCAL PREVIEW -->
+
+              @if (displayedPhotoUrl) {
+
+                <img
+                  [src]="displayedPhotoUrl"
+                  alt="Resident profile photo"
+                  referrerpolicy="no-referrer"
+                />
+
+              } @else {
+
+                <span class="material-icons photo-fallback">
+                  account_circle
+                </span>
+
+              }
+
+            </div>
+
+            <!-- ==================================
+                 NEW: HIDDEN FILE SELECTOR
+                 ================================== -->
+
+            <input
+              #profilePhotoInput
+              type="file"
+              accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+              (change)="selectProfilePhoto($event)"
+              [disabled]="isSaving"
+              hidden
+            />
+
+            <!-- ==================================
+                 NEW: FUNCTIONAL CHANGE PHOTO BUTTON
+                 ================================== -->
+
+            <button
+              type="button"
+              class="change-photo-button"
+              aria-label="Change profile photo"
+              title="Change profile photo"
+              (click)="profilePhotoInput.click()"
+              [disabled]="isSaving"
+            >
+
+              <span class="material-icons">
+                photo_camera
+              </span>
+
+            </button>
+
+          </div>
+
+          <p class="change-photo-label">
+            Change Photo
+          </p>
+
+          <!-- DESKTOP PROFILE INFORMATION -->
+
+          <div class="profile-identity">
+
+            <h2>
+              {{ displayName || 'Resident' }}
+            </h2>
+
+            <p class="resident-role">
+              Resident
+            </p>
+
+            <div class="profile-contact">
+
+              <div class="contact-item">
+
+                <span class="material-icons">
+                  mail_outline
+                </span>
+
+                <span>
+                  {{ email || 'Not provided' }}
+                </span>
+
+              </div>
+
+              <div class="contact-item">
+
+                <span class="material-icons">
+                  phone
+                </span>
+
+                <span>
+                  {{ phoneNumber || 'Not provided' }}
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- CUSTOM PHOTO LOAD WARNING -->
+
+        @if (photoLoadWarning) {
+
+          <p
+            class="form-error"
+            role="status"
+          >
+            {{ photoLoadWarning }}
+          </p>
+
+        }
+
+        <!-- NEW PHOTO SELECTION NOTICE -->
+
+        @if (selectedPhoto) {
+
+          <p
+            class="verification-status"
+            role="status"
+          >
+            New profile photo selected.
+            Click Save Changes to upload it.
+          </p>
+
+        }
+
+        <!-- ==================================
+             EDIT PROFILE FORM
+             ================================== -->
+
+        <form
+          class="edit-profile-form"
+          (ngSubmit)="saveProfile()"
+          #editProfileForm="ngForm"
+        >
+
+          <section class="personal-information">
+
+            <h2 class="card-heading">
+
+              <span class="material-icons">
+                info
+              </span>
+
+              <span>Personal Information</span>
+
+            </h2>
+
+            <div class="information-list">
+
+              <!-- FULL NAME -->
+
+              <div class="form-group">
+
+                <div class="field-icon">
+
+                  <span class="material-icons">
+                    person
+                  </span>
+
+                </div>
+
+                <div class="field-content">
+
+                  <label for="displayName">
+                    Full Name
+                  </label>
+
+                  <div class="input-wrapper">
+
+                    <input
+                      type="text"
+                      id="displayName"
+                      name="displayName"
+                      [(ngModel)]="displayName"
+                      minlength="2"
+                      maxlength="100"
+                      autocomplete="name"
+                      required
+                      [disabled]="isSaving"
+                      #nameInput="ngModel"
+                    />
+
+                    <label
+                      for="displayName"
+                      class="field-action"
+                      title="Edit full name"
+                    >
+
+                      <span class="material-icons">
+                        edit
+                      </span>
+
+                    </label>
+
+                  </div>
+
+                  @if (
+                    nameInput.invalid &&
+                    (nameInput.dirty || nameInput.touched)
+                  ) {
+
+                    <p
+                      class="field-error"
+                      role="alert"
+                    >
+                      Please enter a name containing
+                      2 to 100 characters.
+                    </p>
+
+                  }
+
+                </div>
+
+              </div>
+
+              <!-- ROLE: LOCKED -->
+
+              <div class="form-group">
+
+                <div class="field-icon">
+
+                  <span class="material-icons">
+                    people_outline
+                  </span>
+
+                </div>
+
+                <div class="field-content">
+
+                  <label for="role">
+                    Role
+                  </label>
+
+                  <div class="input-wrapper locked-field">
+
+                    <input
+                      type="text"
+                      id="role"
+                      name="role"
+                      value="Resident"
+                      readonly
+                    />
+
+                    <span
+                      class="material-icons lock-icon"
+                      aria-hidden="true"
+                    >
+                      lock
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- EMAIL: LOCKED -->
+
+              <div class="form-group">
+
+                <div class="field-icon">
+
+                  <span class="material-icons">
+                    mail_outline
+                  </span>
+
+                </div>
+
+                <div class="field-content">
+
+                  <label for="email">
+                    Email
+                  </label>
+
+                  <div class="input-wrapper locked-field">
+
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      [value]="email"
+                      title="Your Google account email cannot be changed here."
+                      readonly
+                    />
+
+                    <span
+                      class="material-icons lock-icon"
+                      aria-hidden="true"
+                    >
+                      lock
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- PHONE NUMBER -->
+
+              <div class="form-group">
+
+                <div class="field-icon">
+
+                  <span class="material-icons">
+                    phone
+                  </span>
+
+                </div>
+
+                <div class="field-content">
+
+                  <label for="phoneNumber">
+                    Phone number
+                  </label>
+
+                  <div class="input-wrapper">
+
+                    <input
+                      type="tel"
+                      id="phoneNumber"
+                      name="phoneNumber"
+                      [(ngModel)]="phoneNumber"
+                      [pattern]="phoneNumberPattern"
+                      maxlength="16"
+                      autocomplete="tel"
+                      placeholder="Add your phone number..."
+                      [disabled]="isSaving"
+                      #phoneInput="ngModel"
+                    />
+
+                    <label
+                      for="phoneNumber"
+                      class="field-action"
+                      title="Edit phone number"
+                    >
+
+                      <span class="material-icons">
+                        edit
+                      </span>
+
+                    </label>
+
+                  </div>
+
+                  @if (
+                    (phoneInput.dirty || phoneInput.touched) &&
+                    (phoneInput.invalid || !isPhoneNumberValid)
+                  ) {
+
+                    <p
+                      class="field-error"
+                      role="alert"
+                    >
+                      Enter 7 to 15 digits with an
+                      optional leading + sign.
+                    </p>
+
+                  }
+
+                </div>
+
+              </div>
+
+              <!-- ADDRESS / LOCATION -->
+
+              <div class="form-group">
+
+                <div class="field-icon">
+
+                  <span class="material-icons">
+                    location_on
+                  </span>
+
+                </div>
+
+                <div class="field-content">
+
+                  <label for="address">
+                    Address / Location
+                  </label>
+
+                  <div class="input-wrapper">
+
+                    <input
+                      type="text"
+                      id="address"
+                      name="address"
+                      [(ngModel)]="address"
+                      [maxlength]="maximumAddressLength"
+                      autocomplete="street-address"
+                      placeholder="Add your address..."
+                      [disabled]="isSaving"
+                      #addressInput="ngModel"
+                    />
+
+                    <label
+                      for="address"
+                      class="field-action"
+                      title="Edit address"
+                    >
+
+                      <span class="material-icons">
+                        edit
+                      </span>
+
+                    </label>
+
+                  </div>
+
+                  @if (
+                    (addressInput.dirty || addressInput.touched) &&
+                    (addressInput.invalid || !isAddressValid)
+                  ) {
+
+                    <p
+                      class="field-error"
+                      role="alert"
+                    >
+                      Your address must not exceed
+                      200 characters.
+                    </p>
+
+                  }
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- EXISTING VERIFICATION STATUS -->
+
+            <p class="verification-status">
+
+              Verification:
+
+              <strong>
+                {{ verificationStatus }}
+              </strong>
+
+            </p>
+
+          </section>
+
+          <!-- ==================================
+               FEEDBACK MESSAGES
+               ================================== -->
+
+          @if (errorMessage) {
+
+            <p
+              class="form-error"
+              role="alert"
+            >
+              {{ errorMessage }}
             </p>
 
           }
 
-        </div>
+          @if (successMessage) {
 
-        <!-- EMAIL ADDRESS -->
-
-        <div class="form-group">
-
-          <label for="email">
-            Email Address
-          </label>
-
-          <input
-            type="email"
-            id="email"
-            name="email"
-            [value]="email"
-            readonly
-          />
-
-          <p>
-            Your Google account email cannot
-            be changed here.
-          </p>
-
-        </div>
-
-        <!-- VERIFICATION STATUS -->
-
-        <div class="form-group">
-
-          <p>
-            <strong>Verification Status:</strong>
-            {{ verificationStatus }}
-          </p>
-
-        </div>
-
-        <!-- ================================== -->
-        <!-- FEEDBACK MESSAGES -->
-        <!-- ================================== -->
-
-        @if (errorMessage) {
-
-          <p role="alert">
-            {{ errorMessage }}
-          </p>
-
-        }
-
-        @if (successMessage) {
-
-          <p role="status">
-            {{ successMessage }}
-          </p>
-
-        }
-
-        <!-- ================================== -->
-        <!-- FORM ACTIONS -->
-        <!-- ================================== -->
-
-        <div class="form-actions">
-
-          <button
-            type="submit"
-            [disabled]="
-              isSaving ||
-              editProfileForm.invalid ||
-              !displayName.trim()
-            "
-          >
-
-            @if (isSaving) {
-              Saving...
-            } @else {
-              Save Changes
-            }
-
-          </button>
-
-          <button
-            type="button"
-            (click)="resetChanges()"
-            [disabled]="isSaving"
-          >
-            Reset Changes
-          </button>
-
-          <!-- PROFILE NAVIGATION -->
-
-          @if (!isSaving) {
-
-            <a routerLink="/community/profile">
-              Back to My Profile
-            </a>
+            <p
+              class="form-success"
+              role="status"
+            >
+              {{ successMessage }}
+            </p>
 
           }
 
-        </div>
+          <!-- ==================================
+               FORM ACTIONS
+               ================================== -->
 
-      </form>
+          <div class="form-actions">
 
-    </div>
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="
+                isSaving ||
+                editProfileForm.invalid ||
+                displayName.trim().length < 2 ||
+                !isPhoneNumberValid ||
+                !isAddressValid
+              "
+            >
 
-  }
+              @if (isSaving) {
 
-</section>
+                Saving...
+
+              } @else {
+
+                Save Changes
+
+              }
+
+            </button>
+
+            @if (!isSaving) {
+
+              <a
+                routerLink="/community/profile"
+                class="cancel-button"
+              >
+                Cancel
+              </a>
+
+              @if (hasUnsavedChanges) {
+
+                <button
+                  type="button"
+                  class="reset-button"
+                  (click)="resetChanges()"
+                >
+                  Reset Changes
+                </button>
+
+              }
+
+            }
+
+          </div>
+
+        </form>
+
+      </div>
+
+    }
+
+  </main>
+
+</div>

@@ -3,6 +3,8 @@ import {
   Component,
   OnInit,
   OnDestroy,
+  ElementRef,
+  ViewChild,
   inject,
   signal
 } from '@angular/core';
@@ -13,6 +15,8 @@ import {
   ActivatedRoute,
   RouterLink
 } from '@angular/router';
+
+import { MatIconModule } from '@angular/material/icon';
 
 import type { User } from 'firebase/auth';
 
@@ -25,13 +29,13 @@ import {
 
 import { auth, db } from '../../../firebase';
 
-// =========================================
-// STEP 106.2.3 - CENTRALIZED BACKEND API
-// =========================================
-
 import {
   buildBackendApiUrl
 } from '../../../config/backend-api.config';
+
+import {
+  ResidentProfileService
+} from '../../../services/resident-profile.service';
 
 // =========================================
 // COMMUNITY REPORT STRUCTURE
@@ -40,8 +44,14 @@ import {
 interface CommunityReport {
   id: string;
   residentId: string;
+
+  title: string;
   problemType: string;
+  problemLevel: string;
+
   description: string;
+
+  address: string;
   locationDescription: string;
 
   latitude: number | null;
@@ -65,52 +75,333 @@ interface ProtectedPhoto {
 
 @Component({
   selector: 'app-report-details',
-  imports: [DatePipe, RouterLink],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatIconModule
+  ],
   templateUrl: './report-details.html',
   styleUrl: './report-details.css',
 })
 export class ReportDetails implements OnInit, OnDestroy {
 
-  private readonly route = inject(ActivatedRoute);
+  private readonly route =
+    inject(ActivatedRoute);
+
+  // =========================================
+  // CENTRALIZED RESIDENT PROFILE SERVICE
+  // =========================================
+
+  private readonly profileService =
+    inject(ResidentProfileService);
 
   // =========================================
   // REPORT INFORMATION
   // =========================================
 
-  readonly report = signal<CommunityReport | null>(
-    null
-  );
+  readonly report =
+    signal<CommunityReport | null>(null);
 
   readonly isLoading = signal(true);
+
   readonly errorMessage = signal('');
+
+  // =========================================
+  // SIDEBAR AND MOBILE NAVIGATION
+  // =========================================
+
+  sidebarCollapsed = false;
+
+  mobileMenuOpen = false;
+
+  // =========================================
+  // SYNCHRONIZED RESIDENT ACCOUNT
+  // =========================================
+
+  private get synchronizedProfile() {
+
+    const profile =
+      this.profileService.profile();
+
+    // Prevent displaying another resident's
+    // profile information.
+
+    if (
+      !profile ||
+      auth.currentUser?.uid !== profile.uid
+    ) {
+      return null;
+    }
+
+    return profile;
+
+  }
+
+  get displayName(): string {
+
+    return (
+      this.synchronizedProfile?.displayName ||
+      'Resident'
+    );
+
+  }
+
+  get accountEmail(): string {
+
+    return (
+      this.synchronizedProfile?.email ||
+      ''
+    );
+
+  }
+
+  get accountPhotoUrl(): string | null {
+
+    return (
+      this.synchronizedProfile?.photoURL ||
+      null
+    );
+
+  }
+
+  // =========================================
+  // SIDEBAR AND MOBILE MENU CONTROLS
+  // =========================================
+
+  toggleSidebar(): void {
+
+    this.sidebarCollapsed =
+      !this.sidebarCollapsed;
+
+  }
+
+  toggleMobileMenu(): void {
+
+    this.mobileMenuOpen =
+      !this.mobileMenuOpen;
+
+  }
+
+  closeMobileMenu(): void {
+
+    this.mobileMenuOpen = false;
+
+  }
+
+  // =========================================
+  // HUMAN-READABLE PROBLEM TYPE
+  // =========================================
+
+  problemTypeLabel(problemType: string): string {
+
+    switch (problemType) {
+
+      case 'flooding':
+        return 'Flooding';
+
+      case 'blocked_drainage':
+        return 'Clogged Drainage';
+
+      case 'damaged_drainage':
+        return 'Broken Drain / Gutter';
+
+      case 'overflowing_water':
+        return 'Overflowing Water';
+
+      case 'others':
+        return 'Others';
+
+      case 'unknown':
+      case '':
+        return 'Unknown Problem Type';
+
+      default:
+        return problemType.replace(/_/g, ' ');
+
+    }
+
+  }
+
+  // =========================================
+  // HUMAN-READABLE PROBLEM LEVEL
+  // =========================================
+
+  problemLevelLabel(problemLevel: string): string {
+
+    switch (problemLevel) {
+
+      case 'minor':
+        return 'Minor';
+
+      case 'medium':
+        return 'Medium';
+
+      case 'high':
+        return 'High';
+
+      default:
+        return 'Not specified';
+
+    }
+
+  }
+
+  // =========================================
+  // HUMAN-READABLE REPORT STATUS
+  // =========================================
+
+  statusLabel(status: string): string {
+
+    switch (status) {
+
+      case 'pending':
+        return 'Pending';
+
+      case 'in_progress':
+        return 'In Progress';
+
+      case 'resolved':
+        return 'Resolved';
+
+      case 'rejected':
+        return 'Rejected';
+
+      default:
+        return 'Unknown';
+
+    }
+
+  }
 
   // =========================================
   // SUPPORTING PHOTO STATES
   // =========================================
 
-  readonly photoUrls = signal<ProtectedPhoto[]>([]);
+  readonly photoUrls =
+    signal<ProtectedPhoto[]>([]);
 
-  readonly isLoadingPhotos = signal(false);
-  readonly photoError = signal('');
+  // =========================================
+  // PROTECTED PHOTO VIEWER
+  // =========================================
 
-  // Cancel previous image requests if needed.
+  @ViewChild('photoViewer')
+  private photoViewer?:
+    ElementRef<HTMLDialogElement>;
+
+  readonly selectedPhotoPosition =
+    signal(0);
+
+  // Open an existing protected photo.
+
+  openPhotoViewer(position: number): void {
+
+    const dialog =
+      this.photoViewer?.nativeElement;
+
+    if (
+      !dialog ||
+      !this.photoUrls()[position]
+    ) {
+      return;
+    }
+
+    this.selectedPhotoPosition.set(position);
+
+    if (!dialog.open) {
+
+      dialog.showModal();
+
+    }
+
+  }
+
+  // Close the photo viewer.
+
+  closePhotoViewer(): void {
+
+    const dialog =
+      this.photoViewer?.nativeElement;
+
+    if (dialog?.open) {
+
+      dialog.close();
+
+    }
+
+  }
+
+  // Navigate between already-loaded photos.
+
+  changePhoto(direction: number): void {
+
+    const count =
+      this.photoUrls().length;
+
+    if (!count) {
+      return;
+    }
+
+    this.selectedPhotoPosition.update(
+
+      position =>
+
+        (position + direction + count) % count
+
+    );
+
+  }
+
+  // Close when clicking outside the viewer.
+
+  onPhotoViewerBackdrop(event: MouseEvent): void {
+
+    if (
+      event.target ===
+        this.photoViewer?.nativeElement
+    ) {
+
+      this.closePhotoViewer();
+
+    }
+
+  }
+
+  // =========================================
+  // PROTECTED PHOTO STATES
+  // =========================================
+
+  readonly isLoadingPhotos =
+    signal(false);
+
+  readonly photoError =
+    signal('');
+
   private photoAbortController:
     AbortController | null = null;
 
-  // Prevent unnecessary downloads when only
-  // the report status changes.
-  private photoFingerprint: string | null = null;
+  // Avoid downloading photos again when
+  // only the report status changes.
+
+  private photoFingerprint:
+    string | null = null;
 
   // =========================================
   // FIRESTORE LISTENER
   // =========================================
 
-  private unsubscribeReport: Unsubscribe | null = null;
+  private unsubscribeReport:
+    Unsubscribe | null = null;
 
   private destroyed = false;
 
+  // =========================================
+  // COMPONENT INITIALIZATION
+  // =========================================
+
   ngOnInit(): void {
+
     void this.loadReportDetails();
+
   }
 
   ngOnDestroy(): void {
@@ -118,12 +409,19 @@ export class ReportDetails implements OnInit, OnDestroy {
     this.destroyed = true;
 
     // Stop Firestore updates.
+
     this.unsubscribeReport?.();
 
     this.unsubscribeReport = null;
 
-    // Cancel downloads and release image URLs.
+    // Cancel downloads and release report
+    // image URLs.
+
     this.resetProtectedPhotos();
+
+    // The centralized profile service manages
+    // its own profile photo and authentication
+    // lifecycle.
 
   }
 
@@ -147,17 +445,21 @@ export class ReportDetails implements OnInit, OnDestroy {
         );
 
         this.isLoading.set(false);
+
         return;
+
       }
 
       // Wait for Firebase Authentication.
+
       await auth.authStateReady();
 
       if (this.destroyed) {
         return;
       }
 
-      const currentUser = auth.currentUser;
+      const currentUser =
+        auth.currentUser;
 
       if (!currentUser) {
 
@@ -166,17 +468,25 @@ export class ReportDetails implements OnInit, OnDestroy {
         );
 
         this.isLoading.set(false);
+
         return;
+
       }
 
       // Reference the selected report.
+
       const reportRef = doc(
+
         db,
+
         'reports',
+
         reportId
+
       );
 
       // Listen for real-time Firestore updates.
+
       this.unsubscribeReport = onSnapshot(
 
         reportRef,
@@ -194,6 +504,7 @@ export class ReportDetails implements OnInit, OnDestroy {
           if (!snapshot.exists()) {
 
             this.report.set(null);
+
             this.resetProtectedPhotos();
 
             this.errorMessage.set(
@@ -201,20 +512,25 @@ export class ReportDetails implements OnInit, OnDestroy {
             );
 
             this.isLoading.set(false);
+
             return;
+
           }
 
-          const data = snapshot.data();
+          const data =
+            snapshot.data();
 
           // =================================
           // VERIFY REPORT OWNERSHIP
           // =================================
 
           if (
-            data['residentId'] !== currentUser.uid
+            data['residentId'] !==
+              currentUser.uid
           ) {
 
             this.report.set(null);
+
             this.resetProtectedPhotos();
 
             this.errorMessage.set(
@@ -222,7 +538,9 @@ export class ReportDetails implements OnInit, OnDestroy {
             );
 
             this.isLoading.set(false);
+
             return;
+
           }
 
           // Backend and Firestore rules provide
@@ -232,21 +550,30 @@ export class ReportDetails implements OnInit, OnDestroy {
           // PROCESS TIMESTAMPS
           // =================================
 
-          const createdAt = data['createdAt'];
-          const updatedAt = data['updatedAt'];
+          const createdAt =
+            data['createdAt'];
+
+          const updatedAt =
+            data['updatedAt'];
 
           // =================================
           // PROCESS MAP COORDINATES
           // =================================
 
           const latitude =
+
             typeof data['latitude'] === 'number'
+
               ? data['latitude']
+
               : null;
 
           const longitude =
+
             typeof data['longitude'] === 'number'
+
               ? data['longitude']
+
               : null;
 
           // =================================
@@ -254,9 +581,32 @@ export class ReportDetails implements OnInit, OnDestroy {
           // =================================
 
           const photoReferences =
+
             Array.isArray(data['reportPhotos'])
+
               ? data['reportPhotos']
+
               : [];
+
+          // =================================
+          // PROCESS TITLE AND PROBLEM TYPE
+          // =================================
+
+          const problemType =
+
+            typeof data['problemType'] === 'string'
+
+              ? data['problemType']
+
+              : 'unknown';
+
+          const savedTitle =
+
+            typeof data['title'] === 'string'
+
+              ? data['title'].trim()
+
+              : '';
 
           // =================================
           // UPDATE REPORT INFORMATION
@@ -268,40 +618,83 @@ export class ReportDetails implements OnInit, OnDestroy {
 
             residentId: data['residentId'],
 
-            problemType:
-              typeof data['problemType'] === 'string'
-                ? data['problemType']
-                : 'unknown',
+            // Older reports use the problem type
+            // when no title was saved.
+
+            title:
+
+              savedTitle ||
+
+              this.problemTypeLabel(problemType),
+
+            problemType,
+
+            problemLevel:
+
+              typeof data['problemLevel'] === 'string'
+
+                ? data['problemLevel']
+
+                : '',
 
             description:
+
               typeof data['description'] === 'string'
+
                 ? data['description']
+
+                : '',
+
+            // =================================
+            // RETRIEVE SAVED REPORT ADDRESS
+            // =================================
+
+            address:
+
+              typeof data['address'] === 'string'
+
+                ? data['address'].trim()
+
                 : '',
 
             locationDescription:
+
               typeof data['locationDescription'] === 'string'
+
                 ? data['locationDescription']
+
                 : '',
 
             latitude,
+
             longitude,
 
             status:
+
               typeof data['status'] === 'string'
+
                 ? data['status']
+
                 : 'unknown',
 
             createdAt:
+
               createdAt instanceof Timestamp
+
                 ? createdAt.toDate()
+
                 : null,
 
             updatedAt:
+
               updatedAt instanceof Timestamp
+
                 ? updatedAt.toDate()
+
                 : null,
 
-            photoCount: photoReferences.length
+            photoCount:
+              photoReferences.length
 
           });
 
@@ -310,24 +703,32 @@ export class ReportDetails implements OnInit, OnDestroy {
           // =================================
 
           const fingerprint =
+
             snapshot.id + ':' +
+
             JSON.stringify(photoReferences);
 
           if (
             this.photoFingerprint !== fingerprint
           ) {
 
-            this.photoFingerprint = fingerprint;
+            this.photoFingerprint =
+              fingerprint;
 
             this.beginProtectedPhotoLoading(
+
               snapshot.id,
+
               photoReferences.length,
+
               currentUser
+
             );
 
           }
 
           this.errorMessage.set('');
+
           this.isLoading.set(false);
 
         },
@@ -344,6 +745,7 @@ export class ReportDetails implements OnInit, OnDestroy {
           );
 
           this.report.set(null);
+
           this.resetProtectedPhotos();
 
           if (
@@ -379,6 +781,7 @@ export class ReportDetails implements OnInit, OnDestroy {
       if (!this.destroyed) {
 
         this.report.set(null);
+
         this.resetProtectedPhotos();
 
         this.errorMessage.set(
@@ -398,20 +801,25 @@ export class ReportDetails implements OnInit, OnDestroy {
   // =========================================
 
   private beginProtectedPhotoLoading(
+
     reportId: string,
+
     photoCount: number,
+
     currentUser: User
+
   ): void {
 
     // Cancel older requests and release old URLs.
+
     this.discardProtectedPhotos();
 
     if (photoCount === 0) {
       return;
     }
 
-    // The backend currently supports
-    // a maximum of three report photos.
+    // Existing backend maximum: three photos.
+
     if (photoCount > 3) {
 
       this.photoError.set(
@@ -419,18 +827,27 @@ export class ReportDetails implements OnInit, OnDestroy {
       );
 
       return;
+
     }
 
-    const controller = new AbortController();
+    const controller =
+      new AbortController();
 
-    this.photoAbortController = controller;
+    this.photoAbortController =
+      controller;
+
     this.isLoadingPhotos.set(true);
 
     void this.fetchProtectedPhotos(
+
       reportId,
+
       photoCount,
+
       currentUser,
+
       controller
+
     );
 
   }
@@ -440,10 +857,15 @@ export class ReportDetails implements OnInit, OnDestroy {
   // =========================================
 
   private async fetchProtectedPhotos(
+
     reportId: string,
+
     photoCount: number,
+
     currentUser: User,
+
     controller: AbortController
+
   ): Promise<void> {
 
     const loadedPhotos: ProtectedPhoto[] = [];
@@ -451,6 +873,7 @@ export class ReportDetails implements OnInit, OnDestroy {
     try {
 
       // Retrieve the current Firebase login token.
+
       const firebaseToken =
         await currentUser.getIdToken();
 
@@ -462,38 +885,48 @@ export class ReportDetails implements OnInit, OnDestroy {
       }
 
       // Download each protected photo.
+
       for (
         let index = 0;
         index < photoCount;
         index++
       ) {
 
-        // =================================
-        // STEP 106.2.3
-        // CENTRALIZED BACKEND PHOTO URL
-        // =================================
+        // Centralized backend photo URL.
 
         const endpoint = buildBackendApiUrl(
+
           '/api/reports/' +
+
           encodeURIComponent(reportId) +
+
           '/photos/' +
+
           index
+
         );
 
         const response = await fetch(
+
           endpoint,
+
           {
+
             method: 'GET',
 
             headers: {
+
               Authorization:
                 `Bearer ${firebaseToken}`
+
             },
 
             cache: 'no-store',
 
             signal: controller.signal
+
           }
+
         );
 
         // =================================
@@ -503,9 +936,13 @@ export class ReportDetails implements OnInit, OnDestroy {
         if (!response.ok) {
 
           throw new Error(
+
             'Photo ' + (index + 1) +
+
             ' could not be loaded. HTTP ' +
+
             response.status
+
           );
 
         }
@@ -515,15 +952,23 @@ export class ReportDetails implements OnInit, OnDestroy {
         // =================================
 
         const contentType =
+
           response.headers
+
             .get('content-type')
+
             ?.split(';')[0]
+
             .trim()
+
             .toLowerCase();
 
         if (
+
           contentType !== 'image/jpeg' &&
+
           contentType !== 'image/png'
+
         ) {
 
           throw new Error(
@@ -533,6 +978,7 @@ export class ReportDetails implements OnInit, OnDestroy {
         }
 
         // Convert protected response into a Blob.
+
         const imageBlob =
           await response.blob();
 
@@ -544,12 +990,16 @@ export class ReportDetails implements OnInit, OnDestroy {
         }
 
         // Create a temporary browser image URL.
+
         const objectUrl =
           URL.createObjectURL(imageBlob);
 
         loadedPhotos.push({
+
           index,
+
           url: objectUrl
+
         });
 
       }
@@ -562,10 +1012,14 @@ export class ReportDetails implements OnInit, OnDestroy {
       }
 
       // All photos loaded successfully.
-      this.photoUrls.set([...loadedPhotos]);
 
-      // Ownership of the URLs has been
-      // transferred to the component state.
+      this.photoUrls.set([
+        ...loadedPhotos
+      ]);
+
+      // Ownership of URLs is transferred
+      // to the component state.
+
       loadedPhotos.length = 0;
 
       this.photoError.set('');
@@ -585,17 +1039,26 @@ export class ReportDetails implements OnInit, OnDestroy {
       );
 
       this.photoError.set(
+
         error instanceof Error
+
           ? error.message
+
           : 'Unable to load supporting photos.'
+
       );
 
     } finally {
 
-      // Release any temporary URLs that were
-      // not transferred to component state.
+      // Release temporary URLs that were not
+      // transferred to component state.
+
       for (const photo of loadedPhotos) {
-        URL.revokeObjectURL(photo.url);
+
+        URL.revokeObjectURL(
+          photo.url
+        );
+
       }
 
       if (
@@ -605,7 +1068,9 @@ export class ReportDetails implements OnInit, OnDestroy {
         this.photoAbortController = null;
 
         if (!this.destroyed) {
+
           this.isLoadingPhotos.set(false);
+
         }
 
       }
@@ -620,21 +1085,32 @@ export class ReportDetails implements OnInit, OnDestroy {
 
   retryPhotoLoading(): void {
 
-    const currentReport = this.report();
-    const currentUser = auth.currentUser;
+    const currentReport =
+      this.report();
+
+    const currentUser =
+      auth.currentUser;
 
     if (
+
       !currentReport ||
+
       !currentUser ||
+
       currentReport.photoCount === 0
+
     ) {
       return;
     }
 
     this.beginProtectedPhotoLoading(
+
       currentReport.id,
+
       currentReport.photoCount,
+
       currentUser
+
     );
 
   }
@@ -645,18 +1121,30 @@ export class ReportDetails implements OnInit, OnDestroy {
 
   private discardProtectedPhotos(): void {
 
+    // Close the viewer before releasing photos.
+
+    this.closePhotoViewer();
+
     // Cancel an existing request.
+
     this.photoAbortController?.abort();
 
     this.photoAbortController = null;
 
     // Release browser object URLs.
+
     for (const photo of this.photoUrls()) {
-      URL.revokeObjectURL(photo.url);
+
+      URL.revokeObjectURL(
+        photo.url
+      );
+
     }
 
     this.photoUrls.set([]);
+
     this.isLoadingPhotos.set(false);
+
     this.photoError.set('');
 
   }

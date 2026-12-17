@@ -1,232 +1,812 @@
 
-<h1>Report Details</h1>
+<div
+  class="report-details-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<p>
-  View the complete information about your
-  submitted community report.
-</p>
+  <!-- MOBILE MENU BACKDROP -->
 
-<hr>
-
-<!-- =====================================
-     LOADING STATE
-     ===================================== -->
-
-@if (isLoading()) {
-
-  <p>Loading report details...</p>
-
-} @else if (errorMessage()) {
-
-  <p role="alert">
-    {{ errorMessage() }}
-  </p>
-
-} @else if (report(); as currentReport) {
-
-  <!-- =====================================
-       REPORT INFORMATION
-       ===================================== -->
-
-  <h2>
-    Report ID: {{ currentReport.id }}
-  </h2>
-
-  <p>
-    <strong>Problem Type:</strong>
-    {{ currentReport.problemType }}
-  </p>
-
-  <p>
-    <strong>Description:</strong>
-    {{ currentReport.description }}
-  </p>
-
-  <p>
-    <strong>Location:</strong>
-    {{ currentReport.locationDescription }}
-  </p>
-
-  <!-- MAP COORDINATES -->
-
-  @if (
-    currentReport.latitude !== null &&
-    currentReport.longitude !== null
-  ) {
-
-    <p>
-      <strong>Latitude:</strong>
-      {{ currentReport.latitude.toFixed(6) }}
-    </p>
-
-    <p>
-      <strong>Longitude:</strong>
-      {{ currentReport.longitude.toFixed(6) }}
-    </p>
-
-  }
-
-  <hr>
-
-  <!-- =====================================
-       REPORT STATUS
-       ===================================== -->
-
-  <h2>Report Status</h2>
-
-  <p>
-    <strong>Current Status:</strong>
-
-    @switch (currentReport.status) {
-
-      @case ('pending') {
-        Pending
-      }
-
-      @case ('in_progress') {
-        In Progress
-      }
-
-      @case ('resolved') {
-        Resolved
-      }
-
-      @case ('rejected') {
-        Rejected
-      }
-
-      @default {
-        Unknown
-      }
-
-    }
-
-  </p>
-
-  <!-- SUBMISSION DATE -->
-
-  <p>
-    <strong>Date Submitted:</strong>
-
-    @if (currentReport.createdAt) {
-
-      {{ currentReport.createdAt | date:'medium' }}
-
-    } @else {
-
-      Date unavailable
-
-    }
-
-  </p>
-
-  <!-- LAST UPDATED -->
-
-  @if (currentReport.updatedAt) {
-
-    <p>
-      <strong>Last Updated:</strong>
-      {{ currentReport.updatedAt | date:'medium' }}
-    </p>
-
-  }
-
-  <hr>
-
-  <!-- =====================================
-       SUPPORTING REPORT PHOTOS
-       ===================================== -->
-
-  <h2>Supporting Photos</h2>
-
-  <p>
-    <strong>Photos Attached:</strong>
-    {{ currentReport.photoCount }}
-  </p>
-
-  @if (isLoadingPhotos()) {
-
-    <!-- LOADING PHOTOS -->
-
-    <p role="status">
-      Loading protected supporting photos...
-    </p>
-
-  } @else if (photoError()) {
-
-    <!-- PHOTO LOADING ERROR -->
-
-    <p role="alert">
-      {{ photoError() }}
-    </p>
+  @if (mobileMenuOpen) {
 
     <button
       type="button"
-      (click)="retryPhotoLoading()"
+      class="mobile-menu-backdrop"
+      aria-label="Close navigation menu"
+      (click)="closeMobileMenu()"
+    ></button>
+
+  }
+
+  <!-- DESKTOP SIDEBAR / MOBILE DRAWER -->
+
+  <aside
+    class="details-sidebar"
+    [class.mobile-open]="mobileMenuOpen"
+    aria-label="Community navigation"
+  >
+
+    <div class="sidebar-top">
+
+      <div class="sidebar-logo-row">
+
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
+
+        <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <button
+          type="button"
+          class="drawer-close"
+          (click)="closeMobileMenu()"
+          aria-label="Close navigation menu"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+
+      </div>
+
+      <h1 class="system-name">
+        BahaSumbong: A Flood Prone Area
+        &amp; Drainage Mapping System
+      </h1>
+
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>home</mat-icon>
+        <span>Home</span>
+      </a>
+
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Create Report"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>add_circle</mat-icon>
+        <span>Report</span>
+      </a>
+
+      <a
+        routerLink="/community/my-reports"
+        class="side-link active"
+        aria-label="My Reports"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>assignment</mat-icon>
+        <span>My reports</span>
+      </a>
+
+      <a
+        routerLink="/community/profile"
+        class="side-link"
+        aria-label="My Profile"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>person</mat-icon>
+        <span>My profile</span>
+      </a>
+
+    </nav>
+
+    <!-- RESIDENT ACCOUNT -->
+
+    <div class="sidebar-account">
+
+      @if (accountPhotoUrl) {
+
+        <img
+          [src]="accountPhotoUrl"
+          class="account-avatar"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+
+      } @else {
+
+        <mat-icon class="account-fallback">
+          account_circle
+        </mat-icon>
+
+      }
+
+      <div class="account-text">
+
+        <strong>{{ displayName }}</strong>
+
+        <small>{{ accountEmail }}</small>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- MOBILE HEADER -->
+
+  <header class="mobile-details-header">
+
+    <button
+      type="button"
+      class="mobile-menu-button"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen"
+      aria-label="Open navigation menu"
     >
-      Retry Loading Photos
+      <mat-icon>menu</mat-icon>
     </button>
 
-  } @else if (photoUrls().length > 0) {
+    <img
+      src="/auth-pics/USTP-LOGO.jpg"
+      class="mobile-logo"
+      alt="USTP logo"
+    >
 
-    <!-- DISPLAY PROTECTED PHOTOS -->
+    <div class="mobile-system-name">
 
-    <div class="supporting-photos">
+      Flood Prone Area &amp;
+      Drainage Mapping System
 
-      @for (
-        photo of photoUrls();
-        track photo.index
+    </div>
+
+    <a
+      routerLink="/community/notifications"
+      class="mobile-notification"
+      aria-label="Notifications"
+    >
+      <mat-icon>notifications_none</mat-icon>
+    </a>
+
+  </header>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="details-main">
+
+    <!-- UPDATED DESKTOP BACK NAVIGATION -->
+
+    <a
+      routerLink="/community/my-reports"
+      class="back-link desktop-back"
+    >
+      <mat-icon>arrow_back_ios</mat-icon>
+      <span>Back to Reports</span>
+    </a>
+
+    <!-- MOBILE BACK NAVIGATION -->
+
+    <a
+      routerLink="/community/my-reports"
+      class="back-link mobile-back"
+    >
+      <mat-icon>arrow_back_ios</mat-icon>
+      <span>Back to Reports</span>
+    </a>
+
+    <!-- PAGE HEADING -->
+
+    <div class="details-heading">
+
+      <h1>Report Details</h1>
+
+      <p>
+        View the complete information about
+        your submitted community report.
+      </p>
+
+    </div>
+
+    <!-- LOADING STATE -->
+
+    @if (isLoading()) {
+
+      <div
+        class="details-message"
+        role="status"
+      >
+
+        <mat-icon>hourglass_empty</mat-icon>
+
+        <p>Loading report details...</p>
+
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <!-- REPORT LOADING ERROR -->
+
+      <div
+        class="details-message error-message"
+        role="alert"
+      >
+
+        <mat-icon>error_outline</mat-icon>
+
+        <p>{{ errorMessage() }}</p>
+
+        <a
+          routerLink="/community/my-reports"
+          class="details-action-button"
+        >
+          Back to My Reports
+        </a>
+
+      </div>
+
+    } @else if (report(); as currentReport) {
+
+      <!-- SUMMARY AND REPORT INFORMATION -->
+
+      <div class="details-top-grid">
+
+        <!-- REPORT SUMMARY CARD -->
+
+        <section class="details-card summary-card">
+
+          <div class="summary-photo">
+
+            @if (photoUrls()[0]; as mainPhoto) {
+
+              <!-- UPDATED: CLICKABLE MAIN PHOTO -->
+
+              <button
+                type="button"
+                class="photo-open-button"
+                (click)="openPhotoViewer(0)"
+                aria-label="Enlarge main report photo"
+              >
+
+                <img
+                  [src]="mainPhoto.url"
+                  [alt]="
+                    'Supporting photo for ' +
+                    currentReport.title
+                  "
+                >
+
+              </button>
+
+            } @else if (isLoadingPhotos()) {
+
+              <mat-icon>
+                hourglass_empty
+              </mat-icon>
+
+            } @else {
+
+              <mat-icon>image</mat-icon>
+
+            }
+
+          </div>
+
+          <div class="summary-information">
+
+            <!-- ACTUAL REPORT TITLE -->
+
+            <h2>{{ currentReport.title }}</h2>
+
+            <!-- ACTUAL REPORT LOCATION -->
+
+            <div class="summary-row">
+
+              <mat-icon>location_on</mat-icon>
+
+              <span>
+                {{
+                  currentReport.locationDescription ||
+                  'Location unavailable'
+                }}
+              </span>
+
+            </div>
+
+            <!-- SUBMISSION DATE -->
+
+            <div class="summary-row">
+
+              <mat-icon>event_available</mat-icon>
+
+              <span>
+
+                @if (currentReport.createdAt) {
+
+                  {{
+                    currentReport.createdAt |
+                    date:'MMMM d, y | h:mm a'
+                  }}
+
+                } @else {
+
+                  Date unavailable
+
+                }
+
+              </span>
+
+            </div>
+
+            <!-- CURRENT STATUS -->
+
+            <p class="current-status">
+
+              <strong>Current Status:</strong>
+
+              {{ statusLabel(currentReport.status) }}
+
+            </p>
+
+          </div>
+
+        </section>
+
+        <!-- REPORT INFORMATION CARD -->
+
+        <section class="details-card information-card">
+
+          <h2 class="card-heading">
+
+            <mat-icon>assignment</mat-icon>
+
+            <span>Report information</span>
+
+          </h2>
+
+          <dl class="information-list">
+
+            <!-- REPORT ID -->
+
+            <div class="information-row">
+
+              <dt>Report ID</dt>
+
+              <dd>{{ currentReport.id }}</dd>
+
+            </div>
+
+            <!-- PROBLEM TYPE -->
+
+            <div class="information-row">
+
+              <dt>Problem type</dt>
+
+              <dd>
+                {{
+                  problemTypeLabel(
+                    currentReport.problemType
+                  )
+                }}
+              </dd>
+
+            </div>
+
+            <!-- PROBLEM LEVEL -->
+
+            <div class="information-row">
+
+              <dt>Problem level</dt>
+
+              <dd>
+                {{
+                  problemLevelLabel(
+                    currentReport.problemLevel
+                  )
+                }}
+              </dd>
+
+            </div>
+
+            <!-- =================================
+                 NEW: MANUALLY ENTERED ADDRESS
+                 ================================= -->
+
+            <div class="information-row">
+
+              <dt>Address</dt>
+
+              <dd>
+                {{
+                  currentReport.address ||
+                  'Not specified'
+                }}
+              </dd>
+
+            </div>
+
+            <!-- LOCATION COORDINATES -->
+
+            <div class="information-row">
+
+              <dt>Location: Coordinates</dt>
+
+              <dd>
+
+                @if (
+                  currentReport.latitude !== null &&
+                  currentReport.longitude !== null
+                ) {
+
+                  {{
+                    currentReport.latitude.toFixed(6)
+                  }},
+                  {{
+                    currentReport.longitude.toFixed(6)
+                  }}
+
+                } @else {
+
+                  Not available
+
+                }
+
+              </dd>
+
+            </div>
+
+            <!-- LATITUDE -->
+
+            <div class="information-row">
+
+              <dt>Latitude</dt>
+
+              <dd>
+
+                @if (currentReport.latitude !== null) {
+
+                  {{
+                    currentReport.latitude.toFixed(6)
+                  }}
+
+                } @else {
+
+                  Not available
+
+                }
+
+              </dd>
+
+            </div>
+
+            <!-- LONGITUDE -->
+
+            <div class="information-row">
+
+              <dt>Longitude</dt>
+
+              <dd>
+
+                @if (currentReport.longitude !== null) {
+
+                  {{
+                    currentReport.longitude.toFixed(6)
+                  }}
+
+                } @else {
+
+                  Not available
+
+                }
+
+              </dd>
+
+            </div>
+
+            <!-- LAST UPDATED -->
+
+            @if (currentReport.updatedAt) {
+
+              <div class="information-row">
+
+                <dt>Last updated</dt>
+
+                <dd>
+                  {{
+                    currentReport.updatedAt |
+                    date:'medium'
+                  }}
+                </dd>
+
+              </div>
+
+            }
+
+          </dl>
+
+        </section>
+
+      </div>
+
+      <!-- DESCRIPTION CARD -->
+
+      <section class="details-card description-card">
+
+        <h2 class="card-heading">
+
+          <mat-icon>sms</mat-icon>
+
+          <span>Description</span>
+
+        </h2>
+
+        <p class="description-text">
+
+          {{
+            currentReport.description ||
+            'No description provided.'
+          }}
+
+        </p>
+
+      </section>
+
+      <!-- EVIDENCE CARD -->
+
+      <section class="details-card evidence-card">
+
+        <div class="evidence-heading-row">
+
+          <h2 class="card-heading">
+
+            <mat-icon>collections</mat-icon>
+
+            <span>Evidence</span>
+
+          </h2>
+
+          <span class="photo-count">
+
+            {{ currentReport.photoCount }}
+
+            {{
+              currentReport.photoCount === 1
+                ? 'photo'
+                : 'photos'
+            }}
+
+          </span>
+
+        </div>
+
+        <!-- LOADING PROTECTED PHOTOS -->
+
+        @if (isLoadingPhotos()) {
+
+          <p
+            class="evidence-message"
+            role="status"
+          >
+            Loading protected supporting photos...
+          </p>
+
+        } @else if (photoError()) {
+
+          <!-- PROTECTED PHOTO ERROR -->
+
+          <div class="photo-error">
+
+            <p role="alert">
+
+              {{ photoError() }}
+
+            </p>
+
+            <button
+              type="button"
+              class="details-action-button"
+              (click)="retryPhotoLoading()"
+            >
+              Retry Loading Photos
+            </button>
+
+          </div>
+
+        } @else if (photoUrls().length > 0) {
+
+          <!-- CLICKABLE PROTECTED EVIDENCE PHOTOS -->
+
+          <div class="supporting-photos">
+
+            @for (
+              photo of photoUrls();
+              track photo.index
+            ) {
+
+              <figure class="evidence-photo">
+
+                <button
+                  type="button"
+                  class="photo-open-button"
+                  (click)="openPhotoViewer($index)"
+                  [attr.aria-label]="
+                    'Enlarge supporting photo ' +
+                    (photo.index + 1)
+                  "
+                >
+
+                  <img
+                    [src]="photo.url"
+                    [alt]="
+                      'Supporting photo ' +
+                      (photo.index + 1) +
+                      ' for report ' +
+                      currentReport.id
+                    "
+                    loading="lazy"
+                  >
+
+                </button>
+
+              </figure>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <!-- NO ATTACHED PHOTOS -->
+
+          <p class="evidence-message">
+
+            No supporting photos have been
+            attached to this report.
+
+          </p>
+
+        }
+
+      </section>
+
+    }
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+
+  <nav
+    class="mobile-details-nav"
+    aria-label="Bottom navigation"
+  >
+
+    <a routerLink="/community/dashboard">
+
+      <mat-icon>home</mat-icon>
+      <span>Home</span>
+
+    </a>
+
+    <a
+      routerLink="/community/my-reports"
+      class="active"
+    >
+
+      <mat-icon>assignment</mat-icon>
+      <span>Reports</span>
+
+    </a>
+
+    <a routerLink="/community/map">
+
+      <mat-icon>map</mat-icon>
+      <span>Map</span>
+
+    </a>
+
+    <a routerLink="/community/profile">
+
+      <mat-icon>person</mat-icon>
+      <span>My Profile</span>
+
+    </a>
+
+  </nav>
+
+  <!-- =====================================
+       NEW: PROTECTED PHOTO VIEWER
+       ===================================== -->
+
+  <dialog
+    #photoViewer
+    class="photo-viewer"
+    aria-label="Supporting photo viewer"
+    (click)="onPhotoViewerBackdrop($event)"
+    (keydown.arrowleft)="changePhoto(-1); $event.preventDefault()"
+    (keydown.arrowright)="changePhoto(1); $event.preventDefault()"
+  >
+
+    <div class="photo-viewer-content">
+
+      <!-- PHOTO NUMBER AND CLOSE BUTTON -->
+
+      <div class="photo-viewer-header">
+
+        <span aria-live="polite">
+
+          Photo {{ selectedPhotoPosition() + 1 }}
+          of {{ photoUrls().length }}
+
+        </span>
+
+        <button
+          type="button"
+          class="viewer-control"
+          autofocus
+          (click)="closePhotoViewer()"
+          aria-label="Close photo viewer"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+
+      </div>
+
+      <!-- ENLARGED PROTECTED PHOTO -->
+
+      @if (
+        photoUrls()[selectedPhotoPosition()];
+        as activePhoto
       ) {
 
-        <figure>
+        <img
+          class="viewer-image"
+          [src]="activePhoto.url"
+          [alt]="
+            'Supporting photo ' +
+            (activePhoto.index + 1)
+          "
+        >
 
-          <img
-            [src]="photo.url"
-            [alt]="
-              'Supporting photo ' +
-              (photo.index + 1) +
-              ' for report ' +
-              currentReport.id
-            "
-            loading="lazy"
-            style="
-              max-width: 100%;
-              max-height: 350px;
-              height: auto;
-              object-fit: contain;
-            "
+      }
+
+      <!-- PREVIOUS AND NEXT PHOTO BUTTONS -->
+
+      @if (photoUrls().length > 1) {
+
+        <div class="viewer-navigation">
+
+          <button
+            type="button"
+            class="viewer-control"
+            (click)="changePhoto(-1)"
+            aria-label="Previous photo"
           >
+            <mat-icon>chevron_left</mat-icon>
+          </button>
 
-          <figcaption>
-            Supporting Photo
-            {{ photo.index + 1 }}
-          </figcaption>
+          <button
+            type="button"
+            class="viewer-control"
+            (click)="changePhoto(1)"
+            aria-label="Next photo"
+          >
+            <mat-icon>chevron_right</mat-icon>
+          </button>
 
-        </figure>
+        </div>
 
       }
 
     </div>
 
-  } @else {
+  </dialog>
 
-    <!-- NO PHOTOS AVAILABLE -->
-
-    <p>
-      No supporting photos have been attached
-      to this report.
-    </p>
-
-  }
-
-  <hr>
-
-}
-
-<!-- =====================================
-     BACK NAVIGATION
-     ===================================== -->
-
-<a routerLink="/community/my-reports">
-  Back to My Reports
-</a>
+</div>

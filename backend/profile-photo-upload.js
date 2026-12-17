@@ -13,9 +13,9 @@ const {
   FieldValue
 } = require('firebase-admin/firestore');
 
-// =========================================
+
 // CLOUDINARY CONFIGURATION
-// =========================================
+
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -24,9 +24,7 @@ cloudinary.config({
   secure: true
 });
 
-// =========================================
-// PROFILE PHOTO CONFIGURATION
-// =========================================
+
 
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 
@@ -39,9 +37,7 @@ const ALLOWED_FORMATS = [
   'png'
 ];
 
-// =========================================
-// FILE UPLOAD CONFIGURATION
-// =========================================
+
 
 const upload = multer({
 
@@ -75,9 +71,6 @@ const upload = multer({
 
 });
 
-// =========================================
-// VALIDATE IMAGE SIGNATURE
-// =========================================
 
 function isValidImage(file) {
 
@@ -123,9 +116,8 @@ function isValidImage(file) {
 
 }
 
-// =========================================
 // VERIFY CLOUDINARY CONFIGURATION
-// =========================================
+
 
 function isCloudinaryConfigured() {
 
@@ -141,10 +133,9 @@ function isCloudinaryConfigured() {
 
 }
 
-// =========================================
 // AUTHORIZE OWN PROFILE PHOTO MANAGEMENT
 // ADMINISTRATORS AND APPROVED RESIDENTS
-// =========================================
+
 
 function canManageOwnProfilePhoto(
   userSnap,
@@ -165,14 +156,12 @@ function canManageOwnProfilePhoto(
     return false;
   }
 
-  // Administrators do not need a resident
   // verification request.
 
   if (user.role === 'admin') {
     return true;
   }
 
-  // Preserve all existing resident
   // verification requirements.
 
   if (
@@ -197,9 +186,6 @@ function canManageOwnProfilePhoto(
 
 }
 
-// =========================================
-// GENERATE OWNER-SPECIFIC PHOTO LOCATION
-// =========================================
 
 function getOwnerPhotoPrefix(uid) {
 
@@ -224,9 +210,6 @@ function createPhotoPublicId(uid) {
 
 }
 
-// =========================================
-// VALIDATE EXISTING PROFILE PHOTO
-// =========================================
 
 function isOwnedProfilePhoto(photo, uid) {
 
@@ -262,9 +245,6 @@ function isOwnedProfilePhoto(photo, uid) {
 
 }
 
-// =========================================
-// UPLOAD PROTECTED PROFILE PHOTO
-// =========================================
 
 function uploadProfilePhoto(file, publicId) {
 
@@ -315,9 +295,6 @@ function uploadProfilePhoto(file, publicId) {
 
 }
 
-// =========================================
-// CLEAN UP CLOUDINARY PROFILE PHOTO
-// =========================================
 
 async function cleanupProfilePhoto(publicId) {
 
@@ -359,18 +336,14 @@ async function cleanupProfilePhoto(publicId) {
 
 }
 
-// =========================================
-// PREVENT SIMULTANEOUS PHOTO UPLOADS
-// =========================================
 
-// This lock protects a single Node.js process.
-// It is not a distributed server lock.
+
 
 const activeProfilePhotoUploads = new Set();
 
-// =========================================
+
 // EXPORT PROFILE PHOTO UPLOAD ROUTES
-// =========================================
+
 
 module.exports = function createProfilePhotoUploadRoutes(
   verifyFirebaseToken
@@ -381,15 +354,13 @@ module.exports = function createProfilePhotoUploadRoutes(
   const receivePhoto =
     upload.single('photo');
 
-  // =======================================
-  // POST /api/profile/photo
-  // =======================================
+
 
   router.post(
 
     '/photo',
 
-    // Prevent caching of upload responses.
+   
 
     (req, res, next) => {
 
@@ -406,9 +377,9 @@ module.exports = function createProfilePhotoUploadRoutes(
 
     verifyFirebaseToken,
 
-    // =====================================
+
     // AUTHORIZE BEFORE RECEIVING PHOTO
-    // =====================================
+
 
     async (req, res, next) => {
 
@@ -437,9 +408,7 @@ module.exports = function createProfilePhotoUploadRoutes(
 
         ]);
 
-        // Support administrators and fully
-        // approved resident accounts.
-
+     
         if (!canManageOwnProfilePhoto(
           userSnap,
           verificationSnap,
@@ -496,9 +465,9 @@ module.exports = function createProfilePhotoUploadRoutes(
 
     },
 
-    // =====================================
+  
     // RECEIVE ONE PROFILE PHOTO
-    // =====================================
+
 
     (req, res, next) => {
 
@@ -527,9 +496,9 @@ module.exports = function createProfilePhotoUploadRoutes(
 
     },
 
-    // =====================================
+
     // UPLOAD AND SAVE PROFILE PHOTO
-    // =====================================
+  
 
     async (req, res) => {
 
@@ -537,7 +506,7 @@ module.exports = function createProfilePhotoUploadRoutes(
 
       const file = req.file;
 
-      // VALIDATE RECEIVED FILE
+     
 
       if (!file) {
 
@@ -565,7 +534,6 @@ module.exports = function createProfilePhotoUploadRoutes(
 
       }
 
-      // PREVENT SIMULTANEOUS UPLOADS
 
       if (activeProfilePhotoUploads.has(uid)) {
 
@@ -589,9 +557,7 @@ module.exports = function createProfilePhotoUploadRoutes(
 
       try {
 
-        // =================================
         // UPLOAD TO PROTECTED CLOUDINARY
-        // =================================
 
         const uploadedPhoto =
           await uploadProfilePhoto(
@@ -631,9 +597,7 @@ module.exports = function createProfilePhotoUploadRoutes(
 
         }
 
-        // =================================
         // PREPARE PROTECTED PHOTO REFERENCE
-        // =================================
 
         const profilePhoto = {
 
@@ -652,9 +616,7 @@ module.exports = function createProfilePhotoUploadRoutes(
 
         transactionStarted = true;
 
-        // =================================
         // RECHECK AUTHORIZATION AND SAVE
-        // =================================
 
         const previousPhoto =
           await db.runTransaction(
@@ -676,9 +638,6 @@ module.exports = function createProfilePhotoUploadRoutes(
 
               ]);
 
-              // Check the account again before
-              // committing its photo reference.
-
               if (!canManageOwnProfilePhoto(
                 userSnap,
                 verificationSnap,
@@ -698,8 +657,6 @@ module.exports = function createProfilePhotoUploadRoutes(
               const oldPhoto =
                 userSnap.data().profilePhoto || null;
 
-              // Only the trusted backend may
-              // update these protected fields.
 
               transaction.update(
 
@@ -722,12 +679,7 @@ module.exports = function createProfilePhotoUploadRoutes(
 
           );
 
-        // =================================
         // REMOVE PREVIOUS PROFILE PHOTO
-        // =================================
-
-        // Delete only a previous custom photo
-        // belonging to this authenticated user.
 
         if (
 
@@ -746,9 +698,7 @@ module.exports = function createProfilePhotoUploadRoutes(
 
         }
 
-        // =================================
         // SUCCESS RESPONSE
-        // =================================
 
         return res.status(201).json({
 
@@ -767,8 +717,6 @@ module.exports = function createProfilePhotoUploadRoutes(
           'Profile photo upload or database update failed.'
         );
 
-        // Do not delete an asset that may
-        // already be referenced by Firestore.
 
         if (!transactionStarted) {
 

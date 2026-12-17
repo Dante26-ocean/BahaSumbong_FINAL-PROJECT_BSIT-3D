@@ -1,137 +1,550 @@
 
-<h1>My Reports</h1>
+<div
+  class="my-reports-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<p>
-  View all the flooding and drainage reports
-  you have submitted.
-</p>
+  <!-- =====================================
+       DESKTOP SIDEBAR
+       ===================================== -->
 
-<hr>
+  <aside
+    class="reports-sidebar"
+    aria-label="Community navigation"
+  >
 
-<!-- LOADING STATE -->
+    <div class="sidebar-top">
 
-@if (isLoading()) {
+      <div class="sidebar-logo-row">
 
-  <p>Loading your reports...</p>
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
 
-} @else if (errorMessage()) {
+        <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon aria-hidden="true">
+            menu
+          </mat-icon>
+        </button>
 
-  <p role="alert">
-    {{ errorMessage() }}
-  </p>
+      </div>
 
-} @else {
+      <h1 class="system-name">
+        BahaSumbong: A Flood Prone Area
+        &amp; Drainage Mapping System
+      </h1>
 
-  <!-- TOTAL REPORTS -->
+    </div>
 
-  <h2>
-    Total Submitted Reports: {{ reports().length }}
-  </h2>
+    <!-- DESKTOP NAVIGATION -->
 
-  <!-- EMPTY STATE -->
+    <nav class="sidebar-nav">
 
-  @if (reports().length === 0) {
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+      >
+        <mat-icon aria-hidden="true">
+          home
+        </mat-icon>
+        <span>Home</span>
+      </a>
 
-    <p>
-      You haven't submitted any reports yet.
-    </p>
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+      >
+        <mat-icon aria-hidden="true">
+          add_circle
+        </mat-icon>
+        <span>Report</span>
+      </a>
 
-  } @else {
+      <a
+        routerLink="/community/my-reports"
+        class="side-link active"
+        aria-current="page"
+      >
+        <mat-icon aria-hidden="true">
+          assignment
+        </mat-icon>
+        <span>My reports</span>
+      </a>
 
-    <!-- REPORT LIST -->
+      <a
+        routerLink="/community/profile"
+        class="side-link"
+      >
+        <mat-icon aria-hidden="true">
+          person
+        </mat-icon>
+        <span>My profile</span>
+      </a>
 
-    <ul>
+    </nav>
 
-      @for (report of reports(); track report.id) {
+    <!-- RESIDENT ACCOUNT -->
 
-        <li>
+    <div class="sidebar-account">
 
-          <h3>
-            Report ID: {{ report.id }}
-          </h3>
+      @if (accountPhotoUrl) {
+
+        <img
+          class="account-avatar"
+          [src]="accountPhotoUrl"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+
+      } @else {
+
+        <mat-icon
+          class="account-fallback"
+          aria-hidden="true"
+        >
+          account_circle
+        </mat-icon>
+
+      }
+
+      <div class="account-text">
+        <strong>{{ displayName }}</strong>
+        <small>{{ accountEmail }}</small>
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- =====================================
+       MOBILE HEADER
+       ===================================== -->
+
+  <header class="mobile-reports-header">
+
+    <a
+      routerLink="/community/dashboard"
+      aria-label="Back to Home"
+      class="mobile-back"
+    >
+      <mat-icon aria-hidden="true">
+        arrow_back_ios
+      </mat-icon>
+    </a>
+
+    <span>My Reports</span>
+
+  </header>
+
+  <!-- =====================================
+       MAIN CONTENT
+       ===================================== -->
+
+  <main class="reports-main">
+
+    <div class="reports-content">
+
+      <!-- DESKTOP BACK + SEARCH BAR -->
+
+      <div class="reports-desktop-topbar">
+
+        <a
+          class="back-home"
+          routerLink="/community/dashboard"
+        >
+          <mat-icon aria-hidden="true">
+            arrow_back_ios
+          </mat-icon>
+
+          <span>Back to Home</span>
+        </a>
+
+        <!-- DESKTOP SEARCH -->
+
+        <div class="reports-search desktop-search">
+
+          <mat-icon aria-hidden="true">
+            search
+          </mat-icon>
+
+          <input
+            type="search"
+            aria-label="Search my reports"
+            placeholder="Search my reports..."
+            autocomplete="off"
+            [value]="searchTerm()"
+            (input)="onSearchInput($event)"
+          >
+
+          @if (searchTerm()) {
+
+            <button
+              type="button"
+              class="clear-search"
+              (click)="searchTerm.set('')"
+              aria-label="Clear search"
+            >
+              <mat-icon aria-hidden="true">
+                close
+              </mat-icon>
+            </button>
+
+          }
+
+        </div>
+
+      </div>
+
+      <!-- MOBILE SEARCH -->
+
+      <div class="reports-search mobile-search">
+
+        <mat-icon aria-hidden="true">
+          search
+        </mat-icon>
+
+        <input
+          type="search"
+          aria-label="Search my reports"
+          placeholder="Search my reports..."
+          autocomplete="off"
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+        >
+
+        @if (searchTerm()) {
+
+          <button
+            type="button"
+            class="clear-search"
+            (click)="searchTerm.set('')"
+            aria-label="Clear search"
+          >
+            <mat-icon aria-hidden="true">
+              close
+            </mat-icon>
+          </button>
+
+        }
+
+      </div>
+
+      <!-- =====================================
+           STATUS FILTERS
+           ===================================== -->
+
+      <div
+        class="report-filters"
+        role="group"
+        aria-label="Filter reports by status"
+      >
+
+        @for (
+          filter of filters;
+          track filter.value
+        ) {
+
+          <button
+            type="button"
+            class="filter-button"
+            [class.active]="
+              selectedFilter() === filter.value
+            "
+            [attr.aria-pressed]="
+              selectedFilter() === filter.value
+            "
+            (click)="selectFilter(filter.value)"
+          >
+
+            {{ filter.label }}
+
+          </button>
+
+        }
+
+      </div>
+
+      <!-- =====================================
+           LOADING STATE
+           ===================================== -->
+
+      @if (isLoading()) {
+
+        <div
+          class="reports-message"
+          role="status"
+        >
+
+          <mat-icon aria-hidden="true">
+            hourglass_empty
+          </mat-icon>
+
+          <p>Loading your reports...</p>
+
+        </div>
+
+      } @else if (errorMessage()) {
+
+        <!-- FIRESTORE ERROR -->
+
+        <div
+          class="reports-message error"
+          role="alert"
+        >
+
+          <mat-icon aria-hidden="true">
+            error_outline
+          </mat-icon>
+
+          <p>{{ errorMessage() }}</p>
+
+        </div>
+
+      } @else if (reports().length === 0) {
+
+        <!-- NO SUBMITTED REPORTS -->
+
+        <div class="reports-message">
+
+          <mat-icon aria-hidden="true">
+            assignment
+          </mat-icon>
+
+          <h2>No reports yet</h2>
 
           <p>
-            <strong>Problem Type:</strong>
-            {{ report.problemType }}
+            You haven't submitted any community
+            reports yet.
           </p>
 
+          <a
+            class="new-report-link"
+            routerLink="/community/create-report"
+          >
+            Report a Problem
+          </a>
+
+        </div>
+
+      } @else if (visibleReports().length === 0) {
+
+        <!-- NO SEARCH / FILTER MATCHES -->
+
+        <div
+          class="reports-message"
+          role="status"
+        >
+
+          <mat-icon aria-hidden="true">
+            search_off
+          </mat-icon>
+
+          <h2>No matching reports</h2>
+
           <p>
-            <strong>Description:</strong>
-            {{ report.description }}
+            Try another search term or
+            select a different status filter.
           </p>
 
-          <p>
-            <strong>Location:</strong>
-            {{ report.locationDescription }}
-          </p>
+          <button
+            type="button"
+            class="reset-filters-button"
+            (click)="searchTerm.set(''); selectFilter('all')"
+          >
+            Clear Search and Filters
+          </button>
 
-          <p>
-            <strong>Status:</strong>
+        </div>
 
-            @switch (report.status) {
+      } @else {
 
-              @case ('pending') {
-                Pending
-              }
+        <!-- =====================================
+             REAL FIRESTORE REPORT LIST
+             ===================================== -->
 
-              @case ('in_progress') {
-                In Progress
-              }
+        <div
+          class="reports-list"
+          aria-label="My submitted reports"
+        >
 
-              @case ('resolved') {
-                Resolved
-              }
+          @for (
+            report of visibleReports();
+            track report.id
+          ) {
 
-              @case ('rejected') {
-                Rejected
-              }
-
-              @default {
-                Unknown
-              }
-
-            }
-
-          </p>
-
-          <p>
-            <strong>Submitted:</strong>
-
-            @if (report.createdAt) {
-
-              {{ report.createdAt | date:'medium' }}
-
-            } @else {
-
-              Date unavailable
-
-            }
-
-          </p>
-
-          <!-- VIEW REPORT DETAILS -->
-
-          <p>
+            <!-- CLICKABLE REPORT CARD -->
 
             <a
+              class="report-card"
               [routerLink]="[
                 '/community/report-details',
                 report.id
               ]"
+              [attr.aria-label]="
+                'View details for ' + report.title
+              "
             >
-              View Details
+
+              <!-- PROTECTED REPORT THUMBNAIL -->
+
+              <div class="report-thumbnail">
+
+                @if (
+                  thumbnailUrls()[report.id];
+                  as photoUrl
+                ) {
+
+                  <img
+                    [src]="photoUrl"
+                    [alt]="
+                      'Supporting photo for ' +
+                      report.title
+                    "
+                    loading="lazy"
+                  >
+
+                } @else {
+
+                  <mat-icon aria-hidden="true">
+                    image
+                  </mat-icon>
+
+                }
+
+              </div>
+
+              <!-- REPORT INFORMATION -->
+
+              <div class="report-information">
+
+                <h2>{{ report.title }}</h2>
+
+                <p class="report-location">
+
+                  {{ report.locationDescription }}
+
+                </p>
+
+                <p class="report-date">
+
+                  @if (report.createdAt) {
+
+                    {{
+                      report.createdAt |
+                      date:'MMMM d, y | h:mm a'
+                    }}
+
+                  } @else {
+
+                    Date unavailable
+
+                  }
+
+                </p>
+
+              </div>
+
+              <!-- REPORT STATUS -->
+
+              <span
+                class="report-status"
+                [class.status-pending]="
+                  report.status === 'pending'
+                "
+                [class.status-progress]="
+                  report.status === 'in_progress'
+                "
+                [class.status-resolved]="
+                  report.status === 'resolved'
+                "
+                [class.status-rejected]="
+                  report.status === 'rejected'
+                "
+              >
+
+                {{ statusLabel(report.status) }}
+
+              </span>
+
             </a>
 
-          </p>
+          }
 
-          <hr>
-
-        </li>
+        </div>
 
       }
 
-    </ul>
+    </div>
 
-  }
+  </main>
 
-}
+  <!-- =====================================
+       MOBILE BOTTOM NAVIGATION
+       ===================================== -->
+
+  <nav
+    class="mobile-reports-nav"
+    aria-label="Bottom navigation"
+  >
+
+    <a
+      routerLink="/community/dashboard"
+    >
+
+      <mat-icon aria-hidden="true">
+        home
+      </mat-icon>
+
+      <span>Home</span>
+
+    </a>
+
+    <a
+      routerLink="/community/create-report"
+    >
+
+      <mat-icon aria-hidden="true">
+        add_circle
+      </mat-icon>
+
+      <span>Reports</span>
+
+    </a>
+
+    <a
+      routerLink="/community/my-reports"
+      class="active"
+      aria-current="page"
+    >
+
+      <mat-icon aria-hidden="true">
+        assignment
+      </mat-icon>
+
+      <span>My Reports</span>
+
+    </a>
+
+    <a
+      routerLink="/community/profile"
+    >
+
+      <mat-icon aria-hidden="true">
+        person
+      </mat-icon>
+
+      <span>My Profile</span>
+
+    </a>
+
+  </nav>
+
+</div>

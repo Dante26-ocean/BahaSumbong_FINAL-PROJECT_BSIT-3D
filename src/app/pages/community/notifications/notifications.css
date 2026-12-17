@@ -1,0 +1,1540 @@
+
+/* ==========================================
+   BAHASUMBONG
+   NOTIFICATIONS FIGMA UI INTEGRATION
+   ========================================== */
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.notifications-page {
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+  --sidebar-width: 275px;
+  --collapsed-width: 78px;
+
+  width: 100%;
+  min-height: 100dvh;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+}
+
+mat-icon {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   DESKTOP SIDEBAR
+   ========================================== */
+
+.notifications-sidebar {
+  position: fixed;
+
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  z-index: 40;
+
+  display: flex;
+  flex-direction: column;
+
+  width: var(--sidebar-width);
+  height: 100dvh;
+
+  padding: 28px 23px 22px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  transition: width 0.2s ease;
+}
+
+.sidebar-top {
+  width: 100%;
+}
+
+.sidebar-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 8px;
+}
+
+.sidebar-logo {
+  width: 81px;
+  height: 81px;
+
+  background: #FFFFFF;
+
+  object-fit: contain;
+  border-radius: 11px;
+}
+
+.sidebar-toggle,
+.drawer-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: var(--background-color);
+}
+
+.sidebar-toggle mat-icon,
+.drawer-close mat-icon {
+  width: 32px;
+  height: 32px;
+
+  font-size: 32px;
+}
+
+.drawer-close {
+  display: none;
+}
+
+.system-name {
+  margin: 17px 0 0;
+
+  text-align: center;
+
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.6px;
+}
+
+/* ==========================================
+   SIDEBAR NAVIGATION
+   ========================================== */
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+  margin-top: 40px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-height: 44px;
+
+  padding: 10px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  color: var(--background-color);
+
+  text-decoration: none;
+  font-size: 14px;
+
+  transition: background 0.15s ease;
+}
+
+.side-link mat-icon {
+  width: 25px;
+  height: 25px;
+
+  font-size: 25px;
+}
+
+.side-link:hover,
+.side-link:focus-visible {
+  background: rgba(231, 240, 250, 0.15);
+
+  border-color: rgba(231, 240, 250, 0.15);
+}
+
+/* ==========================================
+   RESIDENT ACCOUNT
+   ========================================== */
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  margin: auto 8px 0;
+  padding-top: 19px;
+
+  border-top: 1px solid rgba(231, 240, 250, 0.2);
+}
+
+.account-avatar {
+  width: 40px;
+  height: 40px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-fallback {
+  width: 40px;
+  height: 40px;
+
+  font-size: 40px;
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  min-width: 0;
+}
+
+.account-text strong {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.account-text small {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 12px;
+}
+
+/* ==========================================
+   COLLAPSED SIDEBAR
+   ========================================== */
+
+.sidebar-collapsed .notifications-sidebar {
+  width: var(--collapsed-width);
+
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.sidebar-collapsed .sidebar-logo-row {
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 13px;
+
+  padding: 0;
+}
+
+.sidebar-collapsed .sidebar-logo {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 8px;
+}
+
+.sidebar-collapsed .system-name,
+.sidebar-collapsed .side-link span,
+.sidebar-collapsed .account-text {
+  display: none;
+}
+
+.sidebar-collapsed .side-link {
+  justify-content: center;
+
+  padding: 10px 0;
+}
+
+.sidebar-collapsed .sidebar-account {
+  justify-content: center;
+
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* ==========================================
+   MOBILE ELEMENTS HIDDEN ON DESKTOP
+   ========================================== */
+
+.mobile-notifications-header,
+.mobile-notifications-nav,
+.mobile-menu-backdrop {
+  display: none;
+}
+
+/* ==========================================
+   MAIN CONTENT
+   ========================================== */
+
+.notifications-main {
+  display: flex;
+  flex-direction: column;
+
+  position: relative;
+
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin-left: var(--sidebar-width);
+
+  padding: 26px 23px 25px;
+
+  transition: margin-left 0.2s ease;
+}
+
+.sidebar-collapsed .notifications-main {
+  margin-left: var(--collapsed-width);
+}
+
+/* ==========================================
+   BACK TO HOME
+   ========================================== */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 6px;
+
+  min-height: 24px;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.back-link mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* ==========================================
+   EMPTY / LOADING / ERROR STATES
+   ========================================== */
+
+.notifications-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 13px;
+
+  min-height: 250px;
+
+  padding: 30px 16px 16dvh;
+
+  text-align: center;
+}
+
+.notifications-state p {
+  max-width: 420px;
+
+  margin: 0;
+
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.notifications-empty {
+  color: var(--primary-color);
+}
+
+.empty-refresh-button {
+  padding: 5px 9px;
+
+  border: none;
+  background: transparent;
+
+  color: #496781;
+
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.empty-refresh-button:hover {
+  color: var(--accent-color);
+}
+
+.state-icon {
+  width: 36px;
+  height: 36px;
+
+  font-size: 36px;
+}
+
+.error-icon,
+.state-error {
+  color: #B42318;
+}
+
+.state-action-button {
+  padding: 10px 20px;
+
+  border: 1px solid var(--primary-color);
+  border-radius: 7px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  font-size: 13px;
+}
+
+/* ==========================================
+   RECEIVED NOTIFICATIONS
+   ========================================== */
+
+.notifications-content {
+  width: 100%;
+  max-width: 1200px;
+
+  margin: 23px auto 0;
+}
+
+.notifications-heading h1 {
+  margin: 0;
+
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.notifications-heading p {
+  margin: 7px 0 0;
+
+  color: #496079;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   NOTIFICATION COUNTERS
+   ========================================== */
+
+.notification-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 12px;
+
+  margin-top: 22px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+
+  gap: 9px;
+
+  min-width: 0;
+
+  padding: 15px;
+
+  border: 1px solid #C3D3E2;
+  border-radius: 9px;
+
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.summary-item span {
+  font-size: 12px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.summary-item strong {
+  font-size: 25px;
+  font-weight: 700;
+}
+
+/* ==========================================
+   NOTIFICATION TOOLBAR
+   ========================================== */
+
+.notifications-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 13px;
+
+  margin: 25px 0 14px;
+}
+
+.notifications-toolbar h2 {
+  margin: 0;
+
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 9px;
+}
+
+.mark-all-button,
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 38px;
+
+  padding: 8px 12px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 7px;
+
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.mark-all-button {
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  border-color: var(--primary-color);
+}
+
+.refresh-button {
+  background: transparent;
+  color: var(--primary-color);
+}
+
+.mark-all-button mat-icon,
+.refresh-button mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.mark-all-button:hover:not(:disabled) {
+  background: #1B3B5D;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: rgba(13, 36, 64, 0.06);
+}
+
+.notification-action-error {
+  margin: 10px 0;
+
+  padding: 12px;
+
+  border: 1px solid #E5B1AD;
+  border-radius: 7px;
+
+  background: #FFF2F1;
+  color: #B42318;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   NOTIFICATION LIST
+   ========================================== */
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 15px;
+
+  min-width: 0;
+
+  padding: 19px;
+
+  border: 1px solid #C2D2E1;
+  border-left: 4px solid #B8C9DA;
+  border-radius: 10px;
+
+  background: #FFFFFF;
+}
+
+.notification-item.notification-unread {
+  border-left-color: var(--accent-color);
+
+  background: #F3F8FF;
+}
+
+/* ==========================================
+   NOTIFICATION ICON
+   ========================================== */
+
+.notification-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 46px;
+
+  border-radius: 50%;
+
+  background: #E7F0FA;
+  color: var(--primary-color);
+}
+
+.notification-icon mat-icon {
+  width: 25px;
+  height: 25px;
+
+  font-size: 25px;
+}
+
+.notification-in-progress .notification-icon {
+  background: #FFF1D4;
+  color: #946000;
+}
+
+.notification-resolved .notification-icon {
+  background: #E4F4E9;
+  color: #237A45;
+}
+
+.notification-rejected .notification-icon {
+  background: #FCE8E7;
+  color: #B42318;
+}
+
+/* ==========================================
+   NOTIFICATION BODY
+   ========================================== */
+
+.notification-body {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.notification-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-bottom: 8px;
+}
+
+.notification-type {
+  color: #526980;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.read-state {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #65778B;
+
+  font-size: 11px;
+}
+
+.unread-state {
+  color: #0758CB;
+
+  font-weight: 600;
+}
+
+.unread-dot {
+  width: 7px;
+  height: 7px;
+
+  background: var(--accent-color);
+
+  border-radius: 50%;
+}
+
+/* ==========================================
+   NOTIFICATION TITLE AND STATUS
+   ========================================== */
+
+.notification-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 9px;
+}
+
+.notification-title h3 {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.notification-status {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 9px;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.notification-in-progress .notification-status {
+  background: #FFF1D4;
+  color: #805000;
+}
+
+.notification-resolved .notification-status {
+  background: #E4F4E9;
+  color: #237A45;
+}
+
+.notification-rejected .notification-status {
+  background: #FCE8E7;
+  color: #B42318;
+}
+
+/* ==========================================
+   NOTIFICATION MESSAGE
+   ========================================== */
+
+.notification-message {
+  margin: 9px 0 12px;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   NOTIFICATION LOCATION AND DATE
+   ========================================== */
+
+.notification-location,
+.notification-date {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 7px;
+
+  margin: 6px 0;
+
+  color: #526980;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.notification-location mat-icon,
+.notification-date mat-icon {
+  width: 17px;
+  height: 17px;
+
+  font-size: 17px;
+}
+
+.notification-location span,
+.notification-date span {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   REFERENCE IDENTIFIERS
+   ========================================== */
+
+.notification-report-id {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  margin-top: 7px;
+
+  color: #526980;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.notification-report-id span {
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   INDIVIDUAL NOTIFICATION ACTIONS
+   ========================================== */
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 15px;
+  padding-top: 12px;
+
+  border-top: 1px solid #DCE5EF;
+}
+
+.view-details-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  min-height: 34px;
+
+  color: var(--accent-color);
+
+  font-size: 12px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.view-details-link mat-icon {
+  width: 17px;
+  height: 17px;
+
+  font-size: 17px;
+}
+
+.view-details-link:hover {
+  color: #0046B8;
+}
+
+.read-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 36px;
+
+  padding: 8px 11px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.read-toggle-button mat-icon {
+  width: 17px;
+  height: 17px;
+
+  font-size: 17px;
+}
+
+.read-toggle-button:hover:not(:disabled) {
+  background: #E7F0FA;
+}
+
+/* ==========================================
+   SMALL DESKTOP / LAPTOP
+   ========================================== */
+
+@media (min-width: 901px) and (max-width: 1100px) {
+
+  .notification-summary {
+    gap: 9px;
+  }
+
+  .summary-item {
+    padding: 12px;
+  }
+
+  .summary-item span {
+    font-size: 11px;
+  }
+
+  .notifications-heading h1 {
+    font-size: 23px;
+  }
+
+}
+
+/* ==========================================
+   TABLET AND MOBILE
+   ========================================== */
+
+@media (max-width: 900px) {
+
+  .notifications-page {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100dvh;
+  }
+
+  /* Hide normal desktop sidebar. */
+
+  .notifications-sidebar {
+    display: none;
+  }
+
+  /* ========================================
+     MOBILE SIDEBAR DRAWER
+     ======================================== */
+
+  .notifications-sidebar.mobile-open,
+  .sidebar-collapsed
+  .notifications-sidebar.mobile-open {
+    display: flex;
+
+    position: fixed;
+
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    z-index: 60;
+
+    width: min(275px, 85vw);
+    height: 100dvh;
+
+    padding: 24px 16px 22px;
+
+    box-shadow: 6px 0 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .mobile-menu-backdrop {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 50;
+
+    padding: 0;
+
+    border: none;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .drawer-close {
+    display: flex;
+  }
+
+  /* Reset collapsed desktop state on mobile. */
+
+  .sidebar-collapsed .sidebar-logo-row {
+    flex-direction: row;
+    justify-content: space-between;
+
+    padding: 0 8px;
+  }
+
+  .sidebar-collapsed .sidebar-logo {
+    width: 81px;
+    height: 81px;
+  }
+
+  .sidebar-collapsed .system-name,
+  .sidebar-collapsed .side-link span {
+    display: block;
+  }
+
+  .sidebar-collapsed .account-text {
+    display: flex;
+  }
+
+  .sidebar-collapsed .side-link {
+    justify-content: flex-start;
+
+    padding: 10px 11px;
+  }
+
+  .sidebar-collapsed .sidebar-account {
+    justify-content: flex-start;
+
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+
+  /* ========================================
+     MOBILE HEADER
+     ======================================== */
+
+  .mobile-notifications-header {
+    display: flex;
+    align-items: center;
+
+    position: relative;
+
+    z-index: 20;
+
+    flex-shrink: 0;
+
+    gap: 10px;
+
+    width: 100%;
+    min-height: 92px;
+
+    padding: 12px;
+
+    background: var(--primary-color);
+    color: var(--background-color);
+
+    border-radius: 0 0 12px 12px;
+  }
+
+  .mobile-menu-button,
+  .mobile-notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 44px;
+
+    padding: 0;
+
+    border: none;
+    background: transparent;
+    color: var(--background-color);
+
+    text-decoration: none;
+  }
+
+  .mobile-menu-button mat-icon,
+  .mobile-notification-icon mat-icon {
+    width: 26px;
+    height: 26px;
+
+    font-size: 26px;
+  }
+
+  .mobile-logo {
+    flex-shrink: 0;
+
+    width: 54px;
+    height: 54px;
+
+    background: #FFFFFF;
+
+    object-fit: contain;
+    border-radius: 10px;
+  }
+
+  .mobile-system-name {
+    flex: 1;
+
+    min-width: 0;
+
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .notification-count-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: absolute;
+
+    top: 0;
+    right: 0;
+
+    min-width: 17px;
+    height: 17px;
+
+    padding: 2px 4px;
+
+    border-radius: 20px;
+
+    background: #0866FF;
+    color: #FFFFFF;
+
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  /* ========================================
+     MOBILE MAIN CONTENT
+     ======================================== */
+
+  .notifications-main,
+  .sidebar-collapsed .notifications-main {
+    flex: 1;
+
+    width: 100%;
+    max-width: 850px;
+
+    min-height: 0;
+
+    margin: 0 auto;
+
+    padding:
+      16px
+      12px
+      calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .back-link {
+    font-size: 11px;
+  }
+
+  .back-link mat-icon {
+    width: 16px;
+    height: 16px;
+
+    font-size: 16px;
+  }
+
+  /* ========================================
+     MOBILE EMPTY STATE
+     ======================================== */
+
+  .notifications-state {
+    min-height: 250px;
+
+    gap: 10px;
+
+    padding: 20px 10px;
+  }
+
+  .notifications-state p {
+    font-size: 12px;
+  }
+
+  .empty-refresh-button {
+    font-size: 10px;
+  }
+
+  /* ========================================
+     MOBILE RECEIVED NOTIFICATIONS
+     ======================================== */
+
+  .notifications-content {
+    margin-top: 19px;
+  }
+
+  .notifications-heading h1 {
+    font-size: 21px;
+  }
+
+  .notifications-heading p {
+    font-size: 12px;
+  }
+
+  .notification-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 9px;
+
+    margin-top: 17px;
+  }
+
+  .summary-item {
+    gap: 7px;
+
+    padding: 12px;
+  }
+
+  .summary-item span {
+    font-size: 11px;
+  }
+
+  .summary-item strong {
+    font-size: 22px;
+  }
+
+  .notifications-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin: 20px 0 12px;
+  }
+
+  .notifications-toolbar h2 {
+    font-size: 14px;
+  }
+
+  .toolbar-actions {
+    gap: 8px;
+
+    width: 100%;
+  }
+
+  .mark-all-button,
+  .refresh-button {
+    min-height: 40px;
+
+    font-size: 11px;
+  }
+
+  .notifications-list {
+    gap: 11px;
+  }
+
+  .notification-item {
+    gap: 10px;
+
+    padding: 13px 10px;
+  }
+
+  .notification-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .notification-icon mat-icon {
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+  }
+
+  .notification-title h3 {
+    font-size: 14px;
+  }
+
+  .notification-status {
+    font-size: 10px;
+  }
+
+  .notification-type,
+  .read-state {
+    font-size: 10px;
+  }
+
+  .notification-message {
+    font-size: 12px;
+  }
+
+  .notification-location,
+  .notification-date,
+  .notification-report-id {
+    font-size: 11px;
+  }
+
+  .notification-actions {
+    align-items: flex-start;
+
+    gap: 7px;
+  }
+
+  .view-details-link {
+    font-size: 11px;
+  }
+
+  .read-toggle-button {
+    min-height: 36px;
+
+    font-size: 11px;
+  }
+
+  /* ========================================
+     MOBILE BOTTOM NAVIGATION
+     ======================================== */
+
+  .mobile-notifications-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    position: fixed;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    z-index: 30;
+
+    min-height: 57px;
+
+    padding:
+      5px
+      5px
+      calc(5px + env(safe-area-inset-bottom, 0px));
+
+    background: var(--background-color);
+
+    border-top: 1px solid #B7C7D8;
+  }
+
+  .mobile-notifications-nav a {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    min-height: 44px;
+
+    padding: 3px 2px;
+
+    color: var(--primary-color);
+
+    text-decoration: none;
+  }
+
+  .mobile-notifications-nav mat-icon {
+    width: 25px;
+    height: 25px;
+
+    font-size: 25px;
+  }
+
+  .mobile-notifications-nav span {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+}
+
+/* ==========================================
+   TABLET
+   ========================================== */
+
+@media (min-width: 600px) and (max-width: 900px) {
+
+  .mobile-notifications-header {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .notifications-main,
+  .sidebar-collapsed .notifications-main {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .notifications-state p {
+    font-size: 15px;
+  }
+
+  .notification-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .notifications-heading h1 {
+    font-size: 25px;
+  }
+
+  .notification-item {
+    padding: 18px;
+  }
+
+  .notification-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .notification-title h3 {
+    font-size: 16px;
+  }
+
+  .notification-message {
+    font-size: 13px;
+  }
+
+}
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+   ========================================== */
+
+@media (max-width: 360px) {
+
+  .mobile-notifications-header {
+    min-height: 90px;
+
+    gap: 7px;
+
+    padding: 10px 9px;
+  }
+
+  .mobile-menu-button,
+  .mobile-notification-icon {
+    width: 30px;
+  }
+
+  .mobile-menu-button mat-icon,
+  .mobile-notification-icon mat-icon {
+    width: 24px;
+    height: 24px;
+
+    font-size: 24px;
+  }
+
+  .mobile-logo {
+    width: 49px;
+    height: 49px;
+  }
+
+  .mobile-system-name {
+    font-size: 14px;
+  }
+
+  .notifications-main,
+  .sidebar-collapsed .notifications-main {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .notifications-state p {
+    font-size: 11px;
+  }
+
+  .notification-item {
+    gap: 8px;
+
+    padding: 11px 9px;
+  }
+
+  .notification-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .notification-icon mat-icon {
+    width: 18px;
+    height: 18px;
+
+    font-size: 18px;
+  }
+
+  .notification-actions {
+    flex-direction: column;
+  }
+
+  .mobile-notifications-nav span {
+    font-size: 9px;
+  }
+
+}
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+   ========================================== */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .notifications-sidebar,
+  .notifications-main,
+  .side-link {
+    transition: none;
+  }
+
+}

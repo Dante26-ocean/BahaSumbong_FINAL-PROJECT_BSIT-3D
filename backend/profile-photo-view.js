@@ -451,10 +451,7 @@ module.exports = function createProfilePhotoViewRoutes(
 ) {
   const router = express.Router();
 
-  // =======================================
-  // EXISTING: GET /api/profile/photo
-  // Retrieve authenticated user's own photo.
-  // =======================================
+
 
   router.get(
     '/photo',
@@ -527,10 +524,6 @@ module.exports = function createProfilePhotoViewRoutes(
     }
   );
 
-  // =======================================
-  // NEW: GET /api/profile/resident-photo/:uid
-  // Administrator-only read access.
-  // =======================================
 
   router.get(
     '/resident-photo/:uid',

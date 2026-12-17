@@ -1,0 +1,1574 @@
+
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.report-page {
+  --navy: #0d2440;
+  --pale: #e7f0fa;
+  --blue: #0866ff;
+
+  min-height: 100dvh;
+  background: var(--pale);
+  color: var(--navy);
+  font-family: Inter, Arial, sans-serif;
+}
+
+/* =====================================
+   DESKTOP SIDEBAR
+===================================== */
+
+.report-sidebar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 269px;
+  height: 100dvh;
+  padding: 25px 17px 22px;
+  overflow-y: auto;
+  background: var(--navy);
+  color: var(--pale);
+  transition: width 0.22s ease;
+}
+
+.sidebar-logo-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 0 8px;
+}
+
+.sidebar-logo {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 11px;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pale);
+}
+
+.sidebar-toggle mat-icon {
+  width: 31px;
+  height: 31px;
+  font-size: 31px;
+}
+
+.system-name {
+  margin: 18px 0 38px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.8px;
+  text-align: center;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--pale);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.side-link.active,
+.side-link:hover {
+  background: rgba(231, 240, 250, 0.2);
+}
+
+.side-link mat-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+  flex: none;
+}
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: auto;
+  padding: 17px 6px 0;
+  border-top: 1px solid rgba(231, 240, 250, 0.25);
+}
+
+.account-avatar {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #fff;
+  flex: none;
+}
+
+.account-fallback {
+  width: 39px;
+  height: 39px;
+  font-size: 39px;
+}
+
+.account-text {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.account-text strong,
+.account-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-text strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.account-text small {
+  font-size: 10px;
+}
+
+/* =====================================
+   COLLAPSIBLE DESKTOP SIDEBAR
+===================================== */
+
+.sidebar-collapsed .report-sidebar {
+  width: 78px;
+}
+
+.sidebar-collapsed .sidebar-logo,
+.sidebar-collapsed .system-name,
+.sidebar-collapsed .side-link span,
+.sidebar-collapsed .account-text {
+  display: none;
+}
+
+.sidebar-collapsed .sidebar-logo-row,
+.sidebar-collapsed .side-link,
+.sidebar-collapsed .sidebar-account {
+  justify-content: center;
+}
+
+.sidebar-collapsed .sidebar-nav {
+  margin-top: 33px;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.report-main {
+  margin-left: 269px;
+  min-height: 100dvh;
+  padding: 20px clamp(20px, 3vw, 42px) 35px;
+  transition: margin-left 0.22s ease;
+}
+
+.sidebar-collapsed .report-main {
+  margin-left: 78px;
+}
+
+.mobile-report-header,
+.mobile-report-nav {
+  display: none;
+}
+
+.desktop-report-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.desktop-report-topbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--navy);
+  text-decoration: none;
+  font-size: 11px;
+}
+
+.desktop-report-topbar a mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.desktop-report-topbar a:last-child mat-icon {
+  width: 30px;
+  height: 30px;
+  font-size: 30px;
+}
+
+/* =====================================
+   STEP INDICATOR
+===================================== */
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 500px;
+  margin: 2px auto 18px;
+}
+
+.step-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 39px;
+  height: 39px;
+  border: 1px solid #b7c7d8;
+  border-radius: 50%;
+  font-size: 18px;
+  background: var(--pale);
+}
+
+.step-circle.active {
+  background: var(--navy);
+  color: white;
+  border-color: var(--navy);
+}
+
+.step-circle.done {
+  background: #d7e4f0;
+}
+
+.step-line {
+  width: 72px;
+  max-width: 16vw;
+  height: 1px;
+  background: #b7c7d8;
+}
+
+.step-content {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.step-content h2 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.step-caption {
+  margin: 0 0 23px;
+  font-size: 14px;
+}
+
+.required {
+  color: #d92c2c;
+}
+
+/* =====================================
+   STEP 1: LOCATION SEARCH
+===================================== */
+
+.location-search {
+  position: relative;
+  z-index: 8;
+  width: min(100%, 300px);
+  margin-bottom: 16px;
+}
+
+.location-search-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  border: 1px solid #869db6;
+  border-radius: 5px;
+  background: transparent;
+}
+
+.search-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+}
+
+.search-icon-button mat-icon {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+}
+
+.location-search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 11px;
+}
+
+.location-search-field input::placeholder {
+  color: #52667d;
+}
+
+.location-search:focus-within .location-search-field {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.location-search-results {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #91a6bc;
+  border-radius: 7px;
+  background: var(--pale);
+  box-shadow: 0 4px 12px rgba(13, 36, 64, 0.2);
+}
+
+.location-results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+.location-results-heading button {
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+}
+
+.location-results-heading button mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.location-search-results p {
+  margin: 8px;
+  font-size: 11px;
+}
+
+.location-search-results small {
+  display: block;
+  padding: 7px;
+  font-size: 9px;
+  text-align: right;
+}
+
+.location-result {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 6px;
+  padding: 9px;
+  border: 0;
+  border-bottom: 1px solid #c0d0df;
+  background: transparent;
+  color: var(--navy);
+  text-align: left;
+  font-size: 11px;
+}
+
+.location-result:hover {
+  background: #d7e7f5;
+}
+
+.location-result mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  flex: none;
+}
+
+.location-result span {
+  overflow-wrap: anywhere;
+}
+
+/* =====================================
+   STEP 1: LEAFLET MAP
+===================================== */
+
+.location-card {
+  padding: 17px 18px 18px;
+  border: 1px solid #afc0d3;
+  border-radius: 17px;
+  box-shadow: 2px 2px 2px rgba(13, 36, 64, 0.2);
+}
+
+.report-location-map {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(260px, 43vw, 400px);
+  border-radius: 8px;
+  border: 1px solid #a7bbcf;
+  background: #d7e7f4;
+}
+
+.location-details {
+  margin-top: 10px;
+}
+
+.location-details-heading {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+
+.location-details-heading mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.address-input-wrapper {
+  position: relative;
+  min-height: 48px;
+  margin-top: 8px;
+  border: 1px solid #a1b7cc;
+  border-radius: 14px;
+  box-shadow: 1px 2px 1px rgba(13, 36, 64, 0.15);
+}
+
+.address-input-wrapper input {
+  width: 100%;
+  height: 48px;
+  padding: 10px 12px 20px;
+  border: 0;
+  outline: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--navy);
+  font-size: 12px;
+}
+
+.address-input-wrapper input::placeholder {
+  color: #788da3;
+}
+
+.address-input-wrapper span {
+  position: absolute;
+  right: 9px;
+  bottom: 4px;
+  font-size: 10px;
+}
+
+.coordinate-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 9px 0 0;
+  font-size: 11px;
+}
+
+.coordinate-status mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  color: #20804b;
+}
+
+.full-map-link {
+  display: inline-block;
+  margin-top: 7px;
+  color: var(--blue);
+  font-size: 11px;
+}
+
+/* =====================================
+   STEP 2: PROBLEM TYPES
+===================================== */
+
+.step-problem {
+  padding-bottom: 30px;
+}
+
+.problem-options {
+  display: grid;
+  gap: 9px;
+  width: min(100%, 675px);
+  margin: 39px auto 0;
+}
+
+.problem-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 15px;
+  border: 1px solid #b4c3d2;
+  border-radius: 12px;
+  box-shadow: 1px 2px 1px rgba(13, 36, 64, 0.22);
+  color: var(--navy);
+  background: var(--pale);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.problem-option:hover {
+  border-color: #7b94af;
+  background: #dceaf8;
+}
+
+.problem-option.selected {
+  border-color: #0866ff;
+  background: #e0edfc;
+}
+
+.problem-option:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.problem-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+}
+
+.problem-icon mat-icon {
+  width: 27px;
+  height: 27px;
+  font-size: 27px;
+  color: var(--navy);
+}
+
+.problem-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.problem-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.problem-copy small {
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.problem-option input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #bccbd9;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.problem-option input[type="radio"]:checked {
+  border-color: var(--navy);
+}
+
+.problem-option input[type="radio"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+/* =====================================
+   STEP 3: DETAILS
+===================================== */
+
+.step-details .step-caption {
+  margin-bottom: 34px;
+}
+
+.detail-fields {
+  display: grid;
+  gap: 21px;
+}
+
+.detail-field {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-field > label,
+.problem-level-fieldset > legend {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detail-input-shell {
+  position: relative;
+  min-width: 0;
+  background: var(--pale);
+  border: 1px solid #b4c3d2;
+  border-radius: 13px;
+  box-shadow: 1px 2px 1px rgba(13, 36, 64, 0.22);
+}
+
+.detail-input-shell:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.detail-input-shell textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  resize: none;
+  padding: 14px 19px 24px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  color: var(--navy);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.detail-input-shell textarea::placeholder {
+  color: #344d67;
+  opacity: 1;
+}
+
+.title-shell {
+  height: 84px;
+}
+
+.description-shell {
+  height: 112px;
+}
+
+.character-count {
+  position: absolute;
+  right: 11px;
+  bottom: 7px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.problem-level-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.problem-level-fieldset legend {
+  padding: 0 0 12px;
+}
+
+.level-options {
+  display: grid;
+  gap: 0;
+}
+
+.level-option {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  min-height: 49px;
+  padding: 7px 17px;
+  border: 1px solid #b4c3d2;
+  border-radius: 12px;
+  background: var(--pale);
+  box-shadow: 1px 2px 1px rgba(13, 36, 64, 0.2);
+  cursor: pointer;
+}
+
+.level-option + .level-option {
+  margin-top: -1px;
+}
+
+.level-option.selected {
+  position: relative;
+  background: #dceaf8;
+  border-color: var(--blue);
+}
+
+.level-option:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.level-option input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 1px solid #bccbd9;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.level-option input[type="radio"]:checked {
+  border-color: var(--navy);
+}
+
+.level-option input[type="radio"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--navy);
+}
+
+.level-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.level-copy strong {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.level-copy small {
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+/* =====================================
+   EXISTING FORM STYLES
+===================================== */
+
+.existing-step-card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #b5c6d8;
+  border-radius: 14px;
+}
+
+.existing-step-card label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.existing-step-card select,
+.existing-step-card textarea,
+.existing-step-card input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #a6b7c9;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.existing-step-card textarea {
+  resize: vertical;
+}
+
+.existing-step-card small {
+  font-size: 11px;
+}
+
+.existing-step-card h3 {
+  margin: 7px 0;
+  font-size: 14px;
+}
+
+.existing-step-card p {
+  margin: 3px 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.selected-photo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selected-photo-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 12px;
+}
+
+.selected-photo-list li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.selected-photo-list button,
+.text-action {
+  padding: 6px;
+  border: 1px solid var(--navy);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--navy);
+  font-size: 11px;
+}
+
+/* =====================================
+   STEP 4: ADD PHOTOS
+===================================== */
+
+.step-photos .step-caption {
+  margin-bottom: 20px;
+}
+
+/* Hidden file inputs used by buttons */
+
+.hidden-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Main photo container */
+
+.photo-upload-card {
+  width: min(100%, 370px);
+  margin: 0 auto;
+  padding: 21px 15px 20px;
+  border: 1px solid #b4c3d2;
+  border-radius: 13px;
+  background: var(--pale);
+  box-shadow: 1px 2px 1px rgba(13, 36, 64, 0.22);
+}
+
+/* =====================================
+   FIXED GRID: THREE PHOTOS IN ONE ROW
+===================================== */
+
+.photo-tile-grid {
+  display: grid;
+
+  /* 6 columns:
+     each thumbnail occupies 2,
+     each action button occupies 3.
+  */
+
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 20px;
+  align-items: start;
+  justify-items: stretch;
+}
+
+/* =====================================
+   SMALL PHOTO THUMBNAILS
+===================================== */
+
+.photo-preview-tile {
+  position: relative;
+
+  /* Three thumbnails fit in one row */
+
+  grid-column: span 2;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #d7e4f0;
+}
+
+.photo-preview-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =====================================
+   REMOVE PHOTO BUTTON
+===================================== */
+
+.photo-remove-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #e7f0fa;
+  color: #0d2440;
+  box-shadow: 0 1px 3px rgba(13, 36, 64, 0.25);
+}
+
+.photo-remove-button mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+/* =====================================
+   TWO ACTION BUTTONS IN SECOND ROW
+===================================== */
+
+.photo-action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  height: 125px;
+  min-height: 0;
+  aspect-ratio: auto;
+  padding: 8px 4px;
+  border: 1px dashed #a9bfd3;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: 1px 2px 2px rgba(13, 36, 64, 0.2);
+  color: var(--navy);
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+/* Add Photos — left side */
+
+.photo-action-tile:first-of-type {
+  grid-column: 1 / span 3;
+  grid-row: 2;
+}
+
+/* Upload Photos — right side */
+
+.photo-action-tile:last-of-type {
+  grid-column: 4 / span 3;
+  grid-row: 2;
+}
+
+.photo-action-tile:hover:not(:disabled),
+.photo-action-tile:focus-visible {
+  background: #dceaf8;
+  outline-offset: 2px;
+}
+
+.photo-action-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 3px;
+  font-size: 34px;
+}
+
+.photo-action-tile small {
+  font-size: 9px;
+}
+
+/* =====================================
+   PHOTO COUNT AND GUIDANCE
+===================================== */
+
+.photo-guidance {
+  max-width: 370px;
+  margin: 13px auto 21px;
+  color: #455c75;
+  text-align: center;
+  font-size: 11px;
+}
+
+/* =====================================
+   PRESERVED REVIEW YOUR REPORT
+===================================== */
+
+.report-review {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid #b7c7d8;
+  padding-top: 10px;
+}
+
+.step-photos .report-review {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto 10px;
+  padding: 16px 20px;
+  border: 1px solid #b5c6d8;
+  border-radius: 13px;
+  background: var(--pale);
+  overflow-wrap: anywhere;
+}
+
+.step-photos .report-review h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.step-photos .report-review p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =====================================
+   ERROR MESSAGES
+===================================== */
+
+.form-error {
+  max-width: 850px;
+  margin: 16px auto 0;
+  font-size: 13px;
+  color: #a31b1b;
+}
+
+/* =====================================
+   STEP NAVIGATION
+===================================== */
+
+.step-actions {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 20px;
+  max-width: 700px;
+  margin: 30px auto 0;
+}
+
+.action-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 130px;
+  min-height: 45px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 1px 2px 1px rgba(13, 36, 64, 0.2);
+}
+
+.action-button.primary {
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: var(--pale);
+}
+
+.action-button.secondary {
+  border: 1px solid var(--navy);
+  background: transparent;
+  color: var(--navy);
+}
+
+/* =====================================
+   SUCCESS PAGE
+===================================== */
+
+.submission-success {
+  max-width: 610px;
+  margin: 45px auto 36px;
+  padding: 38px 20px 48px;
+  border: 1px solid #b4c4d3;
+  border-radius: 13px;
+  box-shadow: 2px 2px 1px rgba(13, 36, 64, 0.2);
+  text-align: center;
+}
+
+.success-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 165px;
+  height: 165px;
+  margin: 0 auto 22px;
+  border-radius: 50%;
+  background: #cbe6f8;
+}
+
+.success-art mat-icon {
+  color: #36a667;
+  width: 98px;
+  height: 98px;
+  font-size: 98px;
+}
+
+.submission-success h2 {
+  margin: 0 0 12px;
+  font-size: 26px;
+}
+
+.submission-success p {
+  max-width: 330px;
+  margin: 0 auto 10px;
+  font-size: 14px;
+}
+
+.submission-success .success-detail,
+.submission-success .success-id {
+  font-size: 11px;
+  color: #465b71;
+  overflow-wrap: anywhere;
+}
+
+.success-actions {
+  display: grid;
+  gap: 15px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* =====================================
+   TABLET AND MOBILE
+===================================== */
+
+@media (max-width: 900px) {
+
+  .report-sidebar,
+  .desktop-report-topbar {
+    display: none;
+  }
+
+  .mobile-report-header {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    height: 74px;
+    padding: 0 19px;
+    border-radius: 0 0 8px 8px;
+    background: var(--navy);
+    color: var(--pale);
+    font-size: 16px;
+  }
+
+  .mobile-report-header a {
+    display: flex;
+    color: var(--pale);
+    text-decoration: none;
+  }
+
+  .mobile-report-header mat-icon {
+    width: 23px;
+    height: 23px;
+    font-size: 23px;
+  }
+
+  .report-main,
+  .sidebar-collapsed .report-main {
+    margin-left: 0;
+    padding: 28px 10px 95px;
+  }
+
+  /* STEP INDICATOR */
+
+  .step-indicator {
+    margin: 5px auto 27px;
+  }
+
+  .step-circle {
+    width: 37px;
+    height: 37px;
+    font-size: 17px;
+  }
+
+  .step-line {
+    width: clamp(33px, 10vw, 75px);
+  }
+
+  .step-content h2 {
+    font-size: 13px;
+  }
+
+  .step-caption {
+    font-size: 11px;
+    margin-bottom: 26px;
+  }
+
+  /* LOCATION */
+
+  .location-search {
+    width: 100%;
+    margin-bottom: 27px;
+  }
+
+  .location-card {
+    padding: 10px 10px 12px;
+    border-radius: 19px;
+  }
+
+  .report-location-map {
+    height: clamp(195px, 52vw, 290px);
+  }
+
+  /* PROBLEM TYPES */
+
+  .step-problem {
+    padding-bottom: 30px;
+  }
+
+  .problem-options {
+    width: 100%;
+    margin-top: 29px;
+    gap: 0;
+  }
+
+  .problem-option {
+    min-height: 59px;
+    padding: 8px 13px;
+    gap: 18px;
+    border-radius: 13px;
+  }
+
+  .problem-option + .problem-option {
+    margin-top: -1px;
+  }
+
+  .problem-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .problem-icon mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+  }
+
+  .problem-copy strong {
+    font-size: 12px;
+  }
+
+  .problem-copy small {
+    font-size: 10px;
+  }
+
+  /* STEP 3 DETAILS */
+
+  .step-details .step-caption {
+    margin-bottom: 29px;
+  }
+
+  .detail-fields {
+    gap: 18px;
+  }
+
+  .detail-field {
+    gap: 10px;
+  }
+
+  .detail-field > label,
+  .problem-level-fieldset > legend {
+    font-size: 12px;
+  }
+
+  .title-shell {
+    height: 72px;
+  }
+
+  .description-shell {
+    height: 132px;
+  }
+
+  .detail-input-shell textarea {
+    font-size: 11px;
+    padding: 12px 14px 22px;
+  }
+
+  .character-count {
+    font-size: 10px;
+  }
+
+  .level-option {
+    min-height: 39px;
+    padding: 6px 12px;
+    gap: 18px;
+  }
+
+  .level-copy strong {
+    font-size: 11px;
+  }
+
+  .level-copy small {
+    font-size: 9px;
+  }
+
+  /* =====================================
+     STEP 4 RESPONSIVE PHOTO GRID
+  ===================================== */
+
+  .step-photos .step-caption {
+    margin-bottom: 20px;
+  }
+
+  .photo-upload-card {
+    width: min(100%, 340px);
+    padding: 18px 14px 20px;
+  }
+
+  .photo-tile-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 10px;
+    row-gap: 18px;
+  }
+
+  .photo-preview-tile {
+    grid-column: span 2;
+    grid-row: 1;
+    aspect-ratio: 1 / 1;
+  }
+
+  .photo-action-tile {
+    height: 120px;
+    font-size: 10px;
+  }
+
+  .photo-action-tile:first-of-type {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+  }
+
+  .photo-action-tile:last-of-type {
+    grid-column: 4 / span 3;
+    grid-row: 2;
+  }
+
+  .photo-guidance {
+    font-size: 10px;
+  }
+
+  .step-photos .report-review {
+    padding: 13px 14px;
+  }
+
+  /* STEP NAVIGATION */
+
+  .step-actions {
+    margin: 20px auto 0;
+    gap: 22px;
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+
+  .action-button {
+    width: 48%;
+    min-width: 0;
+    min-height: 43px;
+    font-size: 13px;
+  }
+
+  /* MOBILE BOTTOM NAVIGATION */
+
+  .mobile-report-nav {
+    position: fixed;
+    z-index: 15;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    height: calc(
+      56px + env(safe-area-inset-bottom, 0px)
+    );
+
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid #abbac9;
+    background: var(--pale);
+  }
+
+  .mobile-report-nav a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    color: var(--navy);
+    text-decoration: none;
+    font-size: 9px;
+  }
+
+  .mobile-report-nav a mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+  }
+
+  .mobile-report-nav a.active {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .submission-success {
+    margin: 54px auto 32px;
+    padding: 28px 18px;
+  }
+}
+
+/* =====================================
+   SMALL MOBILE DEVICES
+===================================== */
+
+@media (max-width: 360px) {
+
+  .report-main,
+  .sidebar-collapsed .report-main {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .step-line {
+    width: 30px;
+  }
+
+  .mobile-report-header {
+    padding: 0 14px;
+  }
+
+  .problem-option {
+    gap: 12px;
+    padding: 7px 10px;
+  }
+
+  .problem-copy strong {
+    font-size: 11px;
+  }
+
+  .problem-copy small {
+    font-size: 9px;
+  }
+
+  /* COMPACT PHOTO GRID */
+
+  .photo-upload-card {
+    padding: 14px;
+  }
+
+  .photo-tile-grid {
+    column-gap: 7px;
+    row-gap: 14px;
+  }
+
+  .photo-action-tile {
+    height: 110px;
+    padding: 6px 3px;
+  }
+
+  .photo-action-tile small {
+    font-size: 8px;
+  }
+
+  .action-button {
+    font-size: 12px;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .report-sidebar,
+  .report-main,
+  .problem-option {
+    transition: none;
+  }
+}
+
+/* =====================================
+   NEW FIX: SUCCESS BUTTON ALIGNMENT
+===================================== */
+
+@media (max-width: 900px) {
+
+  .success-actions .action-button {
+    justify-self: center;
+    width: 100%;
+  }
+
+}

@@ -1,0 +1,1557 @@
+
+/* =========================================
+   BAHASUMBONG
+   ADMIN VERIFICATION REQUESTS FINAL UI
+========================================= */
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.verification-page {
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+  --border-color: #B9C8D8;
+
+  width: 100%;
+  min-width: 0;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+button,
+input,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+mat-icon {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.verification-main {
+  display: flex;
+  flex-direction: column;
+
+  position: relative;
+
+  width: 100%;
+  max-width: 1500px;
+
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin: 0 auto;
+  padding: 24px 30px 45px;
+
+  container-type: inline-size;
+}
+
+/* =========================================
+   ACCESSIBLE PAGE HEADING
+========================================= */
+
+.visually-hidden {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+
+  border: 0;
+}
+
+/* =========================================
+   TOP BAR
+========================================= */
+
+.verification-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 20px;
+}
+
+/* =========================================
+   BACK TO HOME
+========================================= */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  gap: 8px;
+
+  min-height: 40px;
+
+  color: var(--primary-color);
+
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.back-link mat-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* =========================================
+   SEARCH BOX
+========================================= */
+
+.search-box {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  width: 350px;
+  max-width: 100%;
+
+  min-width: 0;
+  height: 44px;
+
+  padding: 0 13px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 8px;
+
+  background: transparent;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.search-box > mat-icon {
+  width: 24px;
+  height: 24px;
+
+  color: var(--primary-color);
+  font-size: 24px;
+}
+
+.search-box input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+
+  padding: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  font-size: 13px;
+}
+
+.search-box input::placeholder {
+  color: #526F8C;
+  opacity: 1;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent-color);
+
+  box-shadow:
+    0 0 0 2px rgba(8, 102, 255, 0.08);
+}
+
+/* =========================================
+   CLEAR SEARCH BUTTON
+========================================= */
+
+.clear-search-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 28px;
+  height: 28px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 5px;
+
+  background: transparent;
+  color: var(--primary-color);
+}
+
+.clear-search-button mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.clear-search-button:hover {
+  background: #D4E2F1;
+}
+
+/* =========================================
+   VERIFICATION STATUS FILTER TABS
+========================================= */
+
+.verification-status-filters {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 15px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 20px;
+}
+
+.filter-tab {
+  position: relative;
+
+  min-width: 0;
+  min-height: 48px;
+
+  padding: 12px 8px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-size: 14px;
+  line-height: 1.4;
+
+  overflow: hidden;
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.23);
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.filter-tab:hover {
+  background: #DBE8F5;
+}
+
+.filter-tab::after {
+  content: '';
+
+  position: absolute;
+
+  left: 13px;
+  right: 13px;
+  bottom: 0;
+
+  height: 3px;
+
+  border-radius: 3px;
+
+  background: transparent;
+}
+
+.filter-tab.active::after {
+  background: var(--primary-color);
+}
+
+.filter-tab.active {
+  border-color: #A9BFD4;
+}
+
+/* =========================================
+   ACTIVE AND ARCHIVED TOOLBAR
+========================================= */
+
+.archive-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 14px;
+}
+
+.archive-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.archive-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 36px;
+  min-width: 0;
+
+  padding: 8px 14px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 7px;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.4;
+
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.archive-filter-button mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.archive-filter-button:hover {
+  background: #D4E2F1;
+}
+
+.archive-filter-button.selected {
+  border-color: var(--primary-color);
+
+  background: var(--primary-color);
+  color: var(--background-color);
+}
+
+.archive-filter-button.selected:hover {
+  background: #203D5D;
+}
+
+/* =========================================
+   REFRESH BUTTON
+========================================= */
+
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 6px;
+
+  min-height: 36px;
+
+  padding: 7px 12px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 7px;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  font-size: 12px;
+}
+
+.refresh-button mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.refresh-button:not(:disabled):hover {
+  background: #D4E2F1;
+}
+
+.refresh-icon-button {
+  width: 36px;
+  padding: 0;
+}
+
+/* =========================================
+   MATCHING REQUEST COUNT
+========================================= */
+
+.matching-count {
+  margin: 0 0 12px;
+
+  color: #526F8C;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   VERIFICATION REQUEST OVERVIEW
+========================================= */
+
+.verification-overview {
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 20px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background: var(--background-color);
+}
+
+.verification-overview summary {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 40px;
+
+  padding: 11px 12px;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+  line-height: 1.4;
+  list-style: none;
+
+  cursor: pointer;
+}
+
+.verification-overview summary::-webkit-details-marker {
+  display: none;
+}
+
+.verification-overview summary:hover {
+  background: rgba(13, 36, 64, 0.03);
+  border-radius: 8px;
+}
+
+.verification-overview summary > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.overview-info-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.overview-arrow {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+
+  transition: transform 0.15s ease;
+}
+
+.verification-overview[open] .overview-arrow {
+  transform: rotate(180deg);
+}
+
+/* =========================================
+   OVERVIEW STATISTICS
+========================================= */
+
+.overview-content {
+  padding: 12px;
+  border-top: 1px solid #CAD6E2;
+}
+
+.overview-note {
+  margin: 0 0 12px;
+
+  color: #526F8C;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.overview-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.overview-card {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 76px;
+
+  padding: 13px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background: var(--background-color);
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.15);
+}
+
+.overview-card > mat-icon {
+  width: 28px;
+  height: 28px;
+
+  color: var(--primary-color);
+  font-size: 28px;
+}
+
+.overview-information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.overview-information span {
+  font-size: 12px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.overview-information strong {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* =========================================
+   VERIFICATION REQUEST LIST
+========================================= */
+
+.verification-request-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 17px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================
+   REQUEST CARD OUTER CONTAINER
+========================================= */
+
+.verification-request-item {
+  width: 100%;
+  min-width: 0;
+
+  border: 1px solid #AFC2D4;
+  border-radius: 14px;
+
+  background: var(--background-color);
+
+  box-shadow:
+    1px 2px 2px rgba(13, 36, 64, 0.22);
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.verification-request-item:hover {
+  border-color: #8CAAC7;
+
+  box-shadow:
+    1px 3px 3px rgba(13, 36, 64, 0.23);
+}
+
+/* =========================================
+   CLICKABLE RESIDENT DETAILS CARD
+========================================= */
+
+.verification-request-card {
+  display: grid;
+
+  grid-template-columns:
+    94px
+    minmax(0, 1fr)
+    96px
+    24px;
+
+  grid-template-areas:
+    "avatar information status arrow";
+
+  align-items: center;
+
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 100px;
+
+  padding: 9px 12px;
+
+  border-radius: 13px;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  text-align: left;
+  text-decoration: none;
+
+  transition: background 0.15s ease;
+}
+
+.verification-request-card:hover {
+  background: #DDEAF6;
+}
+
+/* =========================================
+   RESIDENT ACCOUNT ICON
+========================================= */
+
+.resident-avatar {
+  grid-area: avatar;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 94px;
+  height: 82px;
+
+  border-radius: 7px;
+
+  background: #D1DFEC;
+  color: var(--primary-color);
+
+  overflow: hidden;
+}
+
+.resident-avatar mat-icon {
+  width: 57px;
+  height: 57px;
+  font-size: 57px;
+}
+
+/* =========================================
+   RESIDENT ACCOUNT INFORMATION
+========================================= */
+
+.resident-information {
+  grid-area: information;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.resident-name {
+  margin: 0 0 2px;
+
+  color: var(--primary-color);
+
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.resident-email {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.resident-id {
+  margin: 0;
+
+  color: #526F8C;
+
+  font-size: 11px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.submission-date {
+  margin: 0;
+
+  color: #365675;
+
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* =========================================
+   VERIFICATION STATUS BADGES
+========================================= */
+
+.request-status-area {
+  grid-area: status;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 25px;
+
+  padding: 5px 9px;
+
+  border-radius: 4px;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pending-status {
+  background: #EDA1A5;
+  color: #800000;
+}
+
+.approved-status {
+  background: #B7DFC5;
+  color: #17582E;
+}
+
+.rejected-status {
+  background: #E6B0AF;
+  color: #8C2525;
+}
+
+.unknown-status {
+  background: #D1DFEC;
+  color: #526F8C;
+}
+
+/* =========================================
+   VIEW RESIDENT DETAILS ARROW
+========================================= */
+
+.request-arrow {
+  grid-area: arrow;
+
+  justify-self: center;
+
+  width: 24px;
+  height: 24px;
+
+  color: #526F8C;
+  font-size: 24px;
+}
+
+.verification-request-card:hover .request-arrow {
+  color: var(--accent-color);
+}
+
+/* =========================================
+   ARCHIVE AND RESTORE ACTIONS
+========================================= */
+
+.request-archive-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  min-width: 0;
+
+  margin: 0 12px;
+  padding: 9px 0;
+
+  border-top: 1px solid #BCCDDD;
+}
+
+.archive-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 32px;
+
+  padding: 7px 12px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  font-size: 11px;
+  line-height: 1.4;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.archive-action-button mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.archive-action-button:not(:disabled):hover {
+  background: #D1DFEC;
+  border-color: #8CAAC7;
+}
+
+.restore-action-button {
+  color: var(--accent-color);
+}
+
+.restore-action-button:not(:disabled):hover {
+  background: #D6E7FC;
+  border-color: var(--accent-color);
+}
+
+.archived-date {
+  flex: 1;
+
+  min-width: 0;
+
+  margin: 0;
+
+  color: #526F8C;
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   ARCHIVE OPERATION MESSAGES
+========================================= */
+
+.operation-message {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 9px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 14px;
+  padding: 11px 13px;
+
+  border: 1px solid;
+  border-radius: 8px;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.operation-message mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.operation-message span {
+  flex: 1;
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.success-message {
+  background: #E4F3E8;
+  border-color: #AACDB5;
+  color: #17582E;
+}
+
+.archive-error-message {
+  background: #FFF1F0;
+  border-color: #E0B0AC;
+  color: #B42318;
+}
+
+/* =========================================
+   LOADING, ERROR AND EMPTY STATES
+========================================= */
+
+.screen-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 30px 15px;
+
+  text-align: center;
+}
+
+.screen-state {
+  min-height: 350px;
+}
+
+.empty-state {
+  min-height: 260px;
+}
+
+.state-icon,
+.empty-state > mat-icon {
+  width: 38px;
+  height: 38px;
+
+  font-size: 38px;
+  color: var(--primary-color);
+}
+
+.screen-state p,
+.empty-state p {
+  max-width: 440px;
+
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.error-icon,
+.error-message {
+  color: #B42318;
+}
+
+/* =========================================
+   RESPONSIVE CONTENT WIDTH
+========================================= */
+
+@container (max-width: 720px) {
+
+  .verification-status-filters {
+    gap: 12px;
+  }
+
+  .overview-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .verification-request-card {
+    grid-template-columns:
+      76px
+      minmax(0, 1fr)
+      80px
+      20px;
+
+    gap: 12px;
+
+    padding: 10px;
+  }
+
+  .resident-avatar {
+    width: 76px;
+    height: 76px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 49px;
+    height: 49px;
+    font-size: 49px;
+  }
+
+  .resident-name {
+    font-size: 14px;
+  }
+
+  .status-badge {
+    font-size: 10px;
+  }
+
+}
+
+/* =========================================
+   NARROW CONTENT WIDTH
+========================================= */
+
+@container (max-width: 500px) {
+
+  .verification-topbar {
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 12px;
+  }
+
+  .back-link {
+    align-self: flex-start;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .verification-status-filters {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .verification-request-card {
+    grid-template-columns:
+      58px
+      minmax(0, 1fr)
+      20px;
+
+    grid-template-areas:
+      "avatar information arrow"
+      "avatar status arrow";
+
+    column-gap: 10px;
+    row-gap: 8px;
+  }
+
+  .resident-avatar {
+    align-self: start;
+
+    width: 58px;
+    height: 66px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 43px;
+  }
+
+  .request-status-area {
+    justify-content: flex-start;
+  }
+
+  .status-badge {
+    width: auto;
+    min-width: 72px;
+  }
+
+  .archive-toolbar {
+    align-items: stretch;
+  }
+
+  .archive-filters {
+    flex: 1;
+
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .archive-filter-button {
+    padding: 8px 6px;
+
+    gap: 5px;
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+  }
+
+  .archived-date {
+    flex-basis: 100%;
+  }
+
+}
+
+/* =========================================
+   SMALL DESKTOP / LAPTOP
+========================================= */
+
+@media (min-width: 901px) and (max-width: 1200px) {
+
+  .verification-main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+
+  .verification-main {
+    max-width: 850px;
+
+    min-height: max(
+      0px,
+      calc(
+        100dvh -
+        149px -
+        env(safe-area-inset-bottom, 0px)
+      )
+    );
+
+    padding: 18px 22px 28px;
+  }
+
+  .verification-topbar {
+    margin-bottom: 18px;
+  }
+
+  .back-link {
+    min-height: 30px;
+    font-size: 12px;
+  }
+
+  .back-link mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  .filter-tab {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .verification-status-filters {
+    margin-bottom: 18px;
+  }
+
+}
+
+/* =========================================
+   MOBILE DEVICES
+========================================= */
+
+@media (max-width: 600px) {
+
+  .verification-main {
+    padding: 14px 13px 26px;
+  }
+
+  .verification-topbar {
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 10px;
+
+    margin-bottom: 17px;
+  }
+
+  .search-box {
+    width: 100%;
+    height: 42px;
+
+    gap: 8px;
+  }
+
+  .search-box > mat-icon {
+    width: 21px;
+    height: 21px;
+    font-size: 21px;
+  }
+
+  .search-box input {
+    font-size: 12px;
+  }
+
+  .verification-status-filters {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .filter-tab {
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  .archive-toolbar {
+    gap: 8px;
+
+    margin-bottom: 12px;
+  }
+
+  .archive-filters {
+    flex: 1;
+
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .archive-filter-button {
+    min-height: 40px;
+
+    padding: 8px 6px;
+
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .archive-filter-button mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  .refresh-icon-button {
+    width: 38px;
+    min-height: 40px;
+  }
+
+  .matching-count {
+    font-size: 11px;
+  }
+
+  .verification-overview {
+    margin-bottom: 16px;
+  }
+
+  .verification-overview summary {
+    gap: 8px;
+
+    padding: 10px;
+
+    font-size: 12px;
+  }
+
+  .overview-content {
+    padding: 10px;
+  }
+
+  .overview-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 9px;
+  }
+
+  .overview-card {
+    gap: 8px;
+
+    min-height: 67px;
+
+    padding: 10px;
+  }
+
+  .overview-card > mat-icon {
+    width: 23px;
+    height: 23px;
+    font-size: 23px;
+  }
+
+  .overview-information span {
+    font-size: 11px;
+  }
+
+  .overview-information strong {
+    font-size: 21px;
+  }
+
+  .verification-request-list {
+    gap: 12px;
+  }
+
+  .verification-request-item {
+    border-radius: 10px;
+  }
+
+  .verification-request-card {
+    grid-template-columns:
+      58px
+      minmax(0, 1fr)
+      18px;
+
+    grid-template-areas:
+      "avatar information arrow"
+      "avatar status arrow";
+
+    column-gap: 10px;
+    row-gap: 8px;
+
+    padding: 10px;
+
+    border-radius: 9px;
+  }
+
+  .resident-avatar {
+    align-self: start;
+
+    width: 58px;
+    height: 66px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 43px;
+  }
+
+  .resident-information {
+    gap: 5px;
+  }
+
+  .resident-name {
+    font-size: 13px;
+  }
+
+  .resident-email {
+    font-size: 11px;
+  }
+
+  .resident-id,
+  .submission-date {
+    font-size: 10px;
+  }
+
+  .request-status-area {
+    justify-content: flex-start;
+  }
+
+  .status-badge {
+    width: auto;
+
+    min-width: 72px;
+    min-height: 22px;
+
+    padding: 4px 7px;
+
+    font-size: 10px;
+  }
+
+  .request-arrow {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  .request-archive-actions {
+    gap: 8px;
+
+    margin: 0 10px;
+    padding: 8px 0;
+  }
+
+  .archive-action-button {
+    min-height: 40px;
+
+    padding: 7px 10px;
+
+    font-size: 11px;
+  }
+
+  .archived-date {
+    font-size: 10px;
+  }
+
+  .operation-message {
+    padding: 10px;
+
+    font-size: 11px;
+  }
+
+  .screen-state {
+    min-height: 260px;
+  }
+
+  .empty-state {
+    min-height: 220px;
+  }
+
+  .screen-state p,
+  .empty-state p {
+    font-size: 12px;
+  }
+
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 360px) {
+
+  .verification-main {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .verification-request-card {
+    grid-template-columns:
+      45px
+      minmax(0, 1fr)
+      18px;
+
+    column-gap: 8px;
+
+    padding: 9px;
+  }
+
+  .resident-avatar {
+    width: 45px;
+    height: 57px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 36px;
+  }
+
+  .resident-name {
+    font-size: 12px;
+  }
+
+  .overview-card {
+    gap: 6px;
+
+    padding: 8px;
+  }
+
+  .overview-card > mat-icon {
+    width: 21px;
+    height: 21px;
+    font-size: 21px;
+  }
+
+  .archive-filter-button {
+    font-size: 10px;
+  }
+
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+.search-box input:focus-visible {
+  outline: none;
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .search-box,
+  .filter-tab,
+  .verification-request-item,
+  .verification-request-card,
+  .overview-arrow,
+  .archive-filter-button,
+  .archive-action-button {
+    transition: none;
+  }
+
+}

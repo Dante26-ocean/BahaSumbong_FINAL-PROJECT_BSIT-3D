@@ -1,223 +1,816 @@
 
-<h1>Community Dashboard</h1>
+<div class="dashboard-page">
 
-<!-- ===================================== -->
-<!-- RESIDENT INFORMATION -->
-<!-- ===================================== -->
+  @if (isLoading()) {
 
-@if (isLoading()) {
+    <div class="screen-message" role="status">
+      <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+      <p>Loading resident information...</p>
+    </div>
 
-  <p>Loading resident information...</p>
+  } @else if (errorMessage()) {
 
-} @else if (errorMessage()) {
+    <div class="screen-message" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ errorMessage() }}</p>
+    </div>
 
-  <p role="alert">
-    {{ errorMessage() }}
-  </p>
+  } @else if (resident(); as profile) {
 
-} @else if (resident(); as profile) {
+    <!-- REUSABLE MOBILE / DESKTOP LOCATION SEARCH -->
 
-  <h2>
-    Welcome, {{ profile.displayName }}!
-  </h2>
+    <ng-template #locationSearch let-mode="mode">
 
-  <p>
-    Email: {{ profile.email }}
-  </p>
+      <form
+        class="search-form"
+        [class.mobile-search]="mode === 'mobile'"
+        [class.desktop-search]="mode === 'desktop'"
+        role="search"
+        (submit)="searchLocations($event)"
+      >
 
-  <p>
-    Verification Status:
-    {{ profile.verificationStatus }}
-  </p>
+        <div class="search-field">
 
-  <!-- ===================================== -->
-  <!-- COMMUNITY NAVIGATION -->
-  <!-- ===================================== -->
+          <input
+            type="search"
+            aria-label="Search a Philippine location"
+            placeholder="Search Locations...."
+            autocomplete="off"
+            maxlength="120"
+            [value]="locationQuery()"
+            (input)="onLocationQueryInput($event)"
+          >
 
-  <h2>Community Actions</h2>
-
-  <button
-    type="button"
-    (click)="goToCreateReport()"
-  >
-    Create Report
-  </button>
-
-  <button
-    type="button"
-    (click)="goToMyReports()"
-  >
-    My Reports
-  </button>
-
-  <button
-    type="button"
-    (click)="goToCommunityMap()"
-  >
-    Community Map
-  </button>
-
-  <button
-    type="button"
-    (click)="goToNotifications()"
-  >
-    My Notifications
-  </button>
-
-  <button
-    type="button"
-    (click)="goToProfile()"
-  >
-    My Profile
-  </button>
-
-  <!-- ===================================== -->
-  <!-- STEP 101.4 - HELP CENTER NAVIGATION -->
-  <!-- ===================================== -->
-
-  <button
-    type="button"
-    (click)="goToHelpCenter()"
-  >
-    Help Center
-  </button>
-
-  <!-- ===================================== -->
-  <!-- RESIDENT ACCOUNT -->
-  <!-- ===================================== -->
-
-  <h3>Account</h3>
-
-  <button
-    type="button"
-    (click)="signOutResident()"
-    [disabled]="isSigningOut()"
-  >
-    @if (isSigningOut()) {
-
-      Signing Out...
-
-    } @else {
-
-      Sign Out
-
-    }
-  </button>
-
-  @if (signOutError()) {
-
-    <p role="alert">
-      {{ signOutError() }}
-    </p>
-
-  }
-
-  <hr>
-
-  <!-- ===================================== -->
-  <!-- REPORT STATISTICS -->
-  <!-- ===================================== -->
-
-  <h2>My Report Statistics</h2>
-
-  @if (reportsLoading()) {
-
-    <p>Loading report statistics...</p>
-
-  } @else if (reportsError()) {
-
-    <p role="alert">
-      {{ reportsError() }}
-    </p>
-
-  } @else {
-
-    <p>
-      Total Reports: {{ totalReports() }}
-    </p>
-
-    <p>
-      Pending Reports: {{ pendingReports() }}
-    </p>
-
-    <p>
-      In Progress: {{ inProgressReports() }}
-    </p>
-
-    <p>
-      Resolved Reports: {{ resolvedReports() }}
-    </p>
-
-    <p>
-      Rejected Reports: {{ rejectedReports() }}
-    </p>
-
-    <hr>
-
-    <!-- ===================================== -->
-    <!-- RECENT REPORTS -->
-    <!-- ===================================== -->
-
-    <h2>My Recent Reports</h2>
-
-    @if (recentReports().length === 0) {
-
-      <p>
-        You haven't submitted any reports yet.
-      </p>
-
-    } @else {
-
-      @for (
-        report of recentReports();
-        track report.id
-      ) {
-
-        <div>
-
-          <h3>
-            Report ID: {{ report.id }}
-          </h3>
-
-          <p>
-            Problem Type: {{ report.problemType }}
-          </p>
-
-          <p>
-            Description: {{ report.description }}
-          </p>
-
-          <p>
-            Location: {{ report.locationDescription }}
-          </p>
-
-          <p>
-            Status: {{ report.status }}
-          </p>
-
-          <p>
-            Submitted:
-
-            @if (report.createdAt) {
-
-              {{ report.createdAt | date:'medium' }}
-
-            } @else {
-
-              Date unavailable
-
-            }
-
-          </p>
-
-          <hr>
+          <button
+            class="search-submit"
+            type="submit"
+            aria-label="Search locations"
+            [disabled]="isSearchingLocation()"
+          >
+            <mat-icon aria-hidden="true">search</mat-icon>
+          </button>
 
         </div>
 
+        @if (locationPanelOpen()) {
+
+          <div class="search-dropdown">
+
+            <div class="search-dropdown-header">
+
+              <span>Location search</span>
+
+              <button
+                class="search-close"
+                type="button"
+                aria-label="Close location results"
+                (click)="closeLocationResults()"
+              >
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+
+            </div>
+
+            @if (isSearchingLocation()) {
+
+              <p class="search-feedback" role="status">
+                Searching locations...
+              </p>
+
+            } @else if (locationSearchError()) {
+
+              <p class="search-feedback" role="status">
+                {{ locationSearchError() }}
+              </p>
+
+            } @else {
+
+              <div
+                class="search-options"
+                aria-label="Matching locations"
+              >
+
+                @for (
+                  place of locationResults();
+                  track $index
+                ) {
+
+                  <button
+                    class="search-option"
+                    type="button"
+                    (click)="selectLocationResult(place)"
+                  >
+                    <mat-icon aria-hidden="true">
+                      place
+                    </mat-icon>
+
+                    <span>{{ place.name }}</span>
+                  </button>
+
+                }
+
+              </div>
+
+            }
+
+            <p class="search-credit">
+              Search data © OpenStreetMap contributors
+            </p>
+
+          </div>
+
+        }
+
+      </form>
+
+    </ng-template>
+
+    <!-- DASHBOARD -->
+
+    <div
+      class="dashboard-layout"
+      [class.sidebar-collapsed]="menuOpen()"
+    >
+
+      @if (menuOpen()) {
+
+        <button
+          class="drawer-backdrop"
+          type="button"
+          aria-label="Close navigation menu"
+          (click)="toggleMenu()"
+        ></button>
+
       }
 
-    }
+      <!-- SIDEBAR -->
+
+      <aside
+        id="community-sidebar"
+        class="sidebar"
+        [class.is-open]="menuOpen()"
+        aria-label="Community navigation"
+      >
+
+        <div class="sidebar-top">
+
+          <div class="sidebar-logo-row">
+
+            <img
+              class="sidebar-logo"
+              src="/auth-pics/USTP-LOGO.jpg"
+              alt="USTP logo"
+            >
+
+            <button
+              class="icon-button sidebar-toggle"
+              type="button"
+              (click)="toggleMenu()"
+              [attr.aria-expanded]="menuOpen()"
+              aria-label="Toggle navigation menu"
+            >
+              <mat-icon aria-hidden="true">menu</mat-icon>
+            </button>
+
+          </div>
+
+          <h1 class="sidebar-system-name">
+            BahaSumbong: A Flood Prone Area
+            &amp; Drainage Mapping System
+          </h1>
+
+        </div>
+
+        <nav
+          class="sidebar-links"
+          aria-label="Community pages"
+        >
+
+          <a
+            class="side-link current"
+            routerLink="/community/dashboard"
+            aria-current="page"
+          >
+            <mat-icon aria-hidden="true">home</mat-icon>
+            <span>Home</span>
+          </a>
+
+          <button
+            class="side-link"
+            type="button"
+            (click)="goToCreateReport()"
+          >
+            <mat-icon aria-hidden="true">add_circle</mat-icon>
+            <span>Report</span>
+          </button>
+
+          <button
+            class="side-link"
+            type="button"
+            (click)="goToMyReports()"
+          >
+            <mat-icon aria-hidden="true">assignment</mat-icon>
+            <span>My reports</span>
+          </button>
+
+          <button
+            class="side-link"
+            type="button"
+            (click)="goToProfile()"
+          >
+            <mat-icon aria-hidden="true">person</mat-icon>
+            <span>My profile</span>
+          </button>
+
+          <button
+            class="side-link drawer-extra"
+            type="button"
+            (click)="goToCommunityMap()"
+          >
+            <mat-icon aria-hidden="true">map</mat-icon>
+            <span>Community map</span>
+          </button>
+
+          <button
+            class="side-link drawer-extra"
+            type="button"
+            (click)="goToHelpCenter()"
+          >
+            <mat-icon aria-hidden="true">help_outline</mat-icon>
+            <span>Help center</span>
+          </button>
+
+        </nav>
+
+        <!-- RESIDENT ACCOUNT -->
+
+        <div class="sidebar-account">
+
+          <div class="account-identity">
+
+            @if (profile.photoURL) {
+
+              <img
+                class="account-avatar"
+                [src]="profile.photoURL"
+                alt="Resident profile photo"
+                referrerpolicy="no-referrer"
+              >
+
+            } @else {
+
+              <span
+                class="account-avatar account-avatar-fallback"
+              >
+                <mat-icon aria-hidden="true">
+                  account_circle
+                </mat-icon>
+              </span>
+
+            }
+
+            <div class="account-copy">
+
+              <span class="account-name">
+                {{ profile.displayName }}
+              </span>
+
+              <span class="account-email">
+                {{ profile.email }}
+              </span>
+
+              <span class="account-verification">
+                {{ profile.verificationStatus }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <div class="account-tools">
+
+            <button
+              class="account-action"
+              type="button"
+              (click)="goToHelpCenter()"
+            >
+              <mat-icon aria-hidden="true">help_outline</mat-icon>
+              <span>Help Center</span>
+            </button>
+
+            <button
+              class="account-action"
+              type="button"
+              (click)="signOutResident()"
+              [disabled]="isSigningOut()"
+            >
+              <mat-icon aria-hidden="true">logout</mat-icon>
+
+              <span>
+                {{ isSigningOut() ? 'Signing Out...' : 'Sign Out' }}
+              </span>
+            </button>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+      <!-- MAIN DASHBOARD -->
+
+      <main
+        class="main-content"
+        id="dashboard-main"
+      >
+
+        <!-- MOBILE HEADER -->
+
+        <header class="mobile-header">
+
+          <div class="mobile-header-row">
+
+            <button
+              class="icon-button mobile-menu-button"
+              type="button"
+              (click)="toggleMenu()"
+              [attr.aria-expanded]="menuOpen()"
+              aria-controls="community-sidebar"
+              aria-label="Open navigation menu"
+            >
+              <mat-icon aria-hidden="true">menu</mat-icon>
+            </button>
+
+            <img
+              class="mobile-logo"
+              src="/auth-pics/USTP-LOGO.jpg"
+              alt="USTP logo"
+            >
+
+            <span class="mobile-system-name">
+              Flood Prone Area &amp; Drainage
+              Mapping System
+            </span>
+
+            <button
+              class="icon-button mobile-bell"
+              type="button"
+              (click)="goToNotifications()"
+              [attr.aria-label]="
+                unreadNotificationsCount() === null
+                  ? 'Notifications'
+                  : 'Notifications, ' +
+                    unreadNotificationsCount() + ' unread'
+              "
+            >
+              <mat-icon aria-hidden="true">
+                notifications_none
+              </mat-icon>
+
+              @if (unreadNotificationsCount(); as unread) {
+
+                <span class="notification-count">
+                  {{ unread > 99 ? '99+' : unread }}
+                </span>
+
+              }
+
+            </button>
+
+          </div>
+
+          <!-- FUNCTIONAL MOBILE LOCATION SEARCH -->
+
+          <ng-container
+            [ngTemplateOutlet]="locationSearch"
+            [ngTemplateOutletContext]="{ mode: 'mobile' }"
+          ></ng-container>
+
+        </header>
+
+        <!-- DESKTOP HEADER -->
+
+        <header class="desktop-topbar">
+
+          <p class="desktop-tagline">
+            Together for a safer and flood
+            resilient community
+          </p>
+
+          <!-- FUNCTIONAL DESKTOP LOCATION SEARCH -->
+
+          <ng-container
+            [ngTemplateOutlet]="locationSearch"
+            [ngTemplateOutletContext]="{ mode: 'desktop' }"
+          ></ng-container>
+
+          <button
+            class="icon-button desktop-bell"
+            type="button"
+            (click)="goToNotifications()"
+            [attr.aria-label]="
+              unreadNotificationsCount() === null
+                ? 'Notifications'
+                : 'Notifications, ' +
+                  unreadNotificationsCount() + ' unread'
+            "
+          >
+            <mat-icon aria-hidden="true">
+              notifications_none
+            </mat-icon>
+
+            @if (unreadNotificationsCount(); as unread) {
+
+              <span class="notification-count">
+                {{ unread > 99 ? '99+' : unread }}
+              </span>
+
+            }
+
+          </button>
+
+        </header>
+
+        @if (signOutError()) {
+
+          <p class="inline-error" role="alert">
+            {{ signOutError() }}
+          </p>
+
+        }
+
+        <!-- LIVE LEAFLET MAP -->
+
+        <section
+          class="map-panel"
+          aria-label="Community map and report actions"
+        >
+
+          <div
+            #dashboardMapContainer
+            class="map-preview"
+            role="region"
+            aria-label="Interactive map showing your saved report locations"
+          >
+
+            <button
+              class="expand-map"
+              type="button"
+              style="z-index: 1000"
+              (click)="goToCommunityMap()"
+              aria-label="Open full community map"
+            >
+              <mat-icon aria-hidden="true">
+                open_in_full
+              </mat-icon>
+            </button>
+
+          </div>
+
+          <!-- REPORT STATUS LEGEND -->
+
+          <div
+            class="map-legend"
+            aria-label="My report status counts"
+          >
+
+            <div class="legend-item">
+
+              <span class="legend-dot pending"></span>
+              <span>Pending</span>
+
+              <span class="legend-count">
+                {{ reportsLoading() ? '–' : pendingReports() }}
+              </span>
+
+            </div>
+
+            <div class="legend-item">
+
+              <span class="legend-dot in-progress"></span>
+              <span>In Progress</span>
+
+              <span class="legend-count">
+                {{ reportsLoading() ? '–' : inProgressReports() }}
+              </span>
+
+            </div>
+
+            <div class="legend-item">
+
+              <span class="legend-dot resolved"></span>
+              <span>Resolve</span>
+
+              <span class="legend-count">
+                {{ reportsLoading() ? '–' : resolvedReports() }}
+              </span>
+
+            </div>
+
+          </div>
+
+          <!-- QUICK ACTION BUTTONS -->
+
+          <div class="quick-actions">
+
+            <button
+              class="quick-action primary-action"
+              type="button"
+              (click)="goToCreateReport()"
+            >
+              <mat-icon aria-hidden="true">add_a_photo</mat-icon>
+
+              <span class="quick-action-copy">
+                <strong>Report a Problem</strong>
+                <small>Submit a new report</small>
+              </span>
+
+              <mat-icon
+                class="action-arrow"
+                aria-hidden="true"
+              >
+                chevron_right
+              </mat-icon>
+            </button>
+
+            <button
+              class="quick-action secondary-action"
+              type="button"
+              (click)="goToMyReports()"
+            >
+              <mat-icon aria-hidden="true">assignment</mat-icon>
+
+              <span class="quick-action-copy">
+                <strong>My Reports</strong>
+                <small>
+                  View the reports you have submitted
+                </small>
+              </span>
+
+              <mat-icon
+                class="action-arrow"
+                aria-hidden="true"
+              >
+                chevron_right
+              </mat-icon>
+            </button>
+
+          </div>
+
+        </section>
+
+        <!-- RECENT REPORTS -->
+
+        <section
+          class="recent-panel"
+          aria-labelledby="recent-title"
+        >
+
+          <div class="recent-heading">
+
+            <h2 id="recent-title">
+              <mat-icon aria-hidden="true">assignment</mat-icon>
+              Your recent reports
+            </h2>
+
+            <button
+              class="view-all"
+              type="button"
+              (click)="goToMyReports()"
+            >
+              View All
+              <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+            </button>
+
+          </div>
+
+          @if (reportsLoading()) {
+
+            <p class="recent-state" role="status">
+              Loading report statistics and recent reports...
+            </p>
+
+          } @else if (reportsError()) {
+
+            <p class="recent-state inline-error" role="alert">
+              {{ reportsError() }}
+            </p>
+
+          } @else {
+
+            <p class="report-totals">
+              Total reports: {{ totalReports() }}
+              · Rejected: {{ rejectedReports() }}
+            </p>
+
+            @if (recentReports().length === 0) {
+
+              <p class="recent-state">
+                You haven't submitted any reports yet.
+              </p>
+
+            } @else {
+
+              <div class="recent-list">
+
+                @for (
+                  report of recentReports();
+                  track report.id
+                ) {
+
+                  <a
+                    class="recent-report"
+                    [routerLink]="[
+                      '/community/report-details',
+                      report.id
+                    ]"
+                    [attr.aria-label]="
+                      'View report details for ' +
+                      report.problemType
+                    "
+                  >
+
+                    <!-- PROTECTED REPORT PHOTO -->
+
+                    <span class="report-thumbnail">
+
+                      @if (
+                        thumbnailUrls()[report.id];
+                        as thumbnailUrl
+                      ) {
+
+                        <img
+                          [src]="thumbnailUrl"
+                          [alt]="
+                            'First uploaded photo for ' +
+                            report.problemType
+                          "
+                          loading="lazy"
+                          style="
+                            width: 100%;
+                            height: 100%;
+                            object-fit: cover;
+                            border-radius: inherit;
+                            display: block;
+                          "
+                        >
+
+                      } @else {
+
+                        <mat-icon aria-hidden="true">
+                          description
+                        </mat-icon>
+
+                      }
+
+                    </span>
+
+                    <!-- REPORT INFORMATION -->
+
+                    <span class="report-summary">
+
+                      <strong>
+                        {{ formatProblemType(report.problemType) }}
+                      </strong>
+
+                      <span class="report-location">
+                        {{
+                          report.locationDescription ||
+                          'Location unavailable'
+                        }}
+                      </span>
+
+                      <span class="report-date">
+
+                        @if (report.createdAt) {
+
+                          {{
+                            report.createdAt
+                              | date:'MMM d, y | h:mm a'
+                          }}
+
+                        } @else {
+
+                          Date unavailable
+
+                        }
+
+                      </span>
+
+                    </span>
+
+                    <!-- REPORT STATUS -->
+
+                    <span
+                      class="report-status"
+                      [class.status-pending]="
+                        report.status === 'pending'
+                      "
+                      [class.status-progress]="
+                        report.status === 'in_progress'
+                      "
+                      [class.status-resolved]="
+                        report.status === 'resolved'
+                      "
+                      [class.status-rejected]="
+                        report.status === 'rejected'
+                      "
+                    >
+
+                      @switch (report.status) {
+
+                        @case ('pending') {
+                          Pending
+                        }
+
+                        @case ('in_progress') {
+                          In Progress
+                        }
+
+                        @case ('resolved') {
+                          Resolved
+                        }
+
+                        @case ('rejected') {
+                          Rejected
+                        }
+
+                        @default {
+                          {{ report.status }}
+                        }
+
+                      }
+
+                    </span>
+
+                    <mat-icon
+                      class="report-chevron"
+                      aria-hidden="true"
+                    >
+                      chevron_right
+                    </mat-icon>
+
+                  </a>
+
+                }
+
+              </div>
+
+            }
+
+          }
+
+        </section>
+
+      </main>
+
+      <!-- MOBILE BOTTOM NAVIGATION -->
+
+      <nav
+        class="mobile-bottom-nav"
+        aria-label="Bottom navigation"
+      >
+
+        <a
+          class="bottom-link active"
+          routerLink="/community/dashboard"
+          aria-current="page"
+        >
+          <mat-icon aria-hidden="true">home</mat-icon>
+          <span>Home</span>
+        </a>
+
+        <button
+          class="bottom-link"
+          type="button"
+          (click)="goToCreateReport()"
+        >
+          <mat-icon aria-hidden="true">add_circle</mat-icon>
+          <span>Reports</span>
+        </button>
+
+        <button
+          class="bottom-link"
+          type="button"
+          (click)="goToMyReports()"
+        >
+          <mat-icon aria-hidden="true">assignment</mat-icon>
+          <span>My Reports</span>
+        </button>
+
+        <button
+          class="bottom-link"
+          type="button"
+          (click)="goToProfile()"
+        >
+          <mat-icon aria-hidden="true">person</mat-icon>
+          <span>My Profile</span>
+        </button>
+
+      </nav>
+
+    </div>
 
   }
 
-}
+</div>

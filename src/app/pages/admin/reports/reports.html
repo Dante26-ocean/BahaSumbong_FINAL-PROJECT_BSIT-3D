@@ -1,477 +1,1935 @@
 
-<h1>Community Reports Management</h1>
+<div
+  class="reports-page"
+  [class.in-shared-layout]="sharedLayout !== null"
+>
 
-<p>
-  View and manage flooding and drainage reports
-  submitted by residents.
-</p>
+  @if (isLoading()) {
 
-<hr>
+    <div class="screen-message" role="status">
+      <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+      <p>Loading community reports...</p>
+    </div>
 
-<!-- LOADING AND ERROR STATES -->
+  } @else if (errorMessage()) {
 
-@if (isLoading()) {
+    <div class="screen-message" role="alert">
 
-  <p role="status">
-    Loading community reports...
-  </p>
+      <mat-icon aria-hidden="true">
+        error_outline
+      </mat-icon>
 
-} @else if (errorMessage()) {
+      <p>{{ errorMessage() }}</p>
 
-  <p role="alert">
-    {{ errorMessage() }}
-  </p>
-
-} @else {
-
-  <!-- STATUS UPDATE MESSAGES -->
-
-  @if (statusSuccess()) {
-
-    <p role="status">
-      {{ statusSuccess() }}
-    </p>
-
-  }
-
-  @if (statusError()) {
-
-    <p role="alert">
-      {{ statusError() }}
-    </p>
-
-  }
-
-  <!-- =====================================
-       REPORT SUBMISSION OVERVIEW
-       ===================================== -->
-
-  <h2>Report Submission Overview</h2>
-
-  <p>
-    <strong>Total Community Reports:</strong>
-    {{ reports().length }}
-  </p>
-
-  <p>
-    <strong>Ready or Legacy-Exempt:</strong>
-    {{ readyForReviewCount() }}
-  </p>
-
-  <p>
-    <strong>Needs Photo Review:</strong>
-    {{ needsAttentionCount() }}
-  </p>
-
-  <p>
-    Note: Older reports without photo records cannot
-    be reliably distinguished from interrupted
-    submissions. These reports remain visible,
-    but their status actions are disabled until
-    their readiness is verified.
-  </p>
-
-  <hr>
-
-  <!-- =====================================
-       STEP 100.2 - FOCUSED REPORT
-       ===================================== -->
-
-  @if (focusedReportId()) {
-
-    <h2>Selected Community Report</h2>
-
-    <p>
-      <strong>Report ID:</strong>
-      {{ focusedReportId() }}
-    </p>
-
-    <p>
-      Displaying the report selected from
-      Administrator Notifications.
-    </p>
-
-    <p>
-      <a routerLink="/admin/reports">
-        View All Reports
+      <a routerLink="/admin/dashboard">
+        Back to Home
       </a>
-    </p>
 
-    <hr>
-
-  }
-
-  <!-- =====================================
-       EMPTY STATE
-       ===================================== -->
-
-  @if (displayedReports().length === 0) {
-
-    @if (focusedReportId()) {
-
-      <p role="status">
-        The requested report could not be found
-        in the available community reports.
-      </p>
-
-      <p>
-        <a routerLink="/admin/reports">
-          Return to All Reports
-        </a>
-      </p>
-
-    } @else {
-
-      <p>
-        No community reports have been submitted yet.
-      </p>
-
-    }
+    </div>
 
   } @else {
 
-    <!-- =====================================
-         COMMUNITY REPORT LIST
-         ===================================== -->
+    <div
+      class="reports-layout"
+      [class.sidebar-collapsed]="menuOpen()"
+      (keydown.escape)="closeMenu()"
+    >
 
-    <ul>
+      <!-- =====================================
+           FALLBACK SIDEBAR
+      ====================================== -->
 
-      @for (
-        report of displayedReports();
-        track report.id
-      ) {
+      @if (!sharedLayout) {
 
-        <li>
+        @if (menuOpen()) {
 
-          <h3>
-            Report ID: {{ report.id }}
-          </h3>
+          <button
+            class="drawer-backdrop"
+            type="button"
+            aria-label="Close navigation menu"
+            (click)="closeMenu()"
+          ></button>
 
-          <p>
-            <strong>Resident ID:</strong>
-            {{ report.residentId }}
-          </p>
+        }
 
-          <p>
-            <strong>Problem Type:</strong>
-            {{ report.problemType }}
-          </p>
+        <aside
+          id="admin-sidebar"
+          class="sidebar"
+          [class.is-open]="menuOpen()"
+          aria-label="Administrator navigation"
+        >
 
-          <p>
-            <strong>Description:</strong>
-            {{ report.description }}
-          </p>
+          <div class="sidebar-top">
 
-          <p>
-            <strong>Location:</strong>
-            {{ report.locationDescription }}
-          </p>
+            <div class="sidebar-logo-row">
 
-          <!-- CURRENT REPORT STATUS -->
+              <img
+                class="sidebar-logo"
+                src="/auth-pics/USTP-LOGO.jpg"
+                alt="USTP logo"
+              >
 
-          <p>
-            <strong>Current Status:</strong>
+              <button
+                class="icon-button sidebar-toggle desktop-toggle"
+                type="button"
+                (click)="toggleMenu()"
+                [attr.aria-expanded]="!menuOpen()"
+                aria-label="Toggle sidebar"
+              >
 
-            @switch (report.status) {
+                <mat-icon aria-hidden="true">
+                  menu
+                </mat-icon>
 
-              @case ('pending') {
-                Pending
-              }
+              </button>
 
-              @case ('in_progress') {
-                In Progress
-              }
+              <button
+                class="icon-button sidebar-toggle drawer-close"
+                type="button"
+                (click)="closeMenu()"
+                aria-label="Close navigation menu"
+              >
 
-              @case ('resolved') {
-                Resolved
-              }
+                <mat-icon aria-hidden="true">
+                  menu
+                </mat-icon>
 
-              @case ('rejected') {
-                Rejected
-              }
+              </button>
 
-              @default {
-                Unknown
-              }
+            </div>
 
-            }
-          </p>
+            <h1 class="sidebar-system-name">
 
-          <!-- SUBMISSION READINESS -->
+              <strong>BahaSumbong:</strong>
 
-          <p>
-            <strong>Submission Readiness:</strong>
+              A Flood Prone Area
+              &amp; Drainage Mapping System
 
-            @switch (report.reviewReadiness) {
+            </h1>
 
-              @case ('ready') {
-                Ready for administrator review
-                (photos attached)
-              }
+          </div>
 
-              @case ('legacy_exempt') {
-                Historical report
-                (explicitly exempted from photo requirement)
-              }
+          <!-- SIDEBAR NAVIGATION -->
 
-              @case ('needs_photos') {
-                Incomplete: no photos attached
-              }
+          <nav
+            class="sidebar-links"
+            aria-label="Administrator pages"
+          >
 
-              @case ('invalid_photos') {
-                Photo references need inspection
-              }
-
-              @case ('unclassified') {
-                Not confirmed: older report or unfinished photo upload
-              }
-
-            }
-          </p>
-
-          <!-- DATE SUBMITTED -->
-
-          <p>
-            <strong>Date Submitted:</strong>
-
-            @if (report.createdAt) {
-
-              {{ report.createdAt | date:'medium' }}
-
-            } @else {
-
-              Date unavailable
-
-            }
-
-          </p>
-
-          <!-- LAST UPDATED -->
-
-          @if (report.updatedAt) {
-
-            <p>
-              <strong>Last Updated:</strong>
-              {{ report.updatedAt | date:'medium' }}
-            </p>
-
-          }
-
-          <hr>
-
-          <!-- =================================
-               SUPPORTING REPORT PHOTOS
-               ================================= -->
-
-          <h4>Supporting Photos</h4>
-
-          <p>
-            <strong>Photos Attached:</strong>
-            {{ report.photoCount }}
-          </p>
-
-          @if (report.photoCount > 0) {
-
-            <button
-              type="button"
-              (click)="viewReportPhotos(report)"
-              [disabled]="
-                selectedReportId() === report.id &&
-                isLoadingPhotos()
-              "
+            <a
+              class="side-link"
+              routerLink="/admin/dashboard"
+              aria-label="Home"
+              title="Home"
             >
-              View Supporting Photos
-              ({{ report.photoCount }})
-            </button>
 
-          } @else {
+              <mat-icon aria-hidden="true">
+                home
+              </mat-icon>
 
-            <p>
-              No supporting photos attached.
-            </p>
+              <span class="side-label">
+                Home
+              </span>
 
-          }
+            </a>
 
-          <!-- =================================
-               PROTECTED PHOTO VIEWER
-               ================================= -->
+            <a
+              class="side-link current"
+              routerLink="/admin/reports"
+              aria-current="page"
+              aria-label="My reports"
+              title="My reports"
+              (click)="closeMenu()"
+            >
 
-          @if (selectedReportId() === report.id) {
+              <mat-icon aria-hidden="true">
+                assignment
+              </mat-icon>
 
-            <div class="report-photo-viewer">
+              <span class="side-label">
+                My reports
+              </span>
 
-              <h4>
-                Supporting Photos for Report
-                {{ report.id }}
-              </h4>
+            </a>
 
-              @if (isLoadingPhotos()) {
+            <a
+              class="side-link"
+              routerLink="/admin/map"
+              aria-label="Map"
+              title="Map"
+            >
 
-                <p role="status">
-                  Loading protected supporting photos...
-                </p>
+              <mat-icon aria-hidden="true">
+                map
+              </mat-icon>
 
-              } @else if (photoError()) {
+              <span class="side-label">
+                Map
+              </span>
 
-                <p role="alert">
-                  {{ photoError() }}
-                </p>
+            </a>
 
-                <button
-                  type="button"
-                  (click)="retryPhotoLoading()"
+            <a
+              class="side-link"
+              routerLink="/admin/profile"
+              aria-label="My profile"
+              title="My profile"
+            >
+
+              <mat-icon aria-hidden="true">
+                person
+              </mat-icon>
+
+              <span class="side-label">
+                My profile
+              </span>
+
+            </a>
+
+          </nav>
+
+          <!-- ADMINISTRATOR ACCOUNT -->
+
+          <div class="sidebar-account">
+
+            <a
+              class="account-identity"
+              routerLink="/admin/profile"
+              aria-label="Administrator profile"
+            >
+
+              @if (adminPhotoURL()) {
+
+                <img
+                  class="account-avatar"
+                  [src]="adminPhotoURL()"
+                  alt="Administrator profile photo"
+                  referrerpolicy="no-referrer"
+                  (error)="onAdminPhotoError()"
                 >
-                  Retry Loading Photos
-                </button>
-
-              } @else if (photoUrls().length > 0) {
-
-                <div class="supporting-photos">
-
-                  @for (
-                    photo of photoUrls();
-                    track photo.index
-                  ) {
-
-                    <figure>
-
-                      <img
-                        [src]="photo.url"
-                        [alt]="
-                          'Supporting photo ' +
-                          (photo.index + 1) +
-                          ' for report ' +
-                          report.id
-                        "
-                        loading="lazy"
-                        style="
-                          display: block;
-                          max-width: 100%;
-                          max-height: 350px;
-                          height: auto;
-                          object-fit: contain;
-                        "
-                      >
-
-                      <figcaption>
-                        Supporting Photo
-                        {{ photo.index + 1 }}
-                      </figcaption>
-
-                    </figure>
-
-                  }
-
-                </div>
 
               } @else {
 
-                <p>
-                  No supporting photos available.
-                </p>
+                <span class="account-avatar account-avatar-fallback">
+
+                  <mat-icon aria-hidden="true">
+                    account_circle
+                  </mat-icon>
+
+                </span>
 
               }
 
+              <div class="account-copy">
+
+                <span class="account-name">
+                  {{ adminName() }}
+                </span>
+
+                <span class="account-email">
+                  {{ adminEmail() }}
+                </span>
+
+              </div>
+
+            </a>
+
+          </div>
+
+        </aside>
+
+      }
+
+      <!-- =====================================
+           MAIN REPORT CONTENT
+      ====================================== -->
+
+      <div
+        class="main-content"
+        [attr.role]="sharedLayout ? null : 'main'"
+      >
+
+        <!-- FALLBACK MOBILE HEADER -->
+
+        @if (!sharedLayout) {
+
+          <header class="mobile-header">
+
+            <div class="mobile-header-row">
+
               <button
+                class="icon-button mobile-menu-button"
                 type="button"
-                (click)="clearSelectedReportPhotos()"
+                (click)="toggleMenu()"
+                [attr.aria-expanded]="menuOpen()"
+                aria-controls="admin-sidebar"
+                aria-label="Open navigation menu"
               >
-                Hide Supporting Photos
+
+                <mat-icon aria-hidden="true">
+                  menu
+                </mat-icon>
+
               </button>
+
+              <img
+                class="mobile-logo"
+                src="/auth-pics/USTP-LOGO.jpg"
+                alt="USTP logo"
+              >
+
+              <span class="mobile-system-name">
+
+                Flood Prone Area &amp;
+                Drainage Mapping System
+
+              </span>
+
+              <a
+                class="icon-button mobile-bell"
+                routerLink="/admin/notifications"
+                aria-label="Administrator notifications"
+              >
+
+                <mat-icon aria-hidden="true">
+                  notifications_none
+                </mat-icon>
+
+              </a>
+
+            </div>
+
+          </header>
+
+        }
+
+        <div class="reports-content">
+
+          <!-- =================================
+               BACK TO HOME AND SEARCH
+          ================================== -->
+
+          <header class="reports-topbar">
+
+            <a
+              routerLink="/admin/dashboard"
+              class="back-link"
+            >
+
+              <mat-icon aria-hidden="true">
+                chevron_left
+              </mat-icon>
+
+              <span>Back to Home</span>
+
+            </a>
+
+            @if (!focusedReportId()) {
+
+              <div class="search-box">
+
+                <mat-icon aria-hidden="true">
+                  search
+                </mat-icon>
+
+                <input
+                  id="report-search"
+                  type="search"
+                  placeholder="Search community reports..."
+                  aria-label="Search community reports"
+                  autocomplete="off"
+                  [value]="searchQuery()"
+                  (input)="onSearchInput($event)"
+                >
+
+                @if (searchQuery()) {
+
+                  <button
+                    type="button"
+                    class="icon-button clear-search"
+                    aria-label="Clear search"
+                    (click)="clearSearch()"
+                  >
+
+                    <mat-icon aria-hidden="true">
+                      close
+                    </mat-icon>
+
+                  </button>
+
+                }
+
+              </div>
+
+            }
+
+          </header>
+
+          <!-- =================================
+               FEEDBACK MESSAGES
+          ================================== -->
+
+          @if (statusSuccess()) {
+
+            <p class="feedback success" role="status">
+              {{ statusSuccess() }}
+            </p>
+
+          }
+
+          @if (statusError()) {
+
+            <p class="feedback error" role="alert">
+              {{ statusError() }}
+            </p>
+
+          }
+
+          @if (archiveSuccess()) {
+
+            <p class="feedback success" role="status">
+              {{ archiveSuccess() }}
+            </p>
+
+          }
+
+          @if (archiveError()) {
+
+            <p class="feedback error" role="alert">
+              {{ archiveError() }}
+            </p>
+
+          }
+
+          <!-- =================================
+               FOCUSED REPORT
+          ================================== -->
+
+          @if (focusedReportId()) {
+
+            <section class="focused-report-panel">
+
+              <h2>Selected Community Report</h2>
+
+              <p>
+
+                <strong>Report ID:</strong>
+
+                {{ focusedReportId() }}
+
+              </p>
+
+              <p>
+                Displaying the selected community report.
+              </p>
+
+              <a
+                routerLink="/admin/reports"
+                class="text-link"
+              >
+                View All Reports
+              </a>
+
+            </section>
+
+          } @else {
+
+            <!-- STATUS FILTERS -->
+
+            <nav
+              class="status-tabs"
+              aria-label="Filter reports by status"
+            >
+
+              @for (status of statusTabs(); track status) {
+
+                <button
+                  type="button"
+                  class="status-tab"
+                  [class.active]="statusFilter() === status"
+                  [attr.aria-pressed]="statusFilter() === status"
+                  (click)="setStatusFilter(status)"
+                >
+
+                  {{ formatStatus(status) }}
+
+                </button>
+
+              }
+
+            </nav>
+
+            <!-- ARCHIVE AND PROBLEM TYPE FILTERS -->
+
+            <section class="filter-panel">
+
+              <div
+                class="folder-buttons"
+                aria-label="Report folders"
+              >
+
+                <button
+                  type="button"
+                  class="folder-button"
+                  [class.selected]="archiveView() === 'active'"
+                  [attr.aria-pressed]="archiveView() === 'active'"
+                  (click)="setArchiveView('active')"
+                >
+
+                  <mat-icon aria-hidden="true">
+                    folder_open
+                  </mat-icon>
+
+                  <span>
+
+                    Active ({{ activeReportsCount() }})
+
+                  </span>
+
+                </button>
+
+                <button
+                  type="button"
+                  class="folder-button"
+                  [class.selected]="archiveView() === 'archived'"
+                  [attr.aria-pressed]="archiveView() === 'archived'"
+                  (click)="setArchiveView('archived')"
+                >
+
+                  <mat-icon aria-hidden="true">
+                    archive
+                  </mat-icon>
+
+                  <span>
+
+                    Archived ({{ archivedReportsCount() }})
+
+                  </span>
+
+                </button>
+
+              </div>
+
+              <!-- PROBLEM TYPE FILTER -->
+
+              <div class="problem-filter">
+
+                <mat-icon aria-hidden="true">
+                  filter_list
+                </mat-icon>
+
+                <select
+                  id="report-problem-filter"
+                  aria-label="Filter by problem type"
+                  [value]="problemTypeFilter()"
+                  (change)="onProblemTypeFilterChange($event)"
+                >
+
+                  <option value="all">
+                    All Problem Types
+                  </option>
+
+                  @for (
+                    type of availableProblemTypes();
+                    track type
+                  ) {
+
+                    <option [value]="type">
+
+                      {{ formatProblemType(type) }}
+
+                    </option>
+
+                  }
+
+                </select>
+
+              </div>
+
+            </section>
+
+            <!-- MATCHING REPORTS -->
+
+            <div class="results-toolbar">
+
+              <span role="status">
+
+                {{ displayedReports().length }}
+                matching reports
+
+              </span>
+
+              @if (hasActiveFilters()) {
+
+                <button
+                  type="button"
+                  class="clear-filters"
+                  (click)="clearAllFilters()"
+                >
+
+                  <mat-icon aria-hidden="true">
+                    filter_alt_off
+                  </mat-icon>
+
+                  Clear filters
+
+                </button>
+
+              }
 
             </div>
 
           }
 
-          <hr>
+          <!-- =================================
+               REPORT SUBMISSION OVERVIEW
+          ================================== -->
+
+          <details class="overview-panel">
+
+            <summary>
+
+              <mat-icon aria-hidden="true">
+                info_outline
+              </mat-icon>
+
+              <span>
+                Report Submission Overview
+              </span>
+
+              <mat-icon
+                class="overview-chevron"
+                aria-hidden="true"
+              >
+                expand_more
+              </mat-icon>
+
+            </summary>
+
+            <div class="overview-content">
+
+              <div class="overview-grid">
+
+                <div class="overview-item">
+
+                  <strong>
+                    {{ reports().length }}
+                  </strong>
+
+                  <span>Total Community Reports</span>
+
+                </div>
+
+                <div class="overview-item">
+
+                  <strong>
+                    {{ archivedReportsCount() }}
+                  </strong>
+
+                  <span>Archived Reports</span>
+
+                </div>
+
+                <div class="overview-item">
+
+                  <strong>
+                    {{ needsAttentionCount() }}
+                  </strong>
+
+                  <span>Needs Photo Review</span>
+
+                </div>
+
+              </div>
+
+              <p class="overview-note">
+
+                Older reports without photo records cannot
+                be reliably distinguished from interrupted
+                submissions. Status actions remain disabled
+                until submission readiness is verified.
+
+              </p>
+
+              <p class="overview-note">
+
+                Archived reports retain their original
+                status, location, and protected photos.
+                They can be restored later.
+
+              </p>
+
+            </div>
+
+          </details>
 
           <!-- =================================
-               ADMINISTRATOR STATUS MANAGEMENT
-               ================================= -->
+               EMPTY STATES
+          ================================== -->
 
-          <h4>Manage Report Status</h4>
+          @if (displayedReports().length === 0) {
 
-          @if (!canReview(report)) {
+            <section
+              class="empty-state"
+              role="status"
+            >
 
-            <p>
-              Status changes are unavailable until
-              this report's photo submission is confirmed
-              or a historical exemption is verified.
-            </p>
+              <mat-icon aria-hidden="true">
+                assignment
+              </mat-icon>
+
+              @if (focusedReportId()) {
+
+                <h2>Report not found</h2>
+
+                <p>
+
+                  The requested report could not be found
+                  in the available community reports.
+
+                </p>
+
+                <a
+                  class="primary-button"
+                  routerLink="/admin/reports"
+                >
+
+                  Return to All Reports
+
+                </a>
+
+              } @else if (reports().length === 0) {
+
+                <h2>No community reports</h2>
+
+                <p>
+                  No community reports have been submitted yet.
+                </p>
+
+              } @else if (hasActiveFilters()) {
+
+                <h2>No matching reports</h2>
+
+                <p>
+
+                  No reports match your search or selected filters.
+
+                </p>
+
+                <button
+                  type="button"
+                  class="primary-button"
+                  (click)="clearAllFilters()"
+                >
+
+                  Clear Search and Filters
+
+                </button>
+
+              } @else if (archiveView() === 'archived') {
+
+                <h2>No archived reports</h2>
+
+                <p>
+                  Archived reports will appear here.
+                </p>
+
+              } @else {
+
+                <h2>No active reports</h2>
+
+                <p>
+                  Active reports will appear here.
+                </p>
+
+              }
+
+            </section>
 
           } @else {
 
-            @if (report.status === 'pending') {
+            <!-- =================================
+                 COMMUNITY REPORT CARDS
+            ================================== -->
 
-              <button
-                type="button"
-                [disabled]="updatingReportId() !== null"
-                (click)="updateReportStatus(
-                  report,
-                  'in_progress'
-                )"
-              >
-                Mark In Progress
-              </button>
+            <section
+              class="reports-list"
+              aria-label="Community reports"
+            >
 
-            }
+              @for (
+                report of displayedReports();
+                track report.id
+              ) {
 
-            @if (
-              report.status === 'pending' ||
-              report.status === 'in_progress'
-            ) {
+                <details
+                  class="report-card"
+                  [open]="focusedReportId() === report.id"
+                  (toggle)="onReportToggle($event, report.id)"
+                >
 
-              <button
-                type="button"
-                [disabled]="updatingReportId() !== null"
-                (click)="updateReportStatus(
-                  report,
-                  'resolved'
-                )"
-              >
-                Mark Resolved
-              </button>
+                  <summary class="report-summary">
 
-              <button
-                type="button"
-                [disabled]="updatingReportId() !== null"
-                (click)="updateReportStatus(
-                  report,
-                  'rejected'
-                )"
-              >
-                Reject Report
-              </button>
+                    <!-- PROTECTED THUMBNAIL -->
 
-            } @else if (
-              report.status === 'resolved' ||
-              report.status === 'rejected'
-            ) {
+                    <span class="report-thumbnail">
 
-              <p>
-                This report has received a final decision.
-              </p>
+                      @if (thumbnailUrls()[report.id]; as thumbnail) {
 
-            }
+                        <img
+                          [src]="thumbnail"
+                          [alt]="'Supporting photo for ' + formatProblemType(report.problemType)"
+                          loading="lazy"
+                          (error)="onThumbnailError(report.id)"
+                        >
+
+                      } @else {
+
+                        <mat-icon aria-hidden="true">
+                          image
+                        </mat-icon>
+
+                      }
+
+                    </span>
+
+                    <!-- REPORT SUMMARY -->
+
+                    <span class="report-copy">
+
+                      <strong class="report-title">
+
+                        {{
+                          report.title ||
+                          report.description ||
+                          formatProblemType(report.problemType)
+                        }}
+
+                      </strong>
+
+                      <!-- REPORT ADDRESS -->
+
+                      @if (report.address) {
+
+                        <span class="report-location">
+
+                          {{ report.address }}
+
+                        </span>
+
+                      } @else if (
+                        report.latitude !== null &&
+                        report.longitude !== null
+                      ) {
+
+                        <span class="report-location">
+
+                          Coordinates:
+
+                          {{ report.latitude.toFixed(6) }},
+
+                          {{ report.longitude.toFixed(6) }}
+
+                        </span>
+
+                      } @else {
+
+                        <span class="report-location">
+
+                          {{
+                            report.locationDescription ||
+                            'Location unavailable'
+                          }}
+
+                        </span>
+
+                      }
+
+                      <!-- REPORT DATE -->
+
+                      <span class="report-date">
+
+                        @if (report.createdAt) {
+
+                          {{
+                            report.createdAt
+                              | date:'MMMM d, y | h:mm a'
+                          }}
+
+                        } @else {
+
+                          Date unavailable
+
+                        }
+
+                      </span>
+
+                    </span>
+
+                    <!-- REPORT STATUS -->
+
+                    <span class="report-summary-status">
+
+                      <span
+                        class="report-status"
+                        [attr.data-status]="report.status"
+                      >
+
+                        {{ formatStatus(report.status) }}
+
+                      </span>
+
+                      @if (report.isArchived) {
+
+                        <span class="archived-label">
+                          Archived
+                        </span>
+
+                      }
+
+                    </span>
+
+                    <mat-icon
+                      class="report-chevron"
+                      aria-hidden="true"
+                    >
+
+                      expand_more
+
+                    </mat-icon>
+
+                  </summary>
+
+                  <!-- =================================
+                       EXPANDED REPORT DETAILS
+                  ================================== -->
+
+                  <div class="report-expanded">
+
+                    <!-- =================================
+                         COMPLETE REPORT INFORMATION
+                    ================================== -->
+
+                    <section class="detail-section">
+
+                      <h3>
+
+                        <mat-icon aria-hidden="true">
+                          info_outline
+                        </mat-icon>
+
+                        Report Information
+
+                      </h3>
+
+                      <dl class="detail-grid">
+
+                        <!-- REPORT ID -->
+
+                        <div class="detail-item">
+
+                          <dt>Report ID</dt>
+
+                          <dd>{{ report.id }}</dd>
+
+                        </div>
+
+                        <!-- REPORT TITLE -->
+
+                        <div class="detail-item">
+
+                          <dt>Report Title</dt>
+
+                          <dd>
+
+                            {{ report.title || 'Not provided' }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- PROBLEM TYPE -->
+
+                        <div class="detail-item">
+
+                          <dt>Problem Type</dt>
+
+                          <dd>
+
+                            {{ formatProblemType(report.problemType) }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- CURRENT STATUS -->
+
+                        <div class="detail-item">
+
+                          <dt>Current Status</dt>
+
+                          <dd>
+
+                            {{ formatStatus(report.status) }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- PROBLEM LEVEL -->
+
+                        <div class="detail-item">
+
+                          <dt>Problem Level</dt>
+
+                          <dd>
+
+                            {{
+                              report.problemLevel
+                                ? formatStatus(report.problemLevel)
+                                : 'Not provided'
+                            }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- DESCRIPTION -->
+
+                        <div class="detail-item full-width">
+
+                          <dt>Description</dt>
+
+                          <dd>
+
+                            {{
+                              report.description ||
+                              'No description available'
+                            }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- ACTUAL INCIDENT ADDRESS -->
+
+                        <div class="detail-item full-width">
+
+                          <dt>Report Address</dt>
+
+                          <dd>
+
+                            {{
+                              report.address ||
+                              'Not provided in this report'
+                            }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- LOCATION DESCRIPTION -->
+
+                        <div class="detail-item full-width">
+
+                          <dt>Location Description</dt>
+
+                          <dd>
+
+                            {{
+                              report.locationDescription ||
+                              'Location unavailable'
+                            }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- COORDINATES -->
+
+                        @if (
+                          report.latitude !== null &&
+                          report.longitude !== null
+                        ) {
+
+                          <div class="detail-item full-width">
+
+                            <dt>Coordinates</dt>
+
+                            <dd>
+
+                              {{ report.latitude.toFixed(6) }},
+
+                              {{ report.longitude.toFixed(6) }}
+
+                            </dd>
+
+                          </div>
+
+                        }
+
+                        <!-- DATE SUBMITTED -->
+
+                        <div class="detail-item">
+
+                          <dt>Date Submitted</dt>
+
+                          <dd>
+
+                            @if (report.createdAt) {
+
+                              {{ report.createdAt | date:'medium' }}
+
+                            } @else {
+
+                              Date unavailable
+
+                            }
+
+                          </dd>
+
+                        </div>
+
+                        <!-- LAST UPDATED -->
+
+                        <div class="detail-item">
+
+                          <dt>Last Updated</dt>
+
+                          <dd>
+
+                            @if (report.updatedAt) {
+
+                              {{ report.updatedAt | date:'medium' }}
+
+                            } @else {
+
+                              Not recorded
+
+                            }
+
+                          </dd>
+
+                        </div>
+
+                        <!-- ARCHIVE STATE -->
+
+                        <div class="detail-item">
+
+                          <dt>Archive State</dt>
+
+                          <dd>
+
+                            {{
+                              report.isArchived
+                                ? 'Archived'
+                                : 'Active'
+                            }}
+
+                          </dd>
+
+                        </div>
+
+                        <!-- ARCHIVED DATE -->
+
+                        @if (
+                          report.isArchived &&
+                          report.archivedAt
+                        ) {
+
+                          <div class="detail-item">
+
+                            <dt>Archived On</dt>
+
+                            <dd>
+
+                              {{ report.archivedAt | date:'medium' }}
+
+                            </dd>
+
+                          </div>
+
+                        }
+
+                      </dl>
+
+                    </section>
+
+                    <!-- =================================
+                         RESIDENT INFORMATION
+                    ================================== -->
+
+                    <section class="detail-section">
+
+                      <h3>
+
+                        <mat-icon aria-hidden="true">
+                          person
+                        </mat-icon>
+
+                        Resident Information
+
+                      </h3>
+
+                      @if (residentLookups()[report.id]; as lookup) {
+
+                        <!-- LOADING RESIDENT INFORMATION -->
+
+                        @if (lookup.loading) {
+
+                          <p
+                            class="detail-note"
+                            role="status"
+                          >
+
+                            Loading resident information...
+
+                          </p>
+
+                        } @else if (lookup.error) {
+
+                          <!-- RESIDENT INFORMATION ERROR -->
+
+                          <p class="detail-note">
+
+                            Resident ID:
+
+                            {{ report.residentId || 'Unavailable' }}
+
+                          </p>
+
+                          <p
+                            class="feedback error"
+                            role="alert"
+                          >
+
+                            {{ lookup.error }}
+
+                          </p>
+
+                          <button
+                            type="button"
+                            class="outline-button"
+                            (click)="loadResidentInformation(report)"
+                          >
+
+                            Try Again
+
+                          </button>
+
+                        } @else if (lookup.resident; as resident) {
+
+                          <dl class="detail-grid">
+
+                            <!-- FULL NAME -->
+
+                            <div class="detail-item">
+
+                              <dt>Full Name</dt>
+
+                              <dd>
+
+                                {{
+                                  resident.displayName ||
+                                  'Not provided'
+                                }}
+
+                              </dd>
+
+                            </div>
+
+                            <!-- =================================
+                                 UPDATED: DIRECT GMAIL REDIRECTION
+                            ================================== -->
+
+                            <div class="detail-item">
+
+                              <dt>Email</dt>
+
+                              <dd>
+
+                                @if (resident.emailHref) {
+
+                                  <a
+                                    class="text-link"
+                                    style="margin-top: 0; font-size: inherit; text-decoration: underline;"
+                                    [href]="resident.emailHref"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+
+                                    {{ resident.email }}
+
+                                  </a>
+
+                                } @else {
+
+                                  {{
+                                    resident.email ||
+                                    'Not provided'
+                                  }}
+
+                                }
+
+                              </dd>
+
+                            </div>
+
+                            <!-- PHONE NUMBER -->
+
+                            <div class="detail-item">
+
+                              <dt>Phone Number</dt>
+
+                              <dd>
+
+                                {{
+                                  resident.phoneNumber ||
+                                  'Not provided'
+                                }}
+
+                              </dd>
+
+                            </div>
+
+                            <!-- RESIDENTIAL ADDRESS -->
+
+                            <div class="detail-item">
+
+                              <dt>Residential Address</dt>
+
+                              <dd>
+
+                                {{
+                                  resident.address ||
+                                  'Not provided'
+                                }}
+
+                              </dd>
+
+                            </div>
+
+                            <!-- ACCOUNT VERIFICATION -->
+
+                            <div class="detail-item">
+
+                              <dt>Account Verification</dt>
+
+                              <dd>
+
+                                {{
+                                  formatStatus(
+                                    resident.verificationStatus
+                                  )
+                                }}
+
+                              </dd>
+
+                            </div>
+
+                            <!-- RESIDENT ID -->
+
+                            <div class="detail-item">
+
+                              <dt>Resident ID</dt>
+
+                              <dd>{{ resident.uid }}</dd>
+
+                            </div>
+
+                          </dl>
+
+                          <!-- VIEW COMPLETE RESIDENT DETAILS -->
+
+                          <a
+                            class="text-link"
+                            [routerLink]="[
+                              '/admin/user-details',
+                              resident.uid
+                            ]"
+                          >
+
+                            View Complete Resident Details →
+
+                          </a>
+
+                        }
+
+                      } @else {
+
+                        <p class="detail-note">
+
+                          Resident ID:
+
+                          {{ report.residentId || 'Unavailable' }}
+
+                        </p>
+
+                      }
+
+                    </section>
+
+                    <!-- =================================
+                         SUBMISSION READINESS
+                    ================================== -->
+
+                    <section class="detail-section">
+
+                      <h3>
+
+                        <mat-icon aria-hidden="true">
+                          fact_check
+                        </mat-icon>
+
+                        Submission Readiness
+
+                      </h3>
+
+                      <div
+                        class="readiness-box"
+                        [class.ready]="canReview(report)"
+                        [class.needs-review]="!canReview(report)"
+                      >
+
+                        <mat-icon aria-hidden="true">
+
+                          {{
+                            canReview(report)
+                              ? 'check_circle'
+                              : 'warning'
+                          }}
+
+                        </mat-icon>
+
+                        <span>
+
+                          @switch (report.reviewReadiness) {
+
+                            @case ('ready') {
+
+                              Ready for administrator review
+                              (photos attached).
+
+                            }
+
+                            @case ('legacy_exempt') {
+
+                              Historical report explicitly
+                              exempted from the photo requirement.
+
+                            }
+
+                            @case ('needs_photos') {
+
+                              Incomplete: no photos attached.
+
+                            }
+
+                            @case ('invalid_photos') {
+
+                              Photo references need inspection.
+
+                            }
+
+                            @case ('unclassified') {
+
+                              Not confirmed: older report
+                              or unfinished photo upload.
+
+                            }
+
+                          }
+
+                        </span>
+
+                      </div>
+
+                    </section>
+
+                    <!-- =================================
+                         SUPPORTING REPORT PHOTOS
+                    ================================== -->
+
+                    <section class="detail-section">
+
+                      <h3>
+
+                        <mat-icon aria-hidden="true">
+                          photo_library
+                        </mat-icon>
+
+                        Supporting Photos
+
+                      </h3>
+
+                      <p class="detail-note">
+
+                        Photos attached: {{ report.photoCount }}
+
+                      </p>
+
+                      @if (report.photoCount > 0) {
+
+                        @if (selectedReportId() !== report.id) {
+
+                          <button
+                            type="button"
+                            class="outline-button"
+                            (click)="viewReportPhotos(report)"
+                          >
+
+                            <mat-icon aria-hidden="true">
+                              visibility
+                            </mat-icon>
+
+                            View Supporting Photos
+
+                            ({{ report.photoCount }})
+
+                          </button>
+
+                        }
+
+                      } @else {
+
+                        <p class="detail-note">
+
+                          No supporting photos attached.
+
+                        </p>
+
+                      }
+
+                      <!-- PROTECTED PHOTO VIEWER -->
+
+                      @if (selectedReportId() === report.id) {
+
+                        <div class="report-photo-viewer">
+
+                          @if (isLoadingPhotos()) {
+
+                            <p role="status">
+
+                              Loading protected supporting photos...
+
+                            </p>
+
+                          } @else if (photoError()) {
+
+                            <p
+                              class="feedback error"
+                              role="alert"
+                            >
+
+                              {{ photoError() }}
+
+                            </p>
+
+                            <button
+                              type="button"
+                              class="outline-button"
+                              (click)="retryPhotoLoading()"
+                            >
+
+                              Retry Loading Photos
+
+                            </button>
+
+                          } @else if (photoUrls().length > 0) {
+
+                            <div class="supporting-photos">
+
+                              @for (
+                                photo of photoUrls();
+                                track photo.index
+                              ) {
+
+                                <figure>
+
+                                  <img
+                                    [src]="photo.url"
+                                    [alt]="'Supporting photo ' + (photo.index + 1) + ' for report ' + report.id"
+                                    loading="lazy"
+                                  >
+
+                                  <figcaption>
+
+                                    Supporting Photo
+                                    {{ photo.index + 1 }}
+
+                                  </figcaption>
+
+                                </figure>
+
+                              }
+
+                            </div>
+
+                          } @else {
+
+                            <p class="detail-note">
+
+                              No supporting photos available.
+
+                            </p>
+
+                          }
+
+                          <button
+                            type="button"
+                            class="outline-button"
+                            (click)="clearSelectedReportPhotos()"
+                          >
+
+                            <mat-icon aria-hidden="true">
+                              visibility_off
+                            </mat-icon>
+
+                            Hide Supporting Photos
+
+                          </button>
+
+                        </div>
+
+                      }
+
+                    </section>
+
+                    <!-- =================================
+                         STATUS MANAGEMENT
+                    ================================== -->
+
+                    <section class="detail-section">
+
+                      <h3>
+
+                        <mat-icon aria-hidden="true">
+                          assignment_turned_in
+                        </mat-icon>
+
+                        Manage Report Status
+
+                      </h3>
+
+                      @if (report.isArchived) {
+
+                        <p class="detail-note">
+
+                          Restore this report before changing its status.
+
+                        </p>
+
+                      } @else if (!canReview(report)) {
+
+                        <p class="detail-note">
+
+                          Status changes are unavailable until
+                          this report's photo submission is
+                          confirmed or a historical exemption
+                          is verified.
+
+                        </p>
+
+                      } @else {
+
+                        <div class="status-actions">
+
+                          <!-- MARK IN PROGRESS -->
+
+                          @if (report.status === 'pending') {
+
+                            <button
+                              type="button"
+                              class="action-button progress-button"
+                              [disabled]="
+                                updatingReportId() !== null ||
+                                archivingReportId() !== null
+                              "
+                              (click)="updateReportStatus(
+                                report,
+                                'in_progress'
+                              )"
+                            >
+
+                              <mat-icon aria-hidden="true">
+                                pending_actions
+                              </mat-icon>
+
+                              Mark In Progress
+
+                            </button>
+
+                          }
+
+                          @if (
+                            report.status === 'pending' ||
+                            report.status === 'in_progress'
+                          ) {
+
+                            <!-- MARK RESOLVED -->
+
+                            <button
+                              type="button"
+                              class="action-button resolved-button"
+                              [disabled]="
+                                updatingReportId() !== null ||
+                                archivingReportId() !== null
+                              "
+                              (click)="updateReportStatus(
+                                report,
+                                'resolved'
+                              )"
+                            >
+
+                              <mat-icon aria-hidden="true">
+                                check_circle
+                              </mat-icon>
+
+                              Mark Resolved
+
+                            </button>
+
+                            <!-- REJECT REPORT -->
+
+                            <button
+                              type="button"
+                              class="action-button reject-button"
+                              [disabled]="
+                                updatingReportId() !== null ||
+                                archivingReportId() !== null
+                              "
+                              (click)="updateReportStatus(
+                                report,
+                                'rejected'
+                              )"
+                            >
+
+                              <mat-icon aria-hidden="true">
+                                cancel
+                              </mat-icon>
+
+                              Reject Report
+
+                            </button>
+
+                          } @else if (
+                            report.status === 'resolved' ||
+                            report.status === 'rejected'
+                          ) {
+
+                            <p class="detail-note">
+
+                              This report has received a final decision.
+
+                            </p>
+
+                          } @else {
+
+                            <p class="detail-note">
+
+                              No status actions are available for this report.
+
+                            </p>
+
+                          }
+
+                        </div>
+
+                      }
+
+                      <!-- STATUS UPDATE PROCESSING -->
+
+                      @if (updatingReportId() === report.id) {
+
+                        <p
+                          class="detail-note"
+                          role="status"
+                        >
+
+                          Updating report status...
+
+                        </p>
+
+                      }
+
+                    </section>
+
+                    <!-- =================================
+                         ARCHIVE MANAGEMENT
+                    ================================== -->
+
+                    <section class="detail-section">
+
+                      <h3>
+
+                        <mat-icon aria-hidden="true">
+                          archive
+                        </mat-icon>
+
+                        Archive Management
+
+                      </h3>
+
+                      @if (report.isArchived) {
+
+                        <!-- RESTORE REPORT -->
+
+                        <button
+                          type="button"
+                          class="outline-button"
+                          [disabled]="
+                            archivingReportId() !== null ||
+                            updatingReportId() !== null
+                          "
+                          (click)="updateReportArchive(
+                            report,
+                            false
+                          )"
+                        >
+
+                          <mat-icon aria-hidden="true">
+                            unarchive
+                          </mat-icon>
+
+                          Restore Report
+
+                        </button>
+
+                      } @else {
+
+                        <!-- ARCHIVE REPORT -->
+
+                        <button
+                          type="button"
+                          class="outline-button"
+                          [disabled]="
+                            archivingReportId() !== null ||
+                            updatingReportId() !== null
+                          "
+                          (click)="updateReportArchive(
+                            report,
+                            true
+                          )"
+                        >
+
+                          <mat-icon aria-hidden="true">
+                            archive
+                          </mat-icon>
+
+                          Archive Report
+
+                        </button>
+
+                      }
+
+                      <!-- ARCHIVE PROCESSING -->
+
+                      @if (archivingReportId() === report.id) {
+
+                        <p
+                          class="detail-note"
+                          role="status"
+                        >
+
+                          {{
+                            report.isArchived
+                              ? 'Restoring'
+                              : 'Archiving'
+                          }}
+
+                          report...
+
+                        </p>
+
+                      }
+
+                    </section>
+
+                  </div>
+
+                </details>
+
+              }
+
+            </section>
 
           }
 
-          @if (updatingReportId() === report.id) {
+        </div>
 
-            <p role="status">
-              Updating report status...
-            </p>
+      </div>
 
-          }
+      <!-- =====================================
+           FALLBACK MOBILE BOTTOM NAVIGATION
+      ====================================== -->
 
-          <hr>
+      @if (!sharedLayout) {
 
-        </li>
+        <nav
+          class="mobile-bottom-nav"
+          aria-label="Bottom navigation"
+        >
+
+          <a
+            class="bottom-link"
+            routerLink="/admin/dashboard"
+          >
+
+            <mat-icon aria-hidden="true">
+              home
+            </mat-icon>
+
+            <span>Home</span>
+
+          </a>
+
+          <a
+            class="bottom-link active"
+            routerLink="/admin/reports"
+            aria-current="page"
+            (click)="closeMenu()"
+          >
+
+            <mat-icon aria-hidden="true">
+              assignment
+            </mat-icon>
+
+            <span>My Reports</span>
+
+          </a>
+
+          <a
+            class="bottom-link"
+            routerLink="/admin/map"
+          >
+
+            <mat-icon aria-hidden="true">
+              map
+            </mat-icon>
+
+            <span>Map</span>
+
+          </a>
+
+          <a
+            class="bottom-link"
+            routerLink="/admin/profile"
+          >
+
+            <mat-icon aria-hidden="true">
+              person
+            </mat-icon>
+
+            <span>My Profile</span>
+
+          </a>
+
+        </nav>
 
       }
 
-    </ul>
+    </div>
 
   }
 
-}
+</div>

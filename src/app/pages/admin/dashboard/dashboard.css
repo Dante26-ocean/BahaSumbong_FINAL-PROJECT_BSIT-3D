@@ -1,0 +1,1834 @@
+
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+summary {
+  cursor: pointer;
+}
+
+/* ========================================
+   DASHBOARD VARIABLES
+======================================== */
+
+.dashboard-page {
+  --navy: #0d2440;
+  --pale: #e7f0fa;
+  --blue: #0866ff;
+  --chart-blue: #2e5e99;
+  --border: #a5b6c9;
+  --muted: #64748b;
+
+  background: var(--pale);
+  color: var(--navy);
+  min-height: 100dvh;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.dashboard-layout {
+  min-height: 100dvh;
+}
+
+mat-icon {
+  flex: none;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  flex: none;
+}
+
+.icon-button:focus-visible,
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   LOADING AND ERROR STATES
+======================================== */
+
+.screen-message {
+  min-height: 100dvh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  gap: 12px;
+  padding: 24px;
+
+  text-align: center;
+}
+
+.screen-message mat-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+}
+
+.screen-message p {
+  margin: 0;
+}
+
+.inline-error {
+  color: #9f2121;
+  font-size: 13px;
+  margin: 10px 0;
+}
+
+/* ========================================
+   FALLBACK DESKTOP SIDEBAR
+======================================== */
+
+.sidebar {
+  width: 269px;
+  height: 100dvh;
+
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 30;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  background: var(--navy);
+  color: var(--pale);
+
+  padding: 26px 16px 24px;
+
+  transition: width 0.22s ease;
+}
+
+.sidebar-top {
+  flex: none;
+}
+
+.sidebar-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.sidebar-logo {
+  width: 82px;
+  height: 82px;
+
+  object-fit: contain;
+
+  background: #ffffff;
+  border-radius: 11px;
+}
+
+.sidebar-toggle {
+  width: 42px;
+  height: 42px;
+}
+
+.sidebar-toggle mat-icon {
+  font-size: 31px;
+  width: 31px;
+  height: 31px;
+}
+
+.sidebar-system-name {
+  margin: 18px 0 39px;
+
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 1.1px;
+  line-height: 1.18;
+
+  text-align: center;
+}
+
+.sidebar-system-name strong {
+  font-weight: 700;
+}
+
+.drawer-close {
+  display: none;
+}
+
+/* ========================================
+   SIDEBAR NAVIGATION
+======================================== */
+
+.sidebar-links {
+  display: grid;
+  gap: 6px;
+  flex: none;
+  padding-bottom: 24px;
+}
+
+.side-link {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  min-height: 46px;
+  padding: 8px 11px;
+
+  border: 0;
+  border-radius: 8px;
+
+  background: none;
+  color: var(--pale);
+
+  text-align: left;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.side-link mat-icon {
+  width: 25px;
+  height: 25px;
+  font-size: 25px;
+}
+
+.side-label {
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.side-link:hover,
+.side-link.current {
+  background: rgba(231, 240, 250, 0.18);
+}
+
+.side-link.current {
+  box-shadow:
+    inset 0 0 0 1px rgba(231, 240, 250, 0.11);
+}
+
+/* ========================================
+   SIDEBAR ACCOUNT
+======================================== */
+
+.sidebar-account {
+  margin-top: auto;
+  padding: 18px 8px 0;
+
+  border-top:
+    1px solid rgba(231, 240, 250, 0.25);
+
+  flex: none;
+}
+
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.account-avatar {
+  flex: none;
+
+  width: 43px;
+  height: 43px;
+
+  object-fit: cover;
+  border-radius: 50%;
+
+  background: #ffffff;
+}
+
+.account-avatar-fallback {
+  color: var(--navy);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.account-avatar-fallback mat-icon {
+  font-size: 35px;
+  width: 35px;
+  height: 35px;
+}
+
+.account-copy {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 3px;
+}
+
+.account-name {
+  font-size: 13px;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-email {
+  font-size: 10px;
+  opacity: 0.9;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawer-backdrop {
+  display: none;
+}
+
+/* ========================================
+   MAIN DASHBOARD CONTENT
+======================================== */
+
+.main-content {
+  margin-left: 269px;
+  padding: 28px 28px 45px;
+
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 23px;
+
+  transition: margin-left 0.22s ease;
+
+  container-type: inline-size;
+}
+
+.mobile-header,
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* ========================================
+   MAIN DASHBOARD HEADING
+======================================== */
+
+.dashboard-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.heading-copy {
+  min-width: 0;
+}
+
+.heading-copy h2 {
+  margin: 0 0 6px;
+
+  font-size: clamp(20px, 2vw, 27px);
+  font-weight: 700;
+  line-height: 1.25;
+
+  overflow-wrap: anywhere;
+}
+
+.heading-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ========================================
+   NOTIFICATION BELL
+======================================== */
+
+.desktop-bell {
+  position: relative;
+  width: 40px;
+  height: 43px;
+}
+
+.desktop-bell mat-icon {
+  font-size: 35px;
+  width: 35px;
+  height: 35px;
+}
+
+.notification-count {
+  position: absolute;
+
+  right: -5px;
+  top: 0;
+
+  min-width: 16px;
+  height: 16px;
+
+  padding: 0 3px;
+  border-radius: 10px;
+
+  background: #e03030;
+  color: #ffffff;
+
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* ========================================
+   LIVE LEAFLET MAP
+======================================== */
+
+.map-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.map-frame {
+  position: relative;
+
+  isolation: isolate;
+  z-index: 0;
+
+  width: 100%;
+  overflow: hidden;
+
+  border: 3px solid var(--blue);
+  border-radius: 9px;
+
+  background: #dbe8f2;
+}
+
+.map-preview {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 654 / 425;
+
+  min-height: 260px;
+  max-height: 620px;
+
+  z-index: 0;
+
+  background: #dbe8f2;
+}
+
+.expand-map {
+  position: absolute;
+
+  top: 12px;
+  right: 12px;
+
+  z-index: 5;
+
+  width: 35px;
+  height: 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(231, 240, 250, 0.96);
+  color: var(--blue);
+
+  border: 1px solid #8c9eb4;
+  border-radius: 5px;
+
+  box-shadow:
+    0 1px 4px rgba(13, 36, 64, 0.17);
+}
+
+.expand-map mat-icon {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+}
+
+.map-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 12px;
+  flex-wrap: wrap;
+
+  padding-top: 9px;
+
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px 20px;
+  padding-top: 10px;
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+  font-size: 11px;
+}
+
+/* ========================================
+   ANALYTICS SECTION
+======================================== */
+
+.analytics-section {
+  min-width: 0;
+  padding: 0 15px;
+}
+
+.analytics-toolbar {
+  display: flex;
+  justify-content: flex-end;
+
+  margin-bottom: 15px;
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+
+  background: #16a34a;
+  border-radius: 50%;
+}
+
+.analytics-grid {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 18px;
+}
+
+/* ========================================
+   DASHBOARD CARDS
+======================================== */
+
+.dashboard-card {
+  min-width: 0;
+  padding: 18px;
+
+  border: 1px solid var(--border);
+  border-radius: 17px;
+
+  background: var(--pale);
+
+  box-shadow:
+    1px 2px 1px rgba(15, 31, 51, 0.20);
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-heading mat-icon {
+  color: var(--navy);
+
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.card-heading h3 {
+  margin: 0;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.card-description {
+  margin: 0 0 16px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   CHART 1: REPORT STATUS DISTRIBUTION
+======================================== */
+
+.status-chart-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.donut-chart {
+  width: 100%;
+  max-width: 180px;
+  flex: none;
+}
+
+.donut-chart svg {
+  display: block;
+
+  width: 100%;
+  height: auto;
+}
+
+.donut-total {
+  fill: var(--navy);
+
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.donut-label {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.status-legend {
+  width: 100%;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+  padding: 8px 0;
+
+  border-bottom: 1px solid #c4d0dd;
+}
+
+.legend-item:last-child {
+  border-bottom: 0;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.legend-information {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  gap: 3px;
+  min-width: 0;
+}
+
+.legend-label {
+  font-size: 12px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.legend-percentage {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.legend-item strong {
+  font-size: 14px;
+}
+
+/* ========================================
+   CHART 2: MONTHLY REPORT SUBMISSIONS
+======================================== */
+
+.monthly-chart {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns:
+    repeat(6, minmax(0, 1fr));
+
+  gap: 5px;
+  padding-top: 22px;
+}
+
+.monthly-column {
+  min-width: 0;
+  text-align: center;
+}
+
+.monthly-bar-area {
+  height: 180px;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  border-bottom: 1px solid #a8bacd;
+
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 29px,
+    rgba(148, 163, 184, 0.18) 29px,
+    rgba(148, 163, 184, 0.18) 30px
+  );
+}
+
+.monthly-bar-value {
+  position: relative;
+
+  width: 60%;
+  max-width: 44px;
+
+  background: var(--chart-blue);
+
+  border-radius: 4px 4px 0 0;
+
+  transition: height 0.25s ease;
+}
+
+.monthly-count {
+  position: absolute;
+
+  top: -19px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.monthly-label {
+  display: block;
+
+  padding-top: 9px;
+
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.monthly-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-top: 18px;
+  padding-top: 12px;
+
+  border-top: 1px solid #c4d0dd;
+
+  font-size: 12px;
+}
+
+.monthly-summary strong {
+  font-size: 17px;
+  color: var(--navy);
+}
+
+.chart-note {
+  margin: 10px 0 0;
+
+  color: var(--muted);
+
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   CHART 3: MOST COMMON PROBLEM TYPES
+======================================== */
+
+.problem-card {
+  grid-column: 1 / -1;
+}
+
+.problem-chart {
+  display: flex;
+  flex-direction: column;
+
+  gap: 17px;
+  margin-top: 18px;
+}
+
+.problem-chart-item {
+  min-width: 0;
+}
+
+.problem-chart-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+  margin-bottom: 7px;
+
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.problem-chart-label span {
+  overflow-wrap: anywhere;
+}
+
+.problem-chart-label strong {
+  flex-shrink: 0;
+}
+
+.problem-bar-track {
+  width: 100%;
+  height: 14px;
+
+  overflow: hidden;
+
+  background: #d2deec;
+  border-radius: 5px;
+}
+
+.problem-bar {
+  height: 100%;
+  max-width: 100%;
+
+  background: var(--chart-blue);
+  border-radius: 5px;
+
+  transition: width 0.25s ease;
+}
+
+/* ========================================
+   SECTION HEADINGS AND LINKS
+======================================== */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.section-heading h2 {
+  margin: 0;
+
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: var(--blue);
+
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.section-link mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.section-link:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   RECENT COMMUNITY REPORTS
+======================================== */
+
+.recent-reports-section {
+  margin: 0 15px;
+}
+
+.heading-with-icon {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+}
+
+.heading-with-icon mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.recent-report-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+}
+
+/* ========================================
+   UPDATED: CLICKABLE RECENT REPORT CARD
+======================================== */
+
+.recent-report {
+  display: flex;
+  align-items: flex-start;
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 11px;
+  padding: 12px;
+
+  border: 1px solid #b1becc;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--navy);
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.recent-report:hover {
+  background: #dce8f5;
+  border-color: #8caac7;
+
+  box-shadow:
+    0 2px 4px rgba(13, 36, 64, 0.10);
+}
+
+.recent-report:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ========================================
+   REPORT CARD ICON
+======================================== */
+
+.report-icon {
+  display: grid;
+  place-items: center;
+
+  flex: none;
+
+  width: 47px;
+  height: 47px;
+
+  border-radius: 6px;
+
+  background: #d5e3f2;
+  color: var(--navy);
+}
+
+.report-icon mat-icon {
+  font-size: 25px;
+  width: 25px;
+  height: 25px;
+}
+
+/* ========================================
+   REPORT INFORMATION
+======================================== */
+
+.report-information {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-information h3 {
+  margin: 0 0 5px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.report-location {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 3px;
+  margin: 0 0 4px;
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.report-location mat-icon {
+  font-size: 13px;
+  width: 13px;
+  height: 13px;
+}
+
+.report-date {
+  margin: 0 0 8px;
+
+  color: var(--muted);
+
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   REPORT STATUS LABELS
+======================================== */
+
+.report-status {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 9px;
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.report-status[data-status="pending"] {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.report-status[data-status="in_progress"] {
+  color: #1e40af;
+  background: #dbeafe;
+}
+
+.report-status[data-status="resolved"] {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.report-status[data-status="rejected"] {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+/* ========================================
+   NEW: VIEW REPORT DETAILS LABEL
+======================================== */
+
+.report-details-link {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  margin-top: 10px;
+
+  color: var(--blue);
+
+  font-size: 11px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.report-details-link mat-icon {
+  width: 15px;
+  height: 15px;
+
+  font-size: 15px;
+}
+
+.recent-report:hover .report-details-link span {
+  text-decoration: underline;
+}
+
+/* ========================================
+   NEW: REPORT CARD NAVIGATION ARROW
+======================================== */
+
+.recent-report-arrow {
+  align-self: center;
+
+  flex: none;
+
+  width: 22px;
+  height: 22px;
+
+  color: var(--navy);
+
+  font-size: 22px;
+
+  transition: color 0.18s ease;
+}
+
+.recent-report:hover .recent-report-arrow {
+  color: var(--blue);
+}
+
+/* Existing report details styles retained. */
+
+.report-details {
+  margin-top: 10px;
+
+  font-size: 11px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.report-details summary {
+  color: var(--blue);
+}
+
+.report-details p {
+  margin: 8px 0 0;
+}
+
+/* ========================================
+   ADMINISTRATOR ACTIONS
+======================================== */
+
+.admin-actions-section {
+  padding: 0 15px;
+}
+
+.admin-actions-grid {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 10px;
+}
+
+.action-card {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 55px;
+  min-width: 0;
+
+  padding: 13px;
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+
+  color: var(--navy);
+  background: var(--pale);
+
+  font-size: 13px;
+  text-align: left;
+}
+
+.action-card:hover {
+  background: #dce8f5;
+}
+
+.action-card > mat-icon {
+  font-size: 23px;
+  width: 23px;
+  height: 23px;
+}
+
+.action-card > span {
+  flex: 1;
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.action-card .action-arrow {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.sign-out-action {
+  color: #9f2121;
+}
+
+.sign-out-action:hover:not(:disabled) {
+  background: #f1dcdc;
+}
+
+/* ========================================
+   EMPTY STATES
+======================================== */
+
+.empty-message {
+  margin: 15px 0 0;
+  padding: 12px;
+
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+
+  color: var(--muted);
+
+  text-align: center;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   FALLBACK COLLAPSIBLE DESKTOP SIDEBAR
+======================================== */
+
+@media (min-width: 901px) {
+
+  .dashboard-layout.sidebar-collapsed .sidebar {
+    width: 78px;
+
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .dashboard-layout.sidebar-collapsed .main-content {
+    margin-left: 78px;
+  }
+
+  .dashboard-layout.sidebar-collapsed .sidebar-system-name,
+  .dashboard-layout.sidebar-collapsed .side-label,
+  .dashboard-layout.sidebar-collapsed .account-copy {
+    display: none;
+  }
+
+  .dashboard-layout.sidebar-collapsed .sidebar-logo-row {
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 20px;
+    padding: 0;
+  }
+
+  .dashboard-layout.sidebar-collapsed .sidebar-logo {
+    width: 50px;
+    height: 50px;
+
+    border-radius: 9px;
+  }
+
+  .dashboard-layout.sidebar-collapsed .sidebar-links {
+    margin-top: 35px;
+  }
+
+  .dashboard-layout.sidebar-collapsed .side-link {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .dashboard-layout.sidebar-collapsed .sidebar-account {
+    padding: 15px 0 0;
+  }
+
+  .dashboard-layout.sidebar-collapsed .account-identity {
+    justify-content: center;
+  }
+
+}
+
+/* ========================================
+   RESPONSIVE CONTENT WIDTH
+======================================== */
+
+@container (min-width: 500px) {
+
+  .admin-actions-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@container (min-width: 650px) {
+
+  .analytics-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+  }
+
+  .monthly-bar-area {
+    height: 190px;
+  }
+
+}
+
+@container (min-width: 950px) {
+
+  .dashboard-card {
+    padding: 22px;
+  }
+
+  .card-heading h3 {
+    font-size: 15px;
+  }
+
+  .donut-chart {
+    max-width: 195px;
+  }
+
+  .monthly-bar-area {
+    height: 215px;
+  }
+
+  .monthly-label {
+    font-size: 11px;
+  }
+
+  .problem-bar-track {
+    height: 16px;
+  }
+
+  .analytics-grid {
+    gap: 23px;
+  }
+
+}
+
+/* ========================================
+   MOBILE AND TABLET DEVICES
+======================================== */
+
+@media (max-width: 900px) {
+
+  .sidebar {
+    width: min(82vw, 285px);
+
+    transform: translateX(-102%);
+
+    visibility: hidden;
+
+    transition:
+      transform 0.22s ease,
+      visibility 0.22s;
+
+    padding-top: 20px;
+
+    box-shadow:
+      2px 0 15px rgba(0, 0, 0, 0.25);
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .sidebar-system-name {
+    margin-bottom: 24px;
+  }
+
+  .desktop-toggle {
+    display: none;
+  }
+
+  .drawer-close {
+    display: inline-flex;
+  }
+
+  .drawer-backdrop {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: 29;
+
+    border: 0;
+
+    background: rgba(3, 18, 34, 0.48);
+  }
+
+  .main-content {
+    margin-left: 0;
+
+    padding:
+      0 12px
+      calc(84px + env(safe-area-inset-bottom, 0px));
+
+    gap: 18px;
+  }
+
+  .desktop-bell {
+    display: none;
+  }
+
+  /* MOBILE HEADER */
+
+  .mobile-header {
+    display: block;
+
+    margin: 0 -12px;
+    padding: 19px 12px;
+
+    min-height: 93px;
+
+    background: var(--navy);
+    color: var(--pale);
+
+    border-radius: 0 0 14px 14px;
+  }
+
+  .mobile-header-row {
+    display: grid;
+    align-items: center;
+
+    grid-template-columns:
+      32px
+      54px
+      minmax(0, 1fr)
+      33px;
+
+    gap: 8px;
+  }
+
+  .mobile-menu-button {
+    width: 32px;
+    height: 45px;
+  }
+
+  .mobile-menu-button mat-icon {
+    font-size: 27px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .mobile-logo {
+    width: 54px;
+    height: 54px;
+
+    object-fit: contain;
+
+    border-radius: 11px;
+    background: #ffffff;
+  }
+
+  .mobile-system-name {
+    font-size: 15px;
+    line-height: 1.27;
+    font-weight: 500;
+
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-bell {
+    justify-self: end;
+    position: relative;
+
+    width: 32px;
+    height: 40px;
+  }
+
+  .mobile-bell mat-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  /* DASHBOARD CONTENT */
+
+  .dashboard-heading {
+    padding: 4px 5px 0;
+    margin-bottom: 0;
+  }
+
+  .heading-copy h2 {
+    font-size: 19px;
+  }
+
+  .heading-copy p {
+    font-size: 12px;
+  }
+
+  .map-frame {
+    border-width: 2px;
+  }
+
+  .map-preview {
+    min-height: 230px;
+    max-height: 480px;
+  }
+
+  .map-footer {
+    font-size: 10px;
+  }
+
+  .map-legend {
+    gap: 8px 13px;
+  }
+
+  .map-legend-item {
+    font-size: 10px;
+  }
+
+  .analytics-section,
+  .admin-actions-section {
+    padding: 0;
+  }
+
+  .recent-reports-section {
+    margin: 0;
+  }
+
+  .dashboard-card {
+    padding: 15px;
+  }
+
+  .analytics-grid {
+    gap: 14px;
+  }
+
+  .analytics-toolbar {
+    margin-bottom: 10px;
+  }
+
+  .card-heading h3 {
+    font-size: 14px;
+  }
+
+  .monthly-bar-area {
+    height: 160px;
+  }
+
+  .section-heading h2 {
+    font-size: 15px;
+  }
+
+  .section-link {
+    font-size: 11px;
+  }
+
+  /* RESPONSIVE CLICKABLE REPORT CARDS */
+
+  .recent-report {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .recent-report-arrow {
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+  }
+
+  /* MOBILE BOTTOM NAVIGATION */
+
+  .mobile-bottom-nav {
+    display: grid;
+
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+
+    position: fixed;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    z-index: 20;
+
+    height:
+      calc(56px + env(safe-area-inset-bottom, 0px));
+
+    padding-bottom:
+      env(safe-area-inset-bottom, 0px);
+
+    border-top: 1px solid #aab9c9;
+
+    background: var(--pale);
+  }
+
+  .bottom-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    gap: 0;
+    padding: 5px 2px 2px;
+
+    color: var(--navy);
+    background: none;
+
+    font-size: 10px;
+    text-decoration: none;
+  }
+
+  .bottom-link mat-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .bottom-link.active::after {
+    content: '';
+
+    position: absolute;
+
+    bottom: 0;
+
+    width: 33px;
+    height: 2px;
+
+    background: var(--navy);
+  }
+
+}
+
+/* ========================================
+   TABLET DEVICES
+======================================== */
+
+@media (min-width: 600px) and (max-width: 900px) {
+
+  .main-content {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .mobile-header {
+    margin-left: -22px;
+    margin-right: -22px;
+
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .mobile-system-name {
+    font-size: 18px;
+  }
+
+  .heading-copy h2 {
+    font-size: 23px;
+  }
+
+  .dashboard-card {
+    padding: 20px;
+  }
+
+  .map-preview {
+    min-height: 340px;
+  }
+
+  .monthly-bar-area {
+    height: 185px;
+  }
+
+  .bottom-link {
+    font-size: 11px;
+  }
+
+}
+
+/* ========================================
+   SMALL MOBILE DEVICES
+======================================== */
+
+@media (max-width: 360px) {
+
+  .mobile-header-row {
+    grid-template-columns:
+      28px
+      48px
+      minmax(0, 1fr)
+      28px;
+
+    gap: 7px;
+  }
+
+  .mobile-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .mobile-system-name {
+    font-size: 13px;
+  }
+
+  .heading-copy h2 {
+    font-size: 17px;
+  }
+
+  .dashboard-card {
+    padding: 12px;
+  }
+
+  .map-preview {
+    min-height: 210px;
+  }
+
+  .monthly-chart {
+    gap: 3px;
+  }
+
+  .monthly-label {
+    font-size: 9px;
+  }
+
+  .monthly-bar-area {
+    height: 145px;
+  }
+
+  .donut-chart {
+    max-width: 165px;
+  }
+
+  .report-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .recent-report {
+    gap: 7px;
+    padding: 9px;
+  }
+
+  .recent-report-arrow {
+    width: 18px;
+    height: 18px;
+
+    font-size: 18px;
+  }
+
+  .report-details-link {
+    font-size: 10px;
+  }
+
+}
+
+/* ========================================
+   REDUCED MOTION ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sidebar,
+  .main-content,
+  .monthly-bar-value,
+  .problem-bar,
+  .recent-report,
+  .recent-report-arrow {
+    transition: none;
+  }
+
+}
+
+/* ========================================
+   PERSISTENT ADMIN LAYOUT COMPATIBILITY
+======================================== */
+
+:host(.in-admin-layout),
+.dashboard-page.in-shared-layout,
+.in-shared-layout .dashboard-layout {
+  min-height: 0;
+}
+
+.in-shared-layout .main-content {
+  margin-left: 0;
+  transition: none;
+}
+
+@media (max-width: 900px) {
+
+  .in-shared-layout .main-content {
+    padding-top: 18px;
+    padding-bottom: 28px;
+  }
+
+  .in-shared-layout .screen-message {
+    min-height: max(
+      0px,
+      calc(
+        100dvh -
+        149px -
+        env(safe-area-inset-bottom, 0px)
+      )
+    );
+  }
+
+}

@@ -76,14 +76,14 @@
         <!-- INSTRUCTIONS -->
         <p class="verification-instruction">
           Take a picture or upload<br />
-          a fictional sample ID
+          a Barangay Certificate
         </p>
 
         <h2 class="upload-heading">
-          Front and back of the ID
+          Certificate of Residency
         </h2>
 
-        <!-- IMAGE UPLOAD AREA -->
+        <!-- CERTIFICATE UPLOAD AREA -->
         <div
           class="upload-stage"
           aria-describedby="sample-instructions"
@@ -93,35 +93,40 @@
             class="sample-instructions"
             id="sample-instructions"
           >
-            Fictional JPG/PNG samples only.
-            Maximum 3 MB per image.
+            One fictional JPG/PNG certificate.
+            Maximum 3 MB.
           </p>
 
-          <!-- FRONT IMAGE UPLOAD -->
+          <!-- MOBILE CAMERA OPTION -->
+          <!-- Hidden on desktop using CSS -->
           <label
-            class="upload-tile"
-            for="front-sample-image"
+            class="upload-tile camera-tile"
+            for="camera-certificate-image"
           >
 
             <input
-              id="front-sample-image"
+              id="camera-certificate-image"
               class="file-input"
               type="file"
               accept="image/jpeg,image/png"
+              capture="environment"
               [disabled]="isSubmitting"
-              (change)="selectFile($event, 'front')"
+              (change)="selectFile($event, 'camera')"
             />
 
-            @if (frontPreviewUrl) {
+            @if (
+              certificatePreviewUrl &&
+              selectedSource === 'camera'
+            ) {
 
               <img
                 class="preview-image"
-                [src]="frontPreviewUrl"
-                alt="Front sample image preview"
+                [src]="certificatePreviewUrl"
+                alt="Certificate photo preview"
               />
 
               <span class="preview-caption">
-                Change front image
+                Change certificate photo
               </span>
 
             } @else {
@@ -134,42 +139,45 @@
               </mat-icon>
 
               <span class="tile-title">
-                Add Photos
+                Take Photo
               </span>
 
               <span class="tile-description">
-                (Front of sample ID)
+                (Certificate image)
               </span>
 
             }
 
           </label>
 
-          <!-- BACK IMAGE UPLOAD -->
+          <!-- DESKTOP AND MOBILE UPLOAD OPTION -->
           <label
             class="upload-tile"
-            for="back-sample-image"
+            for="upload-certificate-image"
           >
 
             <input
-              id="back-sample-image"
+              id="upload-certificate-image"
               class="file-input"
               type="file"
               accept="image/jpeg,image/png"
               [disabled]="isSubmitting"
-              (change)="selectFile($event, 'back')"
+              (change)="selectFile($event, 'upload')"
             />
 
-            @if (backPreviewUrl) {
+            @if (
+              certificatePreviewUrl &&
+              selectedSource === 'upload'
+            ) {
 
               <img
                 class="preview-image"
-                [src]="backPreviewUrl"
-                alt="Back sample image preview"
+                [src]="certificatePreviewUrl"
+                alt="Uploaded certificate image preview"
               />
 
               <span class="preview-caption">
-                Change back image
+                Change certificate image
               </span>
 
             } @else {
@@ -182,11 +190,11 @@
               </mat-icon>
 
               <span class="tile-title">
-                Upload Photos
+                Upload Photo
               </span>
 
               <span class="tile-description">
-                (Back of sample ID)
+                (Choose certificate image)
               </span>
 
             }
@@ -195,22 +203,18 @@
 
         </div>
 
-        <!-- SELECTED FILES -->
-        @if (frontSample || backSample) {
+        <!-- SELECTED CERTIFICATE -->
+        @if (certificateFile) {
 
-          <div class="selected-files" aria-live="polite">
+          <div
+            class="selected-files"
+            aria-live="polite"
+          >
 
-            @if (frontSample) {
-              <p>
-                Front: {{ frontSample.name }}
-              </p>
-            }
-
-            @if (backSample) {
-              <p>
-                Back: {{ backSample.name }}
-              </p>
-            }
+            <p>
+              Certificate:
+              {{ certificateFile.name }}
+            </p>
 
           </div>
 
@@ -219,7 +223,10 @@
         <!-- ERROR MESSAGE -->
         @if (errorMessage) {
 
-          <p class="feedback-error" role="alert">
+          <p
+            class="feedback-error"
+            role="alert"
+          >
             {{ errorMessage }}
           </p>
 
@@ -243,7 +250,11 @@
             [disabled]="!readyToSubmit"
             (click)="submitVerification()"
           >
-            {{ isSubmitting ? 'Submitting...' : 'Submit' }}
+            {{
+              isSubmitting
+                ? 'Screening...'
+                : 'Submit'
+            }}
           </button>
 
         </div>

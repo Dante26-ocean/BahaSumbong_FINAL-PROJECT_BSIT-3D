@@ -1,181 +1,579 @@
 
-<section class="community-map-page">
+<div
+  class="community-map-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-  <h1>Community Flood & Drainage Map</h1>
+  <!-- MOBILE MENU BACKDROP -->
 
-  <p>
-    Explore the map of Tagoloan,
-    Misamis Oriental, Philippines.
-  </p>
-
-  <p>
-    Click anywhere on the map to select
-    a new report location.
-  </p>
-
-  <p>
-    Blue marker: New report location.
-    Orange markers: Your previously submitted reports.
-  </p>
-
-  <!-- LEAFLET MAP -->
-
-  <div
-    #mapContainer
-    class="map-container"
-    role="region"
-    aria-label="Interactive flood and drainage report map"
-  ></div>
-
-  <hr>
-
-  <!-- SAVED REPORT MARKERS -->
-
-  <h2>My Saved Report Locations</h2>
-
-  @if (reportsLoading()) {
-
-    <p>Loading saved report markers...</p>
-
-  } @else if (reportsError()) {
-
-    <p role="alert">
-      {{ reportsError() }}
-    </p>
-
-  } @else {
-
-    <p>
-      Reports with map coordinates:
-      {{ mappedReports().length }}
-    </p>
-
-    @if (mappedReports().length === 0) {
-
-      <p>
-        You have no saved reports with map
-        coordinates yet.
-      </p>
-
-    } @else {
-
-      <p>
-        Click an orange marker on the map
-        to view its report information.
-      </p>
-
-    }
-
-  }
-
-  <!-- SELECTED EXISTING REPORT -->
-
-  @if (selectedSavedReport(); as savedReport) {
-
-    <h3>Selected Saved Report</h3>
-
-    <p>
-      <strong>Report ID:</strong>
-      {{ savedReport.id }}
-    </p>
-
-    <p>
-      <strong>Problem Type:</strong>
-      {{ savedReport.problemType }}
-    </p>
-
-    <p>
-      <strong>Status:</strong>
-      {{ savedReport.status }}
-    </p>
-
-    <p>
-      <strong>Latitude:</strong>
-      {{ savedReport.latitude.toFixed(6) }}
-    </p>
-
-    <p>
-      <strong>Longitude:</strong>
-      {{ savedReport.longitude.toFixed(6) }}
-    </p>
-
-    <a
-      [routerLink]="[
-        '/community/report-details',
-        savedReport.id
-      ]"
-    >
-      View Report Details
-    </a>
-
-  }
-
-  <hr>
-
-  <!-- NEW REPORT LOCATION -->
-
-  <h2>Selected New Report Location</h2>
-
-  @if (selectedLocation(); as location) {
-
-    <p>
-      <strong>Latitude:</strong>
-      {{ location.latitude.toFixed(6) }}
-    </p>
-
-    <p>
-      <strong>Longitude:</strong>
-      {{ location.longitude.toFixed(6) }}
-    </p>
-
-    <p>
-      New report location marker successfully placed.
-    </p>
+  @if (mobileMenuOpen) {
 
     <button
       type="button"
-      (click)="clearSelectedLocation()"
-    >
-      Clear Selected Location
-    </button>
-
-    <p>
-      Confirm that the selected marker
-      represents the problem location.
-    </p>
-
-    <a
-      [routerLink]="['/community/create-report']"
-      [queryParams]="{
-        latitude: location.latitude,
-        longitude: location.longitude
-      }"
-    >
-      Use This Location for My Report
-    </a>
-
-  } @else {
-
-    <p>
-      No new report location selected.
-    </p>
-
-    <p>
-      Click somewhere on the map to
-      place a new report marker.
-    </p>
+      class="mobile-menu-backdrop"
+      aria-label="Close navigation menu"
+      (click)="closeMobileMenu()"
+    ></button>
 
   }
 
-  <hr>
+  <!-- =====================================
+       DESKTOP SIDEBAR / MOBILE DRAWER
+       ===================================== -->
 
-  <!-- DISCLAIMER -->
+  <aside
+    class="map-sidebar"
+    [class.mobile-open]="mobileMenuOpen"
+    aria-label="Community navigation"
+  >
 
-  <p class="map-note">
-    Note: This map is for community reporting
-    and academic demonstration only.
-    It does not predict or automatically
-    detect flooding.
-  </p>
+    <div class="sidebar-top">
 
-</section>
+      <div class="sidebar-logo-row">
+
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
+
+        <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <button
+          type="button"
+          class="drawer-close"
+          (click)="closeMobileMenu()"
+          aria-label="Close navigation menu"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+
+      </div>
+
+      <h1 class="system-name">
+        <strong>BahaSumbong:</strong>
+        A Flood Prone Area &amp;
+        Drainage Mapping System
+      </h1>
+
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>home</mat-icon>
+        <span>Home</span>
+      </a>
+
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Report"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>add_circle</mat-icon>
+        <span>Report</span>
+      </a>
+
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+        aria-label="My Reports"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>assignment</mat-icon>
+        <span>My reports</span>
+      </a>
+
+      <a
+        routerLink="/community/profile"
+        class="side-link"
+        aria-label="My Profile"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>person</mat-icon>
+        <span>My profile</span>
+      </a>
+
+    </nav>
+
+    <!-- RESIDENT ACCOUNT -->
+
+    <div class="sidebar-account">
+
+      @if (accountPhotoUrl) {
+
+        <img
+          [src]="accountPhotoUrl"
+          class="account-avatar"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+
+      } @else {
+
+        <mat-icon class="account-fallback">
+          account_circle
+        </mat-icon>
+
+      }
+
+      <div class="account-text">
+
+        <strong>{{ displayName }}</strong>
+
+        <small>{{ accountEmail }}</small>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- =====================================
+       MOBILE HEADER
+       ===================================== -->
+
+  <header class="mobile-map-header">
+
+    <button
+      type="button"
+      class="mobile-menu-button"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen"
+      aria-label="Open navigation menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <img
+      src="/auth-pics/USTP-LOGO.jpg"
+      class="mobile-logo"
+      alt="USTP logo"
+    >
+
+    <div class="mobile-system-name">
+
+      Flood Prone Area &amp;
+      Drainage Mapping System
+
+    </div>
+
+    <a
+      routerLink="/community/notifications"
+      class="mobile-notification"
+      aria-label="Notifications"
+    >
+      <mat-icon>notifications_none</mat-icon>
+    </a>
+
+  </header>
+
+  <!-- =====================================
+       MAIN CONTENT
+       ===================================== -->
+
+  <main class="map-main">
+
+    <!-- BACK TO HOME -->
+
+    <a
+      routerLink="/community/dashboard"
+      class="back-link"
+    >
+      <mat-icon>arrow_back_ios</mat-icon>
+      <span>Back to Home</span>
+    </a>
+
+    <!-- PAGE HEADING -->
+
+    <div class="map-heading">
+
+      <h1>Community Flood &amp; Drainage Map</h1>
+
+      <div class="map-introduction">
+
+        <p>
+          Explore the map of Tagoloan,
+          Misamis Oriental, Philippines.
+          Click anywhere on the map to select
+          a new report location.
+        </p>
+
+        <p class="marker-legend">
+
+          <strong class="blue-marker-text">
+            Blue marker:
+          </strong>
+          New report location.
+
+          <strong class="orange-marker-text">
+            Orange markers:
+          </strong>
+          Your previously submitted reports.
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- =====================================
+         INTERACTIVE LEAFLET MAP
+         ===================================== -->
+
+    <section
+      class="map-section"
+      aria-label="Community flood and drainage map"
+    >
+
+      <p class="map-instruction">
+
+        Click an
+        <strong class="orange-marker-text">
+          orange dot
+        </strong>
+        on the map to view its report information.
+
+      </p>
+
+      <div
+        #mapContainer
+        class="map-container"
+        role="region"
+        aria-label="Interactive flood and drainage report map"
+      ></div>
+
+    </section>
+
+    <!-- =====================================
+         REPORT INFORMATION PANEL
+         ===================================== -->
+
+    <section class="map-information-card">
+
+      <!-- LEFT COLUMN: SAVED REPORT COUNT
+           AND SELECTED NEW LOCATION -->
+
+      <div class="map-information-left">
+
+        <div class="saved-reports-section">
+
+          <h2 class="panel-heading">
+
+            <mat-icon>save</mat-icon>
+
+            <span>My Saved Report Locations</span>
+
+          </h2>
+
+          @if (reportsLoading()) {
+
+            <p class="panel-message" role="status">
+              Loading saved report markers...
+            </p>
+
+          } @else if (reportsError()) {
+
+            <p class="panel-error" role="alert">
+              {{ reportsError() }}
+            </p>
+
+          } @else {
+
+            <div class="report-count-row">
+
+              <strong>
+                Reports with map coordinates
+              </strong>
+
+              <span class="count-colon">:</span>
+
+              <span>{{ mappedReports().length }}</span>
+
+            </div>
+
+            @if (mappedReports().length === 0) {
+
+              <p class="panel-message">
+                You have no saved reports with
+                map coordinates yet.
+              </p>
+
+            }
+
+          }
+
+        </div>
+
+        <!-- SELECTED NEW REPORT LOCATION -->
+
+        <div class="new-location-section">
+
+          <h2 class="panel-heading">
+
+            <mat-icon>check_box</mat-icon>
+
+            <span>Selected New Report Location</span>
+
+          </h2>
+
+          @if (selectedLocation(); as location) {
+
+            <div class="new-location-content">
+
+              <dl class="location-information-list">
+
+                <div class="information-row">
+
+                  <dt>Latitude</dt>
+
+                  <dd>
+                    {{ location.latitude.toFixed(6) }}
+                  </dd>
+
+                </div>
+
+                <div class="information-row">
+
+                  <dt>Longitude</dt>
+
+                  <dd>
+                    {{ location.longitude.toFixed(6) }}
+                  </dd>
+
+                </div>
+
+              </dl>
+
+              <p class="selection-success" role="status">
+
+                <mat-icon>check_circle</mat-icon>
+
+                <span>
+                  New report location marker
+                  successfully placed.
+                </span>
+
+              </p>
+
+              <p class="panel-message">
+
+                Confirm that the selected marker
+                represents the problem location.
+
+              </p>
+
+              <div class="location-actions">
+
+                <button
+                  type="button"
+                  class="clear-location-button"
+                  (click)="clearSelectedLocation()"
+                >
+                  Clear Selected Location
+                </button>
+
+                <a
+                  class="use-location-button"
+                  [routerLink]="['/community/create-report']"
+                  [queryParams]="{
+                    latitude: location.latitude,
+                    longitude: location.longitude
+                  }"
+                >
+                  Use This Location for My Report
+                </a>
+
+              </div>
+
+            </div>
+
+          } @else {
+
+            <div class="empty-location">
+
+              <p>No new report location selected.</p>
+
+              <p>
+                Click somewhere on the map
+                to place a new report marker.
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      </div>
+
+      <!-- =====================================
+           RIGHT COLUMN: SELECTED SAVED REPORT
+           ===================================== -->
+
+      <div class="map-information-right">
+
+        <h2 class="selected-report-heading">
+          Selected Saved Report
+        </h2>
+
+        @if (selectedSavedReport(); as savedReport) {
+
+          <dl class="saved-report-information">
+
+            <div class="information-row">
+
+              <dt>Report ID</dt>
+
+              <dd>{{ savedReport.id }}</dd>
+
+            </div>
+
+            <div class="information-row">
+
+              <dt>Problem Type</dt>
+
+              <dd>{{ savedReport.problemType }}</dd>
+
+            </div>
+
+            <div class="information-row">
+
+              <dt>Status</dt>
+
+              <dd>{{ savedReport.status }}</dd>
+
+            </div>
+
+            <div class="information-row">
+
+              <dt>Latitude</dt>
+
+              <dd>
+                {{ savedReport.latitude.toFixed(6) }}
+              </dd>
+
+            </div>
+
+            <div class="information-row">
+
+              <dt>Longitude</dt>
+
+              <dd>
+                {{ savedReport.longitude.toFixed(6) }}
+              </dd>
+
+            </div>
+
+          </dl>
+
+          <div class="saved-report-actions">
+
+            <a
+              class="view-report-link"
+              [routerLink]="[
+                '/community/report-details',
+                savedReport.id
+              ]"
+            >
+              View Report Details
+            </a>
+
+          </div>
+
+        } @else {
+
+          <div class="empty-saved-report">
+
+            <p>No saved report selected.</p>
+
+            <p>
+              Click an orange marker to view
+              its report information.
+            </p>
+
+          </div>
+
+        }
+
+      </div>
+
+    </section>
+
+    <!-- ACADEMIC DEMONSTRATION DISCLAIMER -->
+
+    <p class="map-note">
+
+      Note: This map is for community reporting
+      and academic demonstration only.
+      It does not predict or automatically
+      detect flooding.
+
+    </p>
+
+  </main>
+
+  <!-- =====================================
+       MOBILE BOTTOM NAVIGATION
+       ===================================== -->
+
+  <nav
+    class="mobile-map-nav"
+    aria-label="Bottom navigation"
+  >
+
+    <a routerLink="/community/dashboard">
+
+      <mat-icon>home</mat-icon>
+
+      <span>Home</span>
+
+    </a>
+
+    <a routerLink="/community/my-reports">
+
+      <mat-icon>assignment</mat-icon>
+
+      <span>Reports</span>
+
+    </a>
+
+    <a
+      routerLink="/community/map"
+      class="active"
+      aria-current="page"
+    >
+
+      <mat-icon>map</mat-icon>
+
+      <span>Map</span>
+
+    </a>
+
+    <a routerLink="/community/profile">
+
+      <mat-icon>person</mat-icon>
+
+      <span>My Profile</span>
+
+    </a>
+
+  </nav>
+
+</div>

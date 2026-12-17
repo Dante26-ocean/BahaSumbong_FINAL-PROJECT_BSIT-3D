@@ -1,252 +1,672 @@
 
-<!-- ====================================== -->
-<!-- COMMUNITY RESIDENT NOTIFICATIONS -->
-<!-- ====================================== -->
+<div
+  class="notifications-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<section class="notifications-page">
+  <!-- MOBILE MENU BACKDROP -->
 
-  <h2>My Notifications</h2>
-
-  <p>
-    View updates about your submitted
-    flooding and drainage reports.
-  </p>
-
-  <!-- ==================================== -->
-  <!-- STEP 93.6 - DASHBOARD NAVIGATION -->
-  <!-- ==================================== -->
-
-  <a routerLink="/community/dashboard">
-    Back to Dashboard
-  </a>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- LOADING STATE -->
-  <!-- ==================================== -->
-
-  @if (isLoading) {
-
-    <div class="notifications-loading">
-
-      <p>
-        Loading your notifications...
-      </p>
-
-    </div>
-
+  @if (mobileMenuOpen) {
+    <button
+      type="button"
+      class="mobile-menu-backdrop"
+      aria-label="Close navigation menu"
+      (click)="closeMobileMenu()"
+    ></button>
   }
 
-  <!-- ==================================== -->
-  <!-- ERROR STATE -->
-  <!-- ==================================== -->
+  <!-- DESKTOP SIDEBAR / MOBILE DRAWER -->
 
-  @else if (errorMessage) {
+  <aside
+    class="notifications-sidebar"
+    [class.mobile-open]="mobileMenuOpen"
+    aria-label="Community navigation"
+  >
 
-    <div class="notifications-error">
+    <div class="sidebar-top">
 
-      <p role="alert">
-        {{ errorMessage }}
-      </p>
+      <div class="sidebar-logo-row">
 
-      <button
-        type="button"
-        (click)="refreshNotifications()"
-      >
-        Try Again
-      </button>
-
-    </div>
-
-  }
-
-  <!-- ==================================== -->
-  <!-- EMPTY NOTIFICATIONS STATE -->
-  <!-- ==================================== -->
-
-  @else if (notifications.length === 0) {
-
-    <div class="notifications-empty">
-
-      <h3>No Notifications Yet</h3>
-
-      <p>
-        You don't have any report status
-        updates at the moment.
-      </p>
-
-      <p>
-        Notifications will appear here
-        when an administrator updates
-        the status of your submitted reports.
-      </p>
-
-      <button
-        type="button"
-        (click)="refreshNotifications()"
-      >
-        Refresh Notifications
-      </button>
-
-    </div>
-
-  }
-
-  <!-- ==================================== -->
-  <!-- NOTIFICATION LIST -->
-  <!-- ==================================== -->
-
-  @else {
-
-    <div class="notifications-content">
-
-      <!-- NOTIFICATION HEADER -->
-
-      <div class="notifications-header">
-
-        <h3>
-          Report Status Updates
-        </h3>
-
-        <p>
-          Total Notifications:
-          {{ notifications.length }}
-        </p>
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
 
         <button
           type="button"
-          (click)="refreshNotifications()"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
         >
-          Refresh Notifications
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <button
+          type="button"
+          class="drawer-close"
+          (click)="closeMobileMenu()"
+          aria-label="Close navigation menu"
+        >
+          <mat-icon>close</mat-icon>
         </button>
 
       </div>
 
-      <!-- ================================== -->
-      <!-- INDIVIDUAL NOTIFICATIONS -->
-      <!-- ================================== -->
+      <h1 class="system-name">
+        <strong>BahaSumbong:</strong>
+        A Flood Prone Area &amp;
+        Drainage Mapping System
+      </h1>
 
-      <div
-        class="notifications-list"
-        aria-live="polite"
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+        (click)="closeMobileMenu()"
       >
+        <mat-icon>home</mat-icon>
+        <span>Home</span>
+      </a>
 
-        @for (
-          notification of notifications;
-          track notification.id
-        ) {
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Report"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>add_circle</mat-icon>
+        <span>Report</span>
+      </a>
 
-          <article
-            class="notification-item"
-            [class.notification-in-progress]="
-              notification.status === 'in_progress'
-            "
-            [class.notification-resolved]="
-              notification.status === 'resolved'
-            "
-            [class.notification-rejected]="
-              notification.status === 'rejected'
-            "
-          >
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+        aria-label="My Reports"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>assignment</mat-icon>
+        <span>My reports</span>
+      </a>
 
-            <!-- NOTIFICATION TITLE -->
+      <a
+        routerLink="/community/profile"
+        class="side-link"
+        aria-label="My Profile"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon>person</mat-icon>
+        <span>My profile</span>
+      </a>
 
-            <div class="notification-title">
+    </nav>
 
-              <h4>
-                {{ notification.problemType }}
-              </h4>
+    <!-- RESIDENT ACCOUNT -->
 
-              <!-- REPORT STATUS -->
+    <div class="sidebar-account">
 
-              <p>
-                <strong>Status:</strong>
+      @if (accountPhotoUrl) {
+        <img
+          [src]="accountPhotoUrl"
+          class="account-avatar"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+      } @else {
+        <mat-icon class="account-fallback">
+          account_circle
+        </mat-icon>
+      }
 
-                <span class="notification-status">
-                  {{ notification.statusLabel }}
-                </span>
-              </p>
-
-            </div>
-
-            <!-- NOTIFICATION MESSAGE -->
-
-            <div class="notification-message">
-
-              <p>
-                {{ notification.message }}
-              </p>
-
-            </div>
-
-            <!-- REPORT LOCATION -->
-
-            <div class="notification-location">
-
-              <p>
-                <strong>Location:</strong>
-
-                @if (notification.locationDescription) {
-
-                  {{ notification.locationDescription }}
-
-                } @else {
-
-                  Location unavailable
-
-                }
-              </p>
-
-            </div>
-
-            <!-- REPORT UPDATE DATE -->
-
-            <div class="notification-date">
-
-              <p>
-                <strong>Updated:</strong>
-                {{ notification.updatedAtText }}
-              </p>
-
-            </div>
-
-            <!-- REPORT IDENTIFIER -->
-
-            <div class="notification-report-id">
-
-              <p>
-                <strong>Report ID:</strong>
-                {{ notification.reportId }}
-              </p>
-
-            </div>
-
-            <!-- ================================== -->
-            <!-- STEP 93.6 - REPORT NAVIGATION -->
-            <!-- ================================== -->
-
-            <div class="notification-actions">
-
-              <a
-                [routerLink]="[
-                  '/community/report-details',
-                  notification.reportId
-                ]"
-              >
-                View Report Details
-              </a>
-
-            </div>
-
-          </article>
-
-        }
-
+      <div class="account-text">
+        <strong>{{ displayName }}</strong>
+        <small>{{ accountEmail }}</small>
       </div>
 
     </div>
 
-  }
+  </aside>
 
-</section>
+  <!-- MOBILE HEADER -->
+
+  <header class="mobile-notifications-header">
+
+    <button
+      type="button"
+      class="mobile-menu-button"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen"
+      aria-label="Open navigation menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <img
+      src="/auth-pics/USTP-LOGO.jpg"
+      class="mobile-logo"
+      alt="USTP logo"
+    >
+
+    <div class="mobile-system-name">
+      Flood Prone Area &amp;
+      Drainage Mapping System
+    </div>
+
+    <a
+      routerLink="/community/notifications"
+      class="mobile-notification-icon"
+      aria-label="Notifications"
+      aria-current="page"
+    >
+
+      <mat-icon>notifications_none</mat-icon>
+
+      @if (unreadCount > 0) {
+        <span class="notification-count-badge">
+          {{ unreadCount > 99 ? '99+' : unreadCount }}
+        </span>
+      }
+
+    </a>
+
+  </header>
+
+  <!-- MAIN CONTENT -->
+
+  <main class="notifications-main">
+
+    <!-- BACK TO HOME -->
+
+    <a
+      routerLink="/community/dashboard"
+      class="back-link"
+    >
+      <mat-icon>arrow_back_ios</mat-icon>
+      <span>Back to Home</span>
+    </a>
+
+    <!-- LOADING STATE -->
+
+    @if (isLoading) {
+
+      <div class="notifications-state">
+
+        <mat-icon class="state-icon">
+          hourglass_empty
+        </mat-icon>
+
+        <p role="status">
+          Loading your notifications...
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ERROR STATE -->
+
+    @else if (errorMessage) {
+
+      <div class="notifications-state">
+
+        <mat-icon class="state-icon error-icon">
+          error_outline
+        </mat-icon>
+
+        <p
+          class="state-error"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+
+        <button
+          type="button"
+          class="state-action-button"
+          (click)="refreshNotifications()"
+        >
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+    <!-- ======================================
+         EMPTY NOTIFICATIONS STATE
+         REFRESH BUTTON REMOVED
+         ====================================== -->
+
+    @else if (notifications.length === 0) {
+
+      <div class="notifications-state notifications-empty">
+
+        <p role="status">
+          No notifications received.
+        </p>
+
+      </div>
+
+    }
+
+    <!-- RECEIVED NOTIFICATIONS -->
+
+    @else {
+
+      <div class="notifications-content">
+
+        <!-- PAGE HEADING -->
+
+        <div class="notifications-heading">
+
+          <h1>My Notifications</h1>
+
+          <p>
+            View updates about your submitted reports
+            and support requests.
+          </p>
+
+        </div>
+
+        <!-- NOTIFICATION COUNTERS -->
+
+        <div class="notification-summary">
+
+          <div class="summary-item">
+            <span>Total Notifications</span>
+            <strong>{{ notifications.length }}</strong>
+          </div>
+
+          <div class="summary-item">
+            <span>Unread</span>
+            <strong>{{ unreadCount }}</strong>
+          </div>
+
+          <div class="summary-item">
+            <span>Community Reports</span>
+            <strong>{{ reportNotificationCount }}</strong>
+          </div>
+
+          <div class="summary-item">
+            <span>Support Requests</span>
+            <strong>{{ supportNotificationCount }}</strong>
+          </div>
+
+        </div>
+
+        <!-- NOTIFICATION ACTIONS -->
+
+        <div class="notifications-toolbar">
+
+          <h2>Report and Support Status Updates</h2>
+
+          <div class="toolbar-actions">
+
+            @if (
+              unreadCount > 0 ||
+              isMarkingAllAsRead
+            ) {
+
+              <button
+                type="button"
+                class="mark-all-button"
+                (click)="markAllNotificationsAsRead()"
+                [disabled]="
+                  isMarkingAllAsRead ||
+                  hasIndividualUpdates
+                "
+              >
+
+                <mat-icon>done_all</mat-icon>
+
+                @if (isMarkingAllAsRead) {
+                  <span>Marking All as Read...</span>
+                } @else {
+                  <span>Mark All as Read</span>
+                }
+
+              </button>
+
+            }
+
+            <button
+              type="button"
+              class="refresh-button"
+              (click)="refreshNotifications()"
+              [disabled]="isMarkingAllAsRead"
+              aria-label="Refresh notifications"
+            >
+              <mat-icon>refresh</mat-icon>
+              <span>Refresh</span>
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- READ / UNREAD ACTION ERROR -->
+
+        @if (actionErrorMessage) {
+
+          <p
+            class="notification-action-error"
+            role="alert"
+          >
+            {{ actionErrorMessage }}
+          </p>
+
+        }
+
+        <!-- INDIVIDUAL NOTIFICATIONS -->
+
+        <div
+          class="notifications-list"
+          aria-live="polite"
+        >
+
+          @for (
+            notification of notifications;
+            track notification.id
+          ) {
+
+            <article
+              class="notification-item"
+              [class.notification-in-progress]="
+                notification.status === 'in_progress'
+              "
+              [class.notification-resolved]="
+                notification.status === 'resolved'
+              "
+              [class.notification-rejected]="
+                notification.status === 'rejected'
+              "
+              [class.notification-unread]="
+                !notification.isRead
+              "
+              [class.notification-support]="
+                notification.type === 'support'
+              "
+            >
+
+              <!-- NOTIFICATION ICON -->
+
+              <div class="notification-icon">
+
+                @if (notification.type === 'support') {
+
+                  <mat-icon>headset_mic</mat-icon>
+
+                } @else if (
+                  notification.status === 'resolved'
+                ) {
+
+                  <mat-icon>check_circle</mat-icon>
+
+                } @else if (
+                  notification.status === 'rejected'
+                ) {
+
+                  <mat-icon>error_outline</mat-icon>
+
+                } @else {
+
+                  <mat-icon>assignment</mat-icon>
+
+                }
+
+              </div>
+
+              <!-- NOTIFICATION INFORMATION -->
+
+              <div class="notification-body">
+
+                <div class="notification-top-row">
+
+                  <div class="notification-type">
+
+                    @if (notification.type === 'report') {
+                      Community Report
+                    } @else {
+                      Support Request
+                    }
+
+                  </div>
+
+                  <span
+                    class="read-state"
+                    [class.unread-state]="!notification.isRead"
+                  >
+
+                    @if (!notification.isRead) {
+
+                      <span class="unread-dot"></span>
+
+                      Unread
+
+                    } @else {
+
+                      Read
+
+                    }
+
+                  </span>
+
+                </div>
+
+                <!-- NOTIFICATION TITLE -->
+
+                <div class="notification-title">
+
+                  <h3>{{ notification.title }}</h3>
+
+                  <span class="notification-status">
+                    {{ notification.statusLabel }}
+                  </span>
+
+                </div>
+
+                <!-- NOTIFICATION MESSAGE -->
+
+                <p class="notification-message">
+                  {{ notification.message }}
+                </p>
+
+                <!-- REPORT LOCATION -->
+
+                @if (notification.type === 'report') {
+
+                  <div class="notification-location">
+
+                    <mat-icon>location_on</mat-icon>
+
+                    <span>
+
+                      <strong>Location:</strong>
+
+                      {{
+                        notification.locationDescription ||
+                        'Location unavailable'
+                      }}
+
+                    </span>
+
+                  </div>
+
+                }
+
+                <!-- NOTIFICATION DATE -->
+
+                <div class="notification-date">
+
+                  <mat-icon>schedule</mat-icon>
+
+                  <span>
+                    <strong>Updated:</strong>
+                    {{ notification.updatedAtText }}
+                  </span>
+
+                </div>
+
+                <!-- NOTIFICATION REFERENCE ID -->
+
+                <div class="notification-report-id">
+
+                  @if (notification.type === 'report') {
+
+                    <strong>Report ID:</strong>
+
+                    <span>{{ notification.reportId }}</span>
+
+                  } @else {
+
+                    <strong>Support Request ID:</strong>
+
+                    <span>
+                      {{ notification.supportRequestId }}
+                    </span>
+
+                  }
+
+                </div>
+
+                <!-- NOTIFICATION ACTIONS -->
+
+                <div class="notification-actions">
+
+                  <!-- REPORT DETAILS -->
+
+                  @if (notification.type === 'report') {
+
+                    <a
+                      class="view-details-link"
+                      [routerLink]="[
+                        '/community/report-details',
+                        notification.reportId
+                      ]"
+                      (click)="setNotificationReadStatus(
+                        notification,
+                        true
+                      )"
+                    >
+
+                      View Report Details
+
+                      <mat-icon>chevron_right</mat-icon>
+
+                    </a>
+
+                  } @else {
+
+                    <!-- EXISTING DIRECT SUPPORT LINK -->
+
+                    <a
+                      class="view-details-link"
+                      routerLink="/community/contact-us"
+                      [queryParams]="{
+                        requestId: notification.supportRequestId
+                      }"
+                      (click)="setNotificationReadStatus(
+                        notification,
+                        true
+                      )"
+                    >
+
+                      View Support Request Details
+
+                      <mat-icon>chevron_right</mat-icon>
+
+                    </a>
+
+                  }
+
+                  <!-- INDIVIDUAL READ / UNREAD BUTTON -->
+
+                  <button
+                    type="button"
+                    class="read-toggle-button"
+                    [disabled]="
+                      isUpdatingNotification(notification.id)
+                    "
+                    (click)="setNotificationReadStatus(
+                      notification,
+                      !notification.isRead
+                    )"
+                  >
+
+                    @if (
+                      isUpdatingNotification(notification.id)
+                    ) {
+
+                      <mat-icon>hourglass_empty</mat-icon>
+
+                      <span>Saving...</span>
+
+                    } @else if (notification.isRead) {
+
+                      <mat-icon>markunread</mat-icon>
+
+                      <span>Mark as Unread</span>
+
+                    } @else {
+
+                      <mat-icon>done</mat-icon>
+
+                      <span>Mark as Read</span>
+
+                    }
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      </div>
+
+    }
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+
+  <nav
+    class="mobile-notifications-nav"
+    aria-label="Bottom navigation"
+  >
+
+    <a routerLink="/community/dashboard">
+      <mat-icon>home</mat-icon>
+      <span>Home</span>
+    </a>
+
+    <a routerLink="/community/my-reports">
+      <mat-icon>assignment</mat-icon>
+      <span>Reports</span>
+    </a>
+
+    <a routerLink="/community/map">
+      <mat-icon>map</mat-icon>
+      <span>Map</span>
+    </a>
+
+    <a routerLink="/community/profile">
+      <mat-icon>person</mat-icon>
+      <span>My Profile</span>
+    </a>
+
+  </nav>
+
+</div>

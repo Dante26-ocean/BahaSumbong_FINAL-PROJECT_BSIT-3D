@@ -1,4 +1,3 @@
-
 <!-- ====================================== -->
 <!-- BAHASUMBONG CONTACT US -->
 <!-- ====================================== -->
@@ -105,9 +104,7 @@
       (ngSubmit)="submitContactRequest(contactForm)"
     >
 
-      <!-- ================================ -->
       <!-- SUPPORT TOPIC -->
-      <!-- ================================ -->
 
       <div class="contact-form-field">
 
@@ -136,9 +133,7 @@
 
       </div>
 
-      <!-- ================================ -->
       <!-- SUBJECT -->
-      <!-- ================================ -->
 
       <div class="contact-form-field">
 
@@ -178,9 +173,7 @@
 
       </div>
 
-      <!-- ================================ -->
       <!-- MESSAGE -->
-      <!-- ================================ -->
 
       <div class="contact-form-field">
 
@@ -220,9 +213,7 @@
 
       </div>
 
-      <!-- ================================ -->
       <!-- SUBMISSION ERROR -->
-      <!-- ================================ -->
 
       @if (errorMessage()) {
 
@@ -243,9 +234,7 @@
 
       }
 
-      <!-- ================================ -->
       <!-- SUBMISSION SUCCESS -->
-      <!-- ================================ -->
 
       @if (successMessage()) {
 
@@ -280,9 +269,7 @@
 
       }
 
-      <!-- ================================ -->
       <!-- SUBMIT BUTTON -->
-      <!-- ================================ -->
 
       <button
         type="submit"
@@ -319,7 +306,7 @@
   <hr>
 
   <!-- ==================================== -->
-  <!-- STEP 103.7 - MY SUPPORT REQUESTS -->
+  <!-- MY SUPPORT REQUESTS -->
   <!-- ==================================== -->
 
   <section
@@ -342,9 +329,19 @@
       submitted to BahaSumbong.
     </p>
 
-    <!-- ================================== -->
+    <!-- STEP 114.1 - LINKED REQUEST STATUS -->
+
+    @if (linkedRequestNotFound()) {
+
+      <p role="status">
+        The linked support request could not be found
+        in your account. You can still review your
+        other submitted requests below.
+      </p>
+
+    }
+
     <!-- LOADING REQUEST HISTORY -->
-    <!-- ================================== -->
 
     @if (isLoadingRequests()) {
 
@@ -360,9 +357,7 @@
 
     } @else if (requestsError()) {
 
-      <!-- ================================== -->
       <!-- REQUEST HISTORY ERROR -->
-      <!-- ================================== -->
 
       <p role="alert">
 
@@ -376,9 +371,9 @@
 
     } @else {
 
-      <!-- ================================== -->
+      <!-- ================================ -->
       <!-- RESIDENT REQUEST STATISTICS -->
-      <!-- ================================== -->
+      <!-- ================================ -->
 
       <div class="support-request-statistics">
 
@@ -408,9 +403,9 @@
 
       <hr>
 
-      <!-- ================================== -->
+      <!-- ================================ -->
       <!-- NO SUBMITTED SUPPORT REQUESTS -->
-      <!-- ================================== -->
+      <!-- ================================ -->
 
       @if (supportRequests().length === 0) {
 
@@ -449,7 +444,29 @@
 
             <article
               class="resident-support-request"
+              [id]="'support-request-' + request.id"
+              tabindex="-1"
+              [style.outline]="
+                requestedSupportRequestId() === request.id
+                  ? '2px solid #0866FF'
+                  : null
+              "
+              [style.outline-offset]="
+                requestedSupportRequestId() === request.id
+                  ? '4px'
+                  : null
+              "
             >
+
+              @if (
+                requestedSupportRequestId() === request.id
+              ) {
+
+                <p role="status">
+                  Support request selected from your notification.
+                </p>
+
+              }
 
               <h3>
                 {{ request.subject }}
@@ -577,6 +594,112 @@
                 </p>
 
               }
+
+              <hr>
+
+              <!-- ================================= -->
+              <!-- STEP 115.3 - ADMINISTRATOR REPLIES -->
+              <!-- ================================= -->
+
+              <section
+                class="resident-support-replies"
+                [attr.aria-label]="
+                  'Administrator replies for ' + request.subject
+                "
+              >
+
+                <h4>
+
+                  <mat-icon aria-hidden="true">
+                    forum
+                  </mat-icon>
+
+                  Administrator Replies
+
+                </h4>
+
+                <!-- REPLIES LOADING STATE -->
+
+                @if (isLoadingReplies()) {
+
+                  <p role="status">
+                    Loading administrator replies...
+                  </p>
+
+                } @else if (repliesError()) {
+
+                  <!-- REPLIES ERROR STATE -->
+
+                  <p role="alert">
+                    {{ repliesError() }}
+                  </p>
+
+                } @else {
+
+                  <!-- MATCH REPLIES TO THIS REQUEST -->
+
+                  @if (
+                    repliesByRequest().get(request.id);
+                    as replies
+                  ) {
+
+                    <p>
+                      <strong>Total Replies:</strong>
+                      {{ replies.length }}
+                    </p>
+
+                    <!-- SAVED ADMINISTRATOR REPLIES -->
+
+                    @for (
+                      reply of replies;
+                      track reply.id
+                    ) {
+
+                      <article class="resident-support-reply">
+
+                        <h4>
+                          Administrator Response
+                        </h4>
+
+                        <p class="support-reply-message">
+                          {{ reply.message }}
+                        </p>
+
+                        <p>
+                          <strong>Sent:</strong>
+
+                          @if (reply.createdAt) {
+
+                            {{ reply.createdAt | date:'medium' }}
+
+                          } @else {
+
+                            Date unavailable
+
+                          }
+
+                        </p>
+
+                        <hr>
+
+                      </article>
+
+                    }
+
+                  } @else {
+
+                    <!-- NO REPLIES FOR THIS REQUEST -->
+
+                    <p>
+                      No administrator replies
+                      for this request yet.
+                    </p>
+
+                  }
+
+                }
+
+              </section>
 
               <hr>
 

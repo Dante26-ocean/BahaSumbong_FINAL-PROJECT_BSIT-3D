@@ -62,3 +62,6 @@ Thumbs.db
 
 # Private credentials folder
 BahaSumbong-Secrets/
+
+# Firebase local cache
+.firebase/

@@ -1,264 +1,1007 @@
 
-<h1>Administrator Dashboard</h1>
+<div
+  class="dashboard-page"
+  [class.in-shared-layout]="sharedLayout !== null"
+>
 
-<p>
-  Monitor community flooding and drainage
-  reports submitted by residents.
-</p>
+  @if (isLoading()) {
 
-<hr>
+    <div class="screen-message" role="status">
+      <mat-icon aria-hidden="true">hourglass_empty</mat-icon>
+      <p>Loading Administrator Dashboard...</p>
+    </div>
 
-<!-- LOADING STATE -->
+  } @else if (errorMessage()) {
 
-@if (isLoading()) {
-
-  <p>Loading Administrator Dashboard...</p>
-
-} @else if (errorMessage()) {
-
-  <!-- ERROR STATE -->
-
-  <p role="alert">
-    {{ errorMessage() }}
-  </p>
-
-} @else {
-
-  <!-- =====================================
-       ADMINISTRATOR INFORMATION
-       ===================================== -->
-
-  <h2>Welcome, {{ adminName() }}!</h2>
-
-  @if (adminEmail()) {
-
-    <p>
-      <strong>Email:</strong>
-      {{ adminEmail() }}
-    </p>
-
-  }
-
-  <hr>
-
-  <!-- =====================================
-       COMMUNITY REPORT STATISTICS
-       ===================================== -->
-
-  <h2>Community Report Statistics</h2>
-
-  <p>
-    <strong>Total Reports:</strong>
-    {{ totalReports() }}
-  </p>
-
-  <p>
-    <strong>Pending Reports:</strong>
-    {{ pendingReports() }}
-  </p>
-
-  <p>
-    <strong>In Progress:</strong>
-    {{ inProgressReports() }}
-  </p>
-
-  <p>
-    <strong>Resolved Reports:</strong>
-    {{ resolvedReports() }}
-  </p>
-
-  <p>
-    <strong>Rejected Reports:</strong>
-    {{ rejectedReports() }}
-  </p>
-
-  <hr>
-
-  <!-- =====================================
-       ADMINISTRATOR NAVIGATION
-       ===================================== -->
-
-  <h2>Administrator Actions</h2>
-
-  <p>
-    <a routerLink="/admin/reports">
-      Manage Community Reports
-    </a>
-  </p>
-
-  <p>
-    <a routerLink="/admin/map">
-      View Community Report Map
-    </a>
-  </p>
-
-  <p>
-    <a routerLink="/admin/verification-requests">
-      Manage Resident Verification Requests
-    </a>
-  </p>
-
-  <p>
-    <a routerLink="/admin/notifications">
-      View Notifications
-    </a>
-  </p>
-
-  <!-- =====================================
-       STEP 103.6 - ADMIN SUPPORT REQUESTS
-       ===================================== -->
-
-  <p>
-    <a routerLink="/admin/support-requests">
-      Manage Support Requests
-    </a>
-  </p>
-
-  <!-- =====================================
-       STEP 99.3 - ADMINISTRATOR PROFILE
-       ===================================== -->
-
-  <p>
-    <a routerLink="/admin/profile">
-      My Profile
-    </a>
-  </p>
-
-  <!-- =====================================
-       ADMINISTRATOR ACCOUNT
-       ===================================== -->
-
-  <h3>Account</h3>
-
-  <button
-    type="button"
-    (click)="signOutAdministrator()"
-    [disabled]="isSigningOut()"
-  >
-    @if (isSigningOut()) {
-
-      Signing Out...
-
-    } @else {
-
-      Sign Out
-
-    }
-  </button>
-
-  @if (signOutError()) {
-
-    <p role="alert">
-      {{ signOutError() }}
-    </p>
-
-  }
-
-  <hr>
-
-  <!-- =====================================
-       RECENT COMMUNITY REPORTS
-       ===================================== -->
-
-  <h2>Recent Community Reports</h2>
-
-  @if (recentReports().length === 0) {
-
-    <p>
-      No community reports have been submitted yet.
-    </p>
+    <div class="screen-message" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ errorMessage() }}</p>
+    </div>
 
   } @else {
 
-    <p>
-      Showing the five most recently submitted reports.
-    </p>
+    <div
+      class="dashboard-layout"
+      [class.sidebar-collapsed]="menuOpen()"
+      (keydown.escape)="closeMenu()"
+    >
 
-    <ul>
+      <!-- FALLBACK SIDEBAR -->
 
-      @for (
-        report of recentReports();
-        track report.id
-      ) {
+      @if (!sharedLayout) {
 
-        <li>
+        @if (menuOpen()) {
+          <button
+            class="drawer-backdrop"
+            type="button"
+            aria-label="Close navigation menu"
+            (click)="closeMenu()"
+          ></button>
+        }
 
-          <h3>
-            Report ID: {{ report.id }}
-          </h3>
+        <aside
+          id="admin-sidebar"
+          class="sidebar"
+          [class.is-open]="menuOpen()"
+          aria-label="Administrator navigation"
+        >
 
-          <p>
-            <strong>Resident ID:</strong>
-            {{ report.residentId }}
-          </p>
+          <div class="sidebar-top">
 
-          <p>
-            <strong>Problem Type:</strong>
-            {{ report.problemType }}
-          </p>
+            <div class="sidebar-logo-row">
 
-          <p>
-            <strong>Description:</strong>
-            {{ report.description }}
-          </p>
+              <img
+                class="sidebar-logo"
+                src="/auth-pics/USTP-LOGO.jpg"
+                alt="USTP logo"
+              >
 
-          <p>
-            <strong>Location:</strong>
-            {{ report.locationDescription }}
-          </p>
+              <button
+                class="icon-button sidebar-toggle desktop-toggle"
+                type="button"
+                (click)="toggleMenu()"
+                [attr.aria-expanded]="!menuOpen()"
+                aria-label="Toggle sidebar"
+              >
+                <mat-icon aria-hidden="true">menu</mat-icon>
+              </button>
 
-          <p>
-            <strong>Status:</strong>
+              <button
+                class="icon-button sidebar-toggle drawer-close"
+                type="button"
+                (click)="closeMenu()"
+                aria-label="Close navigation menu"
+              >
+                <mat-icon aria-hidden="true">menu</mat-icon>
+              </button>
 
-            @switch (report.status) {
+            </div>
 
-              @case ('pending') {
-                Pending
+            <h1 class="sidebar-system-name">
+              <strong>BahaSumbong:</strong>
+              A Flood Prone Area
+              &amp; Drainage Mapping System
+            </h1>
+
+          </div>
+
+          <nav
+            class="sidebar-links"
+            aria-label="Administrator pages"
+          >
+
+            <a
+              class="side-link current"
+              routerLink="/admin/dashboard"
+              aria-current="page"
+              aria-label="Home"
+              title="Home"
+              (click)="closeMenu()"
+            >
+              <mat-icon aria-hidden="true">home</mat-icon>
+              <span class="side-label">Home</span>
+            </a>
+
+            <a
+              class="side-link"
+              routerLink="/admin/reports"
+              aria-label="My reports"
+              title="My reports"
+            >
+              <mat-icon aria-hidden="true">assignment</mat-icon>
+              <span class="side-label">My reports</span>
+            </a>
+
+            <a
+              class="side-link"
+              routerLink="/admin/map"
+              aria-label="Map"
+              title="Map"
+            >
+              <mat-icon aria-hidden="true">map</mat-icon>
+              <span class="side-label">Map</span>
+            </a>
+
+            <a
+              class="side-link"
+              routerLink="/admin/profile"
+              aria-label="My profile"
+              title="My profile"
+            >
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <span class="side-label">My profile</span>
+            </a>
+
+          </nav>
+
+          <!-- ADMINISTRATOR ACCOUNT -->
+
+          <div class="sidebar-account">
+
+            <a
+              class="account-identity"
+              routerLink="/admin/profile"
+              aria-label="Administrator profile"
+            >
+
+              @if (adminPhotoURL()) {
+
+                <img
+                  class="account-avatar"
+                  [src]="adminPhotoURL()"
+                  alt="Administrator profile photo"
+                  referrerpolicy="no-referrer"
+                  (error)="onAdminPhotoError()"
+                >
+
+              } @else {
+
+                <span class="account-avatar account-avatar-fallback">
+                  <mat-icon aria-hidden="true">
+                    account_circle
+                  </mat-icon>
+                </span>
+
               }
 
-              @case ('in_progress') {
-                In Progress
-              }
+              <div class="account-copy">
 
-              @case ('resolved') {
-                Resolved
-              }
+                <span class="account-name">
+                  {{ adminName() }}
+                </span>
 
-              @case ('rejected') {
-                Rejected
-              }
+                <span class="account-email">
+                  {{ adminEmail() }}
+                </span>
 
-              @default {
-                Unknown
-              }
+              </div>
 
-            }
+            </a>
 
-          </p>
+          </div>
 
-          <p>
-            <strong>Date Submitted:</strong>
-
-            @if (report.createdAt) {
-
-              {{ report.createdAt | date:'medium' }}
-
-            } @else {
-
-              Date unavailable
-
-            }
-
-          </p>
-
-          <hr>
-
-        </li>
+        </aside>
 
       }
 
-    </ul>
+      <!-- MAIN DASHBOARD CONTENT -->
+
+      <div
+        class="main-content"
+        id="dashboard-main"
+        [attr.role]="sharedLayout ? null : 'main'"
+      >
+
+        <!-- FALLBACK MOBILE HEADER -->
+
+        @if (!sharedLayout) {
+
+          <header class="mobile-header">
+
+            <div class="mobile-header-row">
+
+              <button
+                class="icon-button mobile-menu-button"
+                type="button"
+                (click)="toggleMenu()"
+                [attr.aria-expanded]="menuOpen()"
+                aria-controls="admin-sidebar"
+                aria-label="Open navigation menu"
+              >
+                <mat-icon aria-hidden="true">menu</mat-icon>
+              </button>
+
+              <img
+                class="mobile-logo"
+                src="/auth-pics/USTP-LOGO.jpg"
+                alt="USTP logo"
+              >
+
+              <span class="mobile-system-name">
+                Flood Prone Area &amp;
+                Drainage Mapping System
+              </span>
+
+              <a
+                class="icon-button mobile-bell"
+                routerLink="/admin/notifications"
+                aria-label="Administrator notifications"
+              >
+
+                <mat-icon aria-hidden="true">
+                  notifications_none
+                </mat-icon>
+
+                @if (
+                  pendingNotificationCount() !== null &&
+                  pendingNotificationCount()! > 0
+                ) {
+
+                  <span class="notification-count">
+                    {{
+                      pendingNotificationCount()! > 99
+                        ? '99+'
+                        : pendingNotificationCount()
+                    }}
+                  </span>
+
+                }
+
+              </a>
+
+            </div>
+
+          </header>
+
+        }
+
+        <!-- DASHBOARD TITLE AND NOTIFICATION BELL -->
+
+        <header class="dashboard-heading">
+
+          <div class="heading-copy">
+            <h2>Community Report Analytics</h2>
+            <p>Administrator Dashboard</p>
+          </div>
+
+          <a
+            class="icon-button desktop-bell"
+            routerLink="/admin/notifications"
+            aria-label="Administrator notifications"
+          >
+
+            <mat-icon aria-hidden="true">
+              notifications_none
+            </mat-icon>
+
+            @if (
+              pendingNotificationCount() !== null &&
+              pendingNotificationCount()! > 0
+            ) {
+
+              <span class="notification-count">
+                {{
+                  pendingNotificationCount()! > 99
+                    ? '99+'
+                    : pendingNotificationCount()
+                }}
+              </span>
+
+            }
+
+          </a>
+
+        </header>
+
+        @if (signOutError()) {
+          <p class="inline-error" role="alert">
+            {{ signOutError() }}
+          </p>
+        }
+
+        <!-- LIVE COMMUNITY MAP -->
+
+        <section
+          class="map-section"
+          aria-label="Community report locations"
+        >
+
+          <div class="map-frame">
+
+            <div
+              #dashboardMapContainer
+              class="map-preview"
+              role="region"
+              aria-label="Interactive map showing community report locations"
+            ></div>
+
+            <a
+              class="expand-map"
+              routerLink="/admin/map"
+              aria-label="Open full community map"
+              title="Open full community map"
+            >
+              <mat-icon aria-hidden="true">
+                open_in_full
+              </mat-icon>
+            </a>
+
+          </div>
+
+          @if (mapError()) {
+
+            <p class="inline-error" role="alert">
+              {{ mapError() }}
+            </p>
+
+          } @else {
+
+            <div class="map-footer">
+
+              <span>
+                {{ mappedReportsCount() }}
+                mapped reports
+              </span>
+
+              <a
+                routerLink="/admin/map"
+                class="section-link"
+              >
+                View on map
+                <mat-icon aria-hidden="true">
+                  arrow_forward
+                </mat-icon>
+              </a>
+
+            </div>
+
+            <div
+              class="map-legend"
+              aria-label="Map marker colors"
+            >
+
+              @for (item of statusChart(); track item.key) {
+
+                <span class="map-legend-item">
+
+                  <span
+                    class="legend-dot"
+                    [style.background-color]="item.color"
+                  ></span>
+
+                  {{ item.label }}
+
+                </span>
+
+              }
+
+            </div>
+
+          }
+
+        </section>
+
+        <!-- REAL-TIME REPORT ANALYTICS -->
+
+        <section
+          class="analytics-section"
+          aria-label="Community report analytics"
+        >
+
+          <div class="analytics-toolbar">
+
+            <span class="live-indicator">
+              <span class="live-dot"></span>
+              Real-time
+            </span>
+
+          </div>
+
+          <div class="analytics-grid">
+
+            <!-- CHART 1: STATUS DISTRIBUTION -->
+
+            <article class="dashboard-card status-card">
+
+              <div class="card-heading">
+
+                <mat-icon aria-hidden="true">
+                  donut_large
+                </mat-icon>
+
+                <h3>Report Status Distribution</h3>
+
+              </div>
+
+              <div class="status-chart-content">
+
+                <div class="donut-chart">
+
+                  <svg
+                    viewBox="0 0 200 200"
+                    role="img"
+                    aria-label="Community report status distribution"
+                  >
+
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="70"
+                      fill="none"
+                      stroke="#dce5ef"
+                      stroke-width="24"
+                    />
+
+                    @for (
+                      item of statusChart();
+                      track item.key
+                    ) {
+
+                      @if (item.count > 0) {
+
+                        <circle
+                          cx="100"
+                          cy="100"
+                          r="70"
+                          fill="none"
+                          [attr.stroke]="item.color"
+                          stroke-width="24"
+                          transform="rotate(-90 100 100)"
+                          [attr.stroke-dasharray]="item.dashArray"
+                          [attr.stroke-dashoffset]="item.dashOffset"
+                        >
+                          <title>
+                            {{ item.label }}:
+                            {{ item.count }} reports
+                          </title>
+                        </circle>
+
+                      }
+
+                    }
+
+                    <text
+                      x="100"
+                      y="98"
+                      text-anchor="middle"
+                      class="donut-total"
+                    >
+                      {{ totalReports() }}
+                    </text>
+
+                    <text
+                      x="100"
+                      y="119"
+                      text-anchor="middle"
+                      class="donut-label"
+                    >
+                      Total Reports
+                    </text>
+
+                  </svg>
+
+                </div>
+
+                <div class="status-legend">
+
+                  @for (
+                    item of statusChart();
+                    track item.key
+                  ) {
+
+                    <div class="legend-item">
+
+                      <span
+                        class="legend-dot"
+                        [style.background-color]="item.color"
+                      ></span>
+
+                      <div class="legend-information">
+
+                        <span class="legend-label">
+                          {{ item.label }}
+                        </span>
+
+                        <span class="legend-percentage">
+                          {{ item.percentage }}%
+                        </span>
+
+                      </div>
+
+                      <strong>{{ item.count }}</strong>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              </div>
+
+              @if (totalReports() === 0) {
+
+                <p class="empty-message">
+                  No reports available for status analytics.
+                </p>
+
+              }
+
+            </article>
+
+            <!-- CHART 2: MONTHLY REPORT SUBMISSIONS -->
+
+            <article class="dashboard-card monthly-card">
+
+              <div class="card-heading">
+
+                <mat-icon aria-hidden="true">
+                  bar_chart
+                </mat-icon>
+
+                <h3>Monthly Report Submissions</h3>
+
+              </div>
+
+              <p class="card-description">
+                Reports submitted during the last six calendar months.
+              </p>
+
+              <div
+                class="monthly-chart"
+                role="group"
+                aria-label="Monthly report submissions over six months"
+              >
+
+                @for (
+                  month of monthlyChart();
+                  track month.key
+                ) {
+
+                  <div class="monthly-column">
+
+                    <div class="monthly-bar-area">
+
+                      <div
+                        class="monthly-bar-value"
+                        [style.height.%]="month.height / 135 * 100"
+                        role="img"
+                        [attr.aria-label]="
+                          month.label +
+                          ': ' +
+                          month.count +
+                          ' reports'
+                        "
+                      >
+
+                        <span class="monthly-count">
+                          {{ month.count }}
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                    <span class="monthly-label">
+                      {{ month.label }}
+                    </span>
+
+                  </div>
+
+                }
+
+              </div>
+
+              <div class="monthly-summary">
+
+                <span>Reports in this period</span>
+
+                <strong>
+                  {{ recentSixMonthsTotal() }}
+                </strong>
+
+              </div>
+
+              @if (recentSixMonthsTotal() === 0) {
+
+                <p class="empty-message">
+                  No dated reports were submitted during this period.
+                </p>
+
+              }
+
+              <p class="chart-note">
+                Reports outside this period or without
+                a submission date are not included.
+              </p>
+
+            </article>
+
+            <!-- CHART 3: MOST COMMON PROBLEM TYPES -->
+
+            <article class="dashboard-card problem-card">
+
+              <div class="card-heading">
+
+                <mat-icon aria-hidden="true">
+                  assessment
+                </mat-icon>
+
+                <h3>Most Common Reported Problem Types</h3>
+
+              </div>
+
+              <p class="card-description">
+                Top five problem types across all reports.
+                Additional types are grouped as Other.
+              </p>
+
+              @if (problemTypeChart().length === 0) {
+
+                <p class="empty-message">
+                  No reports available for problem type analytics.
+                </p>
+
+              } @else {
+
+                <div class="problem-chart">
+
+                  @for (
+                    problem of problemTypeChart();
+                    track problem.key
+                  ) {
+
+                    <div class="problem-chart-item">
+
+                      <div class="problem-chart-label">
+
+                        <span>{{ problem.label }}</span>
+
+                        <strong>{{ problem.count }}</strong>
+
+                      </div>
+
+                      <div
+                        class="problem-bar-track"
+                        role="img"
+                        [attr.aria-label]="
+                          problem.label +
+                          ': ' +
+                          problem.count +
+                          ' reports'
+                        "
+                      >
+
+                        <div
+                          class="problem-bar"
+                          [style.width.%]="
+                            problem.barWidth / 345 * 100
+                          "
+                        ></div>
+
+                      </div>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+            </article>
+
+          </div>
+
+        </section>
+
+        <!-- =====================================
+             UPDATED: CLICKABLE RECENT REPORTS
+        ====================================== -->
+
+        <section class="dashboard-card recent-reports-section">
+
+          <div class="section-heading">
+
+            <h2 class="heading-with-icon">
+
+              <mat-icon aria-hidden="true">
+                assignment
+              </mat-icon>
+
+              Recent Reports
+
+            </h2>
+
+            <a
+              routerLink="/admin/reports"
+              class="section-link"
+            >
+              View All
+
+              <mat-icon aria-hidden="true">
+                arrow_forward
+              </mat-icon>
+            </a>
+
+          </div>
+
+          @if (recentReports().length === 0) {
+
+            <p class="empty-message">
+              No community reports have been submitted yet.
+            </p>
+
+          } @else {
+
+            <div class="recent-report-list">
+
+              @for (
+                report of recentReports();
+                track report.id
+              ) {
+
+                <!-- ENTIRE REPORT CARD IS CLICKABLE -->
+
+                <a
+                  class="recent-report"
+                  routerLink="/admin/reports"
+                  [queryParams]="{ reportId: report.id }"
+                  [attr.aria-label]="
+                    'View full details for ' +
+                    formatProblemType(report.problemType) +
+                    ', report ' +
+                    report.id
+                  "
+                  title="View full report details"
+                >
+
+                  <div class="report-icon">
+
+                    <mat-icon aria-hidden="true">
+                      assignment
+                    </mat-icon>
+
+                  </div>
+
+                  <div class="report-information">
+
+                    <h3>
+                      {{ formatProblemType(report.problemType) }}
+                    </h3>
+
+                    <p class="report-location">
+
+                      <mat-icon aria-hidden="true">
+                        place
+                      </mat-icon>
+
+                      {{
+                        report.locationDescription ||
+                        'Location unavailable'
+                      }}
+
+                    </p>
+
+                    <p class="report-date">
+
+                      @if (report.createdAt) {
+
+                        {{
+                          report.createdAt
+                            | date:'MMM d, y | h:mm a'
+                        }}
+
+                      } @else {
+
+                        Date unavailable
+
+                      }
+
+                    </p>
+
+                    <span
+                      class="report-status"
+                      [attr.data-status]="report.status"
+                    >
+
+                      @switch (report.status) {
+
+                        @case ('pending') {
+                          Pending
+                        }
+
+                        @case ('in_progress') {
+                          In Progress
+                        }
+
+                        @case ('resolved') {
+                          Resolved
+                        }
+
+                        @case ('rejected') {
+                          Rejected
+                        }
+
+                        @default {
+                          Unknown
+                        }
+
+                      }
+
+                    </span>
+
+                    <!-- FULL REPORT DETAILS LINK LABEL -->
+
+                    <div class="report-details-link">
+
+                      <span>View Report Details</span>
+
+                      <mat-icon aria-hidden="true">
+                        arrow_forward
+                      </mat-icon>
+
+                    </div>
+
+                  </div>
+
+                  <!-- REPORT CARD NAVIGATION ARROW -->
+
+                  <mat-icon
+                    class="recent-report-arrow"
+                    aria-hidden="true"
+                  >
+                    chevron_right
+                  </mat-icon>
+
+                </a>
+
+              }
+
+            </div>
+
+          }
+
+        </section>
+
+        <!-- ADMINISTRATOR ACTIONS -->
+
+        <section class="admin-actions-section">
+
+          <div class="section-heading">
+            <h2>Administrator Actions</h2>
+          </div>
+
+          <div class="admin-actions-grid">
+
+            <a
+              routerLink="/admin/verification-requests"
+              class="action-card"
+            >
+
+              <mat-icon aria-hidden="true">
+                verified_user
+              </mat-icon>
+
+              <span>Verification Requests</span>
+
+              <mat-icon
+                class="action-arrow"
+                aria-hidden="true"
+              >
+                chevron_right
+              </mat-icon>
+
+            </a>
+
+            <a
+              routerLink="/admin/support-requests"
+              class="action-card"
+            >
+
+              <mat-icon aria-hidden="true">
+                contact_support
+              </mat-icon>
+
+              <span>Support Requests</span>
+
+              <mat-icon
+                class="action-arrow"
+                aria-hidden="true"
+              >
+                chevron_right
+              </mat-icon>
+
+            </a>
+
+            <!-- FALLBACK SIGN OUT -->
+
+            @if (!sharedLayout) {
+
+              <button
+                class="action-card sign-out-action"
+                type="button"
+                (click)="signOutAdministrator()"
+                [disabled]="isSigningOut()"
+              >
+
+                <mat-icon aria-hidden="true">
+                  logout
+                </mat-icon>
+
+                <span>
+                  {{
+                    isSigningOut()
+                      ? 'Signing Out...'
+                      : 'Sign Out'
+                  }}
+                </span>
+
+                <mat-icon
+                  class="action-arrow"
+                  aria-hidden="true"
+                >
+                  chevron_right
+                </mat-icon>
+
+              </button>
+
+            }
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- FALLBACK MOBILE BOTTOM NAVIGATION -->
+
+      @if (!sharedLayout) {
+
+        <nav
+          class="mobile-bottom-nav"
+          aria-label="Bottom navigation"
+        >
+
+          <a
+            class="bottom-link active"
+            routerLink="/admin/dashboard"
+            aria-current="page"
+            (click)="closeMenu()"
+          >
+            <mat-icon aria-hidden="true">home</mat-icon>
+            <span>Home</span>
+          </a>
+
+          <a
+            class="bottom-link"
+            routerLink="/admin/reports"
+          >
+            <mat-icon aria-hidden="true">assignment</mat-icon>
+            <span>My Reports</span>
+          </a>
+
+          <a
+            class="bottom-link"
+            routerLink="/admin/map"
+          >
+            <mat-icon aria-hidden="true">map</mat-icon>
+            <span>Map</span>
+          </a>
+
+          <a
+            class="bottom-link"
+            routerLink="/admin/profile"
+          >
+            <mat-icon aria-hidden="true">person</mat-icon>
+            <span>My Profile</span>
+          </a>
+
+        </nav>
+
+      }
+
+    </div>
 
   }
 
-}
+</div>

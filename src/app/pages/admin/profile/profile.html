@@ -1,153 +1,692 @@
 
-<!-- ====================================== -->
-<!-- ADMINISTRATOR PROFILE -->
-<!-- ====================================== -->
+<div class="profile-page">
 
-<section class="admin-profile-page">
+  <section class="profile-main">
 
-  <h1>Administrator Profile</h1>
+    <!-- BACK TO HOME AND REFRESH -->
 
-  <p>
-    View your administrator account
-    information in BahaSumbong.
-  </p>
+    <div class="profile-topbar">
 
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- LOADING STATE -->
-  <!-- ==================================== -->
-
-  @if (isLoading()) {
-
-    <div class="profile-loading">
-
-      <p role="status">
-        Loading administrator profile...
-      </p>
-
-    </div>
-
-  }
-
-  <!-- ==================================== -->
-  <!-- ERROR STATE -->
-  <!-- ==================================== -->
-
-  @else if (errorMessage()) {
-
-    <div class="profile-error">
-
-      <p role="alert">
-        {{ errorMessage() }}
-      </p>
-
-      <button
-        type="button"
-        (click)="refreshProfile()"
+      <a
+        routerLink="/admin/dashboard"
+        class="back-link"
       >
-        Try Again
-      </button>
+        <mat-icon aria-hidden="true">
+          arrow_back_ios
+        </mat-icon>
 
-    </div>
+        <span>Back to Home</span>
+      </a>
 
-  }
-
-  <!-- ==================================== -->
-  <!-- ADMINISTRATOR PROFILE INFORMATION -->
-  <!-- ==================================== -->
-
-  @else if (adminProfile(); as profile) {
-
-    <div class="profile-content">
-
-      <h2>My Account Information</h2>
-
-      <!-- ================================== -->
-      <!-- DISPLAY NAME -->
-      <!-- ================================== -->
-
-      <div class="profile-field">
-
-        <p>
-          <strong>Display Name:</strong>
-          {{ profile.displayName }}
-        </p>
-
-      </div>
-
-      <!-- ================================== -->
-      <!-- EMAIL ADDRESS -->
-      <!-- ================================== -->
-
-      <div class="profile-field">
-
-        <p>
-          <strong>Email Address:</strong>
-
-          @if (profile.email) {
-
-            {{ profile.email }}
-
-          } @else {
-
-            Email unavailable
-
-          }
-        </p>
-
-      </div>
-
-      <!-- ================================== -->
-      <!-- ACCOUNT ROLE -->
-      <!-- ================================== -->
-
-      <div class="profile-field">
-
-        <p>
-          <strong>Account Role:</strong>
-
-          @if (profile.role === 'admin') {
-
-            Administrator
-
-          }
-
-        </p>
-
-      </div>
-
-      <hr>
-
-      <!-- ================================== -->
-      <!-- ACCOUNT INFORMATION -->
-      <!-- ================================== -->
-
-      <h3>Administrator Account</h3>
-
-      <p>
-        This account is authorized to
-        access administrator features,
-        including resident verification
-        and community report management.
-      </p>
-
-      <p>
-        Administrator accounts are
-        created separately and do not
-        require public registration.
-      </p>
-
-      <hr>
-
-      <!-- ================================== -->
-      <!-- REFRESH PROFILE -->
-      <!-- ================================== -->
-
-      <div class="profile-actions">
+      @if (!isLoading() && adminProfile()) {
 
         <button
           type="button"
+          class="refresh-profile-button"
+          aria-label="Refresh profile"
+          title="Refresh profile"
+          [disabled]="isSaving()"
+          (click)="refreshProfile()"
+        >
+          <mat-icon aria-hidden="true">
+            refresh
+          </mat-icon>
+        </button>
+
+      }
+
+    </div>
+
+    <!-- LOADING STATE -->
+
+    @if (isLoading()) {
+
+      <div class="profile-state">
+
+        <mat-icon
+          class="state-icon"
+          aria-hidden="true"
+        >
+          hourglass_empty
+        </mat-icon>
+
+        <p role="status">
+          Loading administrator profile...
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ERROR STATE -->
+
+    @else if (errorMessage()) {
+
+      <div class="profile-state">
+
+        <mat-icon
+          class="state-icon error-icon"
+          aria-hidden="true"
+        >
+          error_outline
+        </mat-icon>
+
+        <p
+          class="state-error"
+          role="alert"
+        >
+          {{ errorMessage() }}
+        </p>
+
+        <button
+          type="button"
+          class="state-action-button"
+          (click)="refreshProfile()"
+        >
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+    <!-- ADMINISTRATOR PROFILE -->
+
+    @else if (adminProfile(); as profile) {
+
+      <div class="profile-content">
+
+        <!-- PROFILE HEADER CARD -->
+
+        <div class="profile-header-card">
+
+          <div class="profile-avatar-wrapper">
+
+            <div class="profile-avatar">
+
+              @if (displayedPhotoURL()) {
+
+                <img
+                  [src]="displayedPhotoURL()"
+                  alt="Administrator profile picture"
+                  referrerpolicy="no-referrer"
+                  (error)="onProfilePhotoError($event)"
+                >
+
+              } @else if (isLoadingPhoto()) {
+
+                <mat-icon aria-hidden="true">
+                  hourglass_empty
+                </mat-icon>
+
+              } @else {
+
+                <mat-icon aria-hidden="true">
+                  account_circle
+                </mat-icon>
+
+              }
+
+            </div>
+
+            <!-- PROFILE PHOTO FILE INPUT -->
+
+            <input
+              #profilePhotoInput
+              type="file"
+              accept="image/jpeg,image/png"
+              [disabled]="isSaving()"
+              (change)="onPhotoSelected($event)"
+              hidden
+            >
+
+            <!-- FUNCTIONAL CAMERA BUTTON -->
+
+            <button
+              type="button"
+              class="camera-button"
+              aria-label="Select profile photo"
+              title="Select profile photo"
+              [disabled]="isSaving()"
+              (click)="openPhotoSelector(profilePhotoInput)"
+            >
+              <mat-icon aria-hidden="true">
+                photo_camera
+              </mat-icon>
+            </button>
+
+          </div>
+
+          <!-- PROFILE HEADER INFORMATION -->
+
+          <div class="profile-header-information">
+
+            <h1>
+              {{ profile.displayName }}
+            </h1>
+
+            <p class="profile-role">
+              Admin
+            </p>
+
+            <div class="profile-contact-bar">
+
+              <div class="contact-item">
+
+                <mat-icon aria-hidden="true">
+                  mail_outline
+                </mat-icon>
+
+                <span>
+                  {{
+                    profile.email ||
+                    'Email unavailable'
+                  }}
+                </span>
+
+              </div>
+
+              <div class="contact-divider"></div>
+
+              <div class="contact-item">
+
+                <mat-icon aria-hidden="true">
+                  call
+                </mat-icon>
+
+                <span>
+                  {{
+                    profile.phoneNumber ||
+                    'Not provided'
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- UNSAVED PHOTO PREVIEW INFORMATION -->
+
+        @if (selectedPhoto(); as photo) {
+
+          <div class="photo-selection-message">
+
+            <mat-icon aria-hidden="true">
+              image
+            </mat-icon>
+
+            <div class="photo-selection-details">
+
+              <strong>
+                New profile photo selected
+              </strong>
+
+              <span>
+                {{ photo.name }}
+              </span>
+
+              <span>
+                Click Save Changes to upload.
+              </span>
+
+            </div>
+
+            <button
+              type="button"
+              class="remove-photo-button"
+              aria-label="Cancel selected photo"
+              title="Cancel selected photo"
+              [disabled]="isSaving()"
+              (click)="removeSelectedPhoto()"
+            >
+              <mat-icon aria-hidden="true">
+                close
+              </mat-icon>
+            </button>
+
+          </div>
+
+        }
+
+        <!-- PHOTO VALIDATION OR RETRIEVAL ERROR -->
+
+        @if (photoErrorMessage()) {
+
+          <p
+            class="profile-message error-message"
+            role="alert"
+          >
+            {{ photoErrorMessage() }}
+          </p>
+
+        }
+
+        <!-- PERSONAL INFORMATION FORM -->
+
+        <form
+          class="profile-form"
+          (submit)="saveProfile($event)"
+        >
+
+          <div class="personal-information-card">
+
+            <div class="information-heading">
+
+              <mat-icon aria-hidden="true">
+                info
+              </mat-icon>
+
+              <h2>
+                Personal Information / User detail
+              </h2>
+
+            </div>
+
+            <div class="profile-fields">
+
+              <!-- FULL NAME -->
+
+              <div
+                class="profile-field"
+                [class.editing]="
+                  editingField() === 'displayName'
+                "
+              >
+
+                <mat-icon
+                  class="field-icon"
+                  aria-hidden="true"
+                >
+                  person
+                </mat-icon>
+
+                <div class="field-content">
+
+                  <label for="admin-full-name">
+                    Full Name
+                  </label>
+
+                  <input
+                    #fullNameInput
+                    id="admin-full-name"
+                    type="text"
+                    autocomplete="name"
+                    maxlength="100"
+                    [value]="draft().displayName"
+                    [readOnly]="
+                      editingField() !== 'displayName' ||
+                      isSaving()
+                    "
+                    (input)="
+                      updateField('displayName', $event)
+                    "
+                    (blur)="
+                      finishEditing('displayName')
+                    "
+                  >
+
+                </div>
+
+                <button
+                  type="button"
+                  class="edit-field-button"
+                  aria-label="Edit full name"
+                  title="Edit full name"
+                  [disabled]="isSaving()"
+                  (click)="
+                    startEditing(
+                      'displayName',
+                      fullNameInput
+                    )
+                  "
+                >
+                  <mat-icon aria-hidden="true">
+                    edit
+                  </mat-icon>
+                </button>
+
+              </div>
+
+              <!-- ACCOUNT ROLE - LOCKED -->
+
+              <div class="profile-field role-field">
+
+                <mat-icon
+                  class="field-icon"
+                  aria-hidden="true"
+                >
+                  supervisor_account
+                </mat-icon>
+
+                <div class="field-content">
+
+                  <label for="admin-role">
+                    Role
+                  </label>
+
+                  <div class="locked-role-box">
+
+                    <input
+                      id="admin-role"
+                      type="text"
+                      value="Admin"
+                      readonly
+                    >
+
+                    <mat-icon
+                      aria-label="Role cannot be edited"
+                      class="lock-icon"
+                    >
+                      lock
+                    </mat-icon>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- AUTHENTICATED EMAIL - LOCKED -->
+
+              <div class="profile-field">
+
+                <mat-icon
+                  class="field-icon"
+                  aria-hidden="true"
+                >
+                  mail_outline
+                </mat-icon>
+
+                <div class="field-content">
+
+                  <label for="admin-email">
+                    Email
+                  </label>
+
+                  <input
+                    id="admin-email"
+                    type="email"
+                    [value]="profile.email"
+                    placeholder="Email unavailable"
+                    readonly
+                  >
+
+                </div>
+
+                <span
+                  class="locked-field-icon"
+                  title="Login email is managed separately"
+                  aria-label="Email is read-only"
+                >
+                  <mat-icon>
+                    lock
+                  </mat-icon>
+                </span>
+
+              </div>
+
+              <!-- PHONE NUMBER -->
+
+              <div
+                class="profile-field"
+                [class.editing]="
+                  editingField() === 'phoneNumber'
+                "
+              >
+
+                <mat-icon
+                  class="field-icon"
+                  aria-hidden="true"
+                >
+                  call
+                </mat-icon>
+
+                <div class="field-content">
+
+                  <label for="admin-phone">
+                    Phone number
+                  </label>
+
+                  <input
+                    #phoneInput
+                    id="admin-phone"
+                    type="tel"
+                    autocomplete="tel"
+                    maxlength="25"
+                    placeholder="None"
+                    [value]="draft().phoneNumber"
+                    [readOnly]="
+                      editingField() !== 'phoneNumber' ||
+                      isSaving()
+                    "
+                    (input)="
+                      updateField('phoneNumber', $event)
+                    "
+                    (blur)="
+                      finishEditing('phoneNumber')
+                    "
+                  >
+
+                </div>
+
+                <button
+                  type="button"
+                  class="edit-field-button"
+                  aria-label="Edit phone number"
+                  title="Edit phone number"
+                  [disabled]="isSaving()"
+                  (click)="
+                    startEditing(
+                      'phoneNumber',
+                      phoneInput
+                    )
+                  "
+                >
+                  <mat-icon aria-hidden="true">
+                    edit
+                  </mat-icon>
+                </button>
+
+              </div>
+
+              <!-- ADDRESS / LOCATION -->
+
+              <div
+                class="profile-field"
+                [class.editing]="
+                  editingField() === 'address'
+                "
+              >
+
+                <mat-icon
+                  class="field-icon location-icon"
+                  aria-hidden="true"
+                >
+                  location_on
+                </mat-icon>
+
+                <div class="field-content">
+
+                  <label for="admin-address">
+                    Address / Location
+                  </label>
+
+                  <input
+                    #addressInput
+                    id="admin-address"
+                    type="text"
+                    autocomplete="street-address"
+                    maxlength="250"
+                    placeholder="None"
+                    [value]="draft().address"
+                    [readOnly]="
+                      editingField() !== 'address' ||
+                      isSaving()
+                    "
+                    (input)="
+                      updateField('address', $event)
+                    "
+                    (blur)="
+                      finishEditing('address')
+                    "
+                  >
+
+                </div>
+
+                <button
+                  type="button"
+                  class="edit-field-button"
+                  aria-label="Edit address"
+                  title="Edit address"
+                  [disabled]="isSaving()"
+                  (click)="
+                    startEditing(
+                      'address',
+                      addressInput
+                    )
+                  "
+                >
+                  <mat-icon aria-hidden="true">
+                    edit
+                  </mat-icon>
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- VALIDATION MESSAGE -->
+
+          @if (
+            hasTextChanges() &&
+            draft().displayName.trim().length < 2
+          ) {
+
+            <p
+              class="profile-message error-message"
+              role="alert"
+            >
+              Full name must contain at least 2 characters.
+            </p>
+
+          }
+
+          @if (
+            hasTextChanges() &&
+            draft().phoneNumber.trim() &&
+            !isSaving() &&
+            !canSave() &&
+            draft().displayName.trim().length >= 2
+          ) {
+
+            <p
+              class="profile-message error-message"
+              role="alert"
+            >
+              Please check your contact phone number
+              and other profile field limits.
+            </p>
+
+          }
+
+          <!-- SAVE ERROR MESSAGE -->
+
+          @if (saveErrorMessage()) {
+
+            <p
+              class="profile-message error-message"
+              role="alert"
+            >
+              {{ saveErrorMessage() }}
+            </p>
+
+          }
+
+          <!-- SAVE SUCCESS MESSAGE -->
+
+          @if (successMessage()) {
+
+            <p
+              class="profile-message success-message"
+              role="status"
+            >
+              {{ successMessage() }}
+            </p>
+
+          }
+
+          <!-- SAVE AND CANCEL -->
+
+          <div class="profile-actions">
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="!canSave()"
+            >
+
+              @if (isSaving()) {
+
+                <mat-icon aria-hidden="true">
+                  hourglass_empty
+                </mat-icon>
+
+                <span>
+                  Saving Changes...
+                </span>
+
+              } @else {
+
+                <span>Save Changes</span>
+
+              }
+
+            </button>
+
+            <button
+              type="button"
+              class="cancel-button"
+              [disabled]="isSaving()"
+              (click)="cancelChanges()"
+            >
+              Cancel
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    }
+
+    <!-- EMPTY PROFILE STATE -->
+
+    @else {
+
+      <div class="profile-state">
+
+        <mat-icon
+          class="state-icon"
+          aria-hidden="true"
+        >
+          account_circle
+        </mat-icon>
+
+        <p>
+          Administrator profile information
+          is currently unavailable.
+        </p>
+
+        <button
+          type="button"
+          class="state-action-button"
           (click)="refreshProfile()"
         >
           Refresh Profile
@@ -155,32 +694,8 @@
 
       </div>
 
-    </div>
+    }
 
-  }
+  </section>
 
-  <!-- ==================================== -->
-  <!-- EMPTY PROFILE STATE -->
-  <!-- ==================================== -->
-
-  @else {
-
-    <div class="profile-empty">
-
-      <p>
-        Administrator profile information
-        is currently unavailable.
-      </p>
-
-      <button
-        type="button"
-        (click)="refreshProfile()"
-      >
-        Refresh Profile
-      </button>
-
-    </div>
-
-  }
-
-</section>
+</div>

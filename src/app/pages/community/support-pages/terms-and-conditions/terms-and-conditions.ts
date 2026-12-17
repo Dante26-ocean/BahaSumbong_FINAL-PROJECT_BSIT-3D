@@ -1,12 +1,18 @@
 
 import {
   Component,
-  signal
+  signal,
+  inject
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
-
 import { MatIconModule } from '@angular/material/icon';
+
+import { auth } from '../../../../firebase';
+
+import {
+  ResidentProfileService
+} from '../../../../services/resident-profile.service';
 
 // =========================================
 // TERMS AND CONDITIONS STRUCTURE
@@ -20,10 +26,6 @@ interface TermsSection {
   points: string[];
 }
 
-// =========================================
-// TERMS AND CONDITIONS COMPONENT
-// =========================================
-
 @Component({
   selector: 'app-terms-and-conditions',
   standalone: true,
@@ -35,6 +37,57 @@ interface TermsSection {
   styleUrl: './terms-and-conditions.css',
 })
 export class TermsAndConditions {
+
+  // =========================================
+  // CENTRALIZED RESIDENT PROFILE
+  // =========================================
+
+  private readonly profileService =
+    inject(ResidentProfileService);
+
+  private get synchronizedProfile() {
+
+    const profile =
+      this.profileService.profile();
+
+    if (
+      !profile ||
+      auth.currentUser?.uid !== profile.uid
+    ) {
+      return null;
+    }
+
+    return profile;
+
+  }
+
+  get displayName(): string {
+    return this.synchronizedProfile?.displayName
+      || 'Resident';
+  }
+
+  get accountEmail(): string {
+    return this.synchronizedProfile?.email
+      || '';
+  }
+
+  get accountPhotoUrl(): string | null {
+    return this.synchronizedProfile?.photoURL
+      || null;
+  }
+
+  // =========================================
+  // DESKTOP SIDEBAR
+  // =========================================
+
+  sidebarCollapsed = false;
+
+  toggleSidebar(): void {
+
+    this.sidebarCollapsed =
+      !this.sidebarCollapsed;
+
+  }
 
   // =========================================
   // SYSTEM INFORMATION
@@ -53,14 +106,12 @@ export class TermsAndConditions {
     'privacy policy or public-service agreement.';
 
   // =========================================
-  // TERMS AND CONDITIONS SECTIONS
+  // DETAILED TERMS AND CONDITIONS
   // =========================================
 
   readonly sections: TermsSection[] = [
 
-    // =====================================
     // 1. ACCEPTABLE USE
-    // =====================================
 
     {
       id: 'acceptable-use',
@@ -90,9 +141,7 @@ export class TermsAndConditions {
       ]
     },
 
-    // =====================================
-    // 2. ACCOUNT REGISTRATION
-    // =====================================
+    // 2. ACCOUNT REGISTRATION AND VERIFICATION
 
     {
       id: 'account-registration',
@@ -114,17 +163,17 @@ export class TermsAndConditions {
 
         'Complete the required demonstration verification process.',
 
+        'Use fictional Barangay Certificate of Residency documents when testing the system.',
+
         'Do not submit another person’s identity or account information.',
 
         'Keep your Google account credentials private.',
 
-        'Contact the administrator if your verification request is rejected or you experience an account problem.'
+        'If your verification request is rejected, follow the instructions to resubmit it or contact the administrator.'
       ]
     },
 
-    // =====================================
     // 3. COMMUNITY REPORTING
-    // =====================================
 
     {
       id: 'community-reporting',
@@ -133,8 +182,9 @@ export class TermsAndConditions {
 
       paragraphs: [
         'Approved residents can submit reports ' +
-        'about flooding, blocked drainage, and ' +
-        'damaged drainage structures.',
+        'about flooding, clogged drainage, broken ' +
+        'drains or gutters, overflowing water, ' +
+        'and other drainage-related concerns.',
 
         'Submitted reports may be reviewed by ' +
         'authorized administrators, who can ' +
@@ -144,11 +194,15 @@ export class TermsAndConditions {
       points: [
         'Choose the appropriate type of flooding or drainage problem.',
 
-        'Provide a clear and accurate description of the concern.',
+        'Provide a clear and accurate title and description of the concern.',
 
-        'Select the correct location on the interactive map.',
+        'Select the correct location on the interactive map and provide its address.',
+
+        'Select the appropriate problem level.',
 
         'Attach 1 to 3 relevant supporting JPG or PNG photos, each no larger than 3 MB.',
+
+        'Only take supporting photos from a safe location.',
 
         'Avoid including unnecessary personal or sensitive information.',
 
@@ -156,9 +210,7 @@ export class TermsAndConditions {
       ]
     },
 
-    // =====================================
-    // 4. REPORT REVIEW
-    // =====================================
+    // 4. ADMINISTRATOR REVIEW
 
     {
       id: 'report-review',
@@ -189,9 +241,7 @@ export class TermsAndConditions {
       ]
     },
 
-    // =====================================
-    // 5. MAP INFORMATION
-    // =====================================
+    // 5. MAP AND LOCATION INFORMATION
 
     {
       id: 'map-information',
@@ -221,9 +271,7 @@ export class TermsAndConditions {
       ]
     },
 
-    // =====================================
     // 6. INFORMATION AND PRIVACY
-    // =====================================
 
     {
       id: 'privacy-information',
@@ -235,9 +283,9 @@ export class TermsAndConditions {
         'for account sign-in and Cloud Firestore ' +
         'for application records.',
 
-        'Supporting report photos are handled ' +
-        'through the application backend ' +
-        'and Cloudinary with protected access.',
+        'Supporting report photos and custom profile ' +
+        'pictures are handled through the application ' +
+        'backend and Cloudinary with protected access.',
 
         'Firestore security rules are designed ' +
         'to restrict residents to their own ' +
@@ -266,28 +314,26 @@ export class TermsAndConditions {
       ]
     },
 
-    // =====================================
     // 7. HELP AND SUPPORT
-    // =====================================
 
     {
       id: 'help-and-support',
-      title: '7. Help and Support Requests',
+      title: '7. Help and Support',
       icon: 'contact_support',
 
       paragraphs: [
-        'BahaSumbong provides Help Center ' +
-        'and Contact Us features for questions ' +
-        'and concerns related to using the system.',
+        'BahaSumbong provides a Help Center ' +
+        'for questions and concerns related ' +
+        'to using the system.',
 
-        'Residents can submit support requests ' +
-        'and monitor their current statuses. ' +
-        'Administrators can review and update ' +
-        'those statuses.',
+        'The Contact Us button in the Help Center ' +
+        'opens Gmail so residents can compose ' +
+        'an email to the system administrator.',
 
-        'Submitting a request does not guarantee ' +
-        'an immediate response or send an email ' +
-        'to the resident.'
+        'Residents must review and send their ' +
+        'email manually. Sending an email does ' +
+        'not automatically create an in-system ' +
+        'support request or guarantee an immediate response.'
       ],
 
       points: [
@@ -301,9 +347,7 @@ export class TermsAndConditions {
       ]
     },
 
-    // =====================================
     // 8. SYSTEM LIMITATIONS
-    // =====================================
 
     {
       id: 'system-limitations',
@@ -333,6 +377,8 @@ export class TermsAndConditions {
 
         'The system does not dispatch emergency responders.',
 
+        'The system does not perform physical drainage repairs.',
+
         'Users should follow instructions from appropriate local authorities during actual emergencies.'
       ]
     }
@@ -357,9 +403,10 @@ export class TermsAndConditions {
 
   toggleSection(sectionId: string): void {
 
-    const sectionExists = this.sections.some(
-      section => section.id === sectionId
-    );
+    const sectionExists =
+      this.sections.some(
+        section => section.id === sectionId
+      );
 
     if (!sectionExists) {
       return;
@@ -367,12 +414,17 @@ export class TermsAndConditions {
 
     this.expandedSectionIds.update(current => {
 
-      const updated = new Set(current);
+      const updated =
+        new Set(current);
 
       if (updated.has(sectionId)) {
+
         updated.delete(sectionId);
+
       } else {
+
         updated.add(sectionId);
+
       }
 
       return updated;
@@ -387,7 +439,9 @@ export class TermsAndConditions {
 
   isSectionExpanded(sectionId: string): boolean {
 
-    return this.expandedSectionIds().has(sectionId);
+    return this.expandedSectionIds().has(
+      sectionId
+    );
 
   }
 
@@ -398,9 +452,13 @@ export class TermsAndConditions {
   expandAll(): void {
 
     this.expandedSectionIds.set(
+
       new Set(
-        this.sections.map(section => section.id)
+        this.sections.map(
+          section => section.id
+        )
       )
+
     );
 
   }

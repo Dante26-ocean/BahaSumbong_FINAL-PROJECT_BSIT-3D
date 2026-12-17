@@ -1,488 +1,417 @@
 
-<!-- ====================================== -->
-<!-- BAHASUMBONG ABOUT US PAGE -->
-<!-- ====================================== -->
+<div
+  class="about-us-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<section class="about-us-page">
+  <!-- =====================================
+       DESKTOP SIDEBAR
+       ===================================== -->
 
-  <!-- ==================================== -->
-  <!-- PAGE HEADER -->
-  <!-- ==================================== -->
+  <aside
+    class="about-sidebar"
+    aria-label="Community navigation"
+  >
 
-  <header class="about-us-header">
+    <div class="sidebar-top">
 
-    <h1>
+      <div class="sidebar-logo-row">
+
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
+
+        <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon aria-hidden="true">
+            menu
+          </mat-icon>
+        </button>
+
+      </div>
+
+      <h1 class="system-name">
+        <strong>BahaSumbong:</strong>
+        A Flood Prone Area &amp;
+        Drainage Mapping System
+      </h1>
+
+    </div>
+
+    <!-- DESKTOP NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+      >
+        <mat-icon aria-hidden="true">home</mat-icon>
+        <span>Home</span>
+      </a>
+
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Create Report"
+      >
+        <mat-icon aria-hidden="true">add_circle</mat-icon>
+        <span>Report</span>
+      </a>
+
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+        aria-label="My Reports"
+      >
+        <mat-icon aria-hidden="true">assignment</mat-icon>
+        <span>My reports</span>
+      </a>
+
+      <a
+        routerLink="/community/profile"
+        class="side-link active"
+        aria-label="My Profile"
+      >
+        <mat-icon aria-hidden="true">person</mat-icon>
+        <span>My profile</span>
+      </a>
+
+    </nav>
+
+    <!-- SYNCHRONIZED RESIDENT ACCOUNT -->
+
+    <div class="sidebar-account">
+
+      @if (accountPhotoUrl) {
+
+        <img
+          [src]="accountPhotoUrl"
+          class="account-avatar"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+
+      } @else {
+
+        <mat-icon
+          class="account-fallback"
+          aria-hidden="true"
+        >
+          account_circle
+        </mat-icon>
+
+      }
+
+      <div class="account-text">
+
+        <strong>{{ displayName }}</strong>
+
+        <small>{{ accountEmail }}</small>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- =====================================
+       MOBILE AND TABLET HEADER
+       ===================================== -->
+
+  <header class="mobile-about-header">
+
+    <a
+      routerLink="/community/profile"
+      class="mobile-back"
+      aria-label="Back to My Profile"
+    >
       <mat-icon aria-hidden="true">
-        info_outline
+        arrow_back_ios
       </mat-icon>
-
-      About Us
-    </h1>
-
-    <p>
-      Learn more about BahaSumbong,
-      its purpose, features, and limitations.
-    </p>
-
-    <a routerLink="/community/dashboard">
-
-      <mat-icon aria-hidden="true">
-        arrow_back
-      </mat-icon>
-
-      Back to Dashboard
-
     </a>
+
+    <span>About Us</span>
 
   </header>
 
-  <hr>
+  <!-- =====================================
+       MAIN CONTENT
+       ===================================== -->
 
-  <!-- ==================================== -->
-  <!-- SYSTEM INTRODUCTION -->
-  <!-- ==================================== -->
+  <main class="about-main">
 
-  <section class="system-introduction">
+    <!-- DESKTOP BACK NAVIGATION -->
 
-    <h2>
-      <mat-icon aria-hidden="true">
-        water_drop
-      </mat-icon>
+    <div class="desktop-back-navigation">
 
-      {{ systemName }}
-    </h2>
+      <a
+        routerLink="/community/dashboard"
+        class="back-link"
+      >
+        <mat-icon aria-hidden="true">
+          arrow_back_ios
+        </mat-icon>
 
-    <h3>
-      {{ systemFullName }}
-    </h3>
-
-    <p>
-      {{ systemDescription }}
-    </p>
-
-    <p>
-      The system is developed as an academic
-      project to demonstrate how web-based
-      technology can support community reporting
-      and organization of flood and drainage
-      information.
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- SYSTEM OBJECTIVE -->
-  <!-- ==================================== -->
-
-  <section class="system-objective">
-
-    <h2>
-      <mat-icon aria-hidden="true">
-        flag
-      </mat-icon>
-
-      Our Objective
-    </h2>
-
-    <p>
-      {{ systemObjective }}
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- SYSTEM FEATURES -->
-  <!-- ==================================== -->
-
-  <section
-    class="system-features"
-    aria-labelledby="systemFeaturesHeading"
-  >
-
-    <h2 id="systemFeaturesHeading">
-
-      <mat-icon aria-hidden="true">
-        dashboard
-      </mat-icon>
-
-      What BahaSumbong Can Do
-
-    </h2>
-
-    <p>
-      BahaSumbong provides the following
-      features to approved community residents.
-    </p>
-
-    <div class="system-feature-list">
-
-      @for (
-        feature of features;
-        track feature.title
-      ) {
-
-        <article class="system-feature-item">
-
-          <h3>
-
-            <mat-icon aria-hidden="true">
-              {{ feature.icon }}
-            </mat-icon>
-
-            {{ feature.title }}
-
-          </h3>
-
-          <p>
-            {{ feature.description }}
-          </p>
-
-          <a [routerLink]="feature.route">
-
-            {{ feature.routeLabel }}
-
-            <mat-icon aria-hidden="true">
-              arrow_forward
-            </mat-icon>
-
-          </a>
-
-        </article>
-
-      }
+        <span>Back to Home</span>
+      </a>
 
     </div>
 
-  </section>
+    <div class="about-content">
 
-  <hr>
+      <!-- =================================
+           SYSTEM INTRODUCTION CARD
+           ================================= -->
 
-  <!-- ==================================== -->
-  <!-- HOW THE SYSTEM WORKS -->
-  <!-- ==================================== -->
+      <section
+        class="about-banner"
+        aria-label="System introduction"
+      >
 
-  <section class="system-process">
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="banner-logo"
+          alt="USTP logo"
+        >
 
-    <h2>
-      <mat-icon aria-hidden="true">
-        account_tree
-      </mat-icon>
+        <div class="banner-text">
 
-      How BahaSumbong Works
-    </h2>
-
-    <ol>
-
-      <li>
-
-        <h3>Resident Account Verification</h3>
-
-        <p>
-          Residents sign in using Google
-          and complete account verification.
-          An administrator reviews their
-          verification request.
-        </p>
-
-      </li>
-
-      <li>
-
-        <h3>Community Report Submission</h3>
-
-        <p>
-          Approved residents select a location,
-          identify the flooding or drainage
-          problem, describe the concern,
-          and attach supporting photos.
-        </p>
-
-      </li>
-
-      <li>
-
-        <h3>Administrator Report Review</h3>
-
-        <p>
-          Authorized administrators examine
-          submitted reports and their
-          supporting information.
-        </p>
-
-      </li>
-
-      <li>
-
-        <h3>Report Status Updates</h3>
-
-        <p>
-          Administrators can update report
-          statuses based on their review.
-          Residents can check the updated
-          statuses through My Reports
-          and Notifications.
-        </p>
-
-      </li>
-
-      <li>
-
-        <h3>Community Mapping</h3>
-
-        <p>
-          Reports with valid geographic
-          coordinates can be displayed
-          on the interactive map.
-        </p>
-
-      </li>
-
-    </ol>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- USER ROLES -->
-  <!-- ==================================== -->
-
-  <section
-    class="system-user-roles"
-    aria-labelledby="userRolesHeading"
-  >
-
-    <h2 id="userRolesHeading">
-
-      <mat-icon aria-hidden="true">
-        groups
-      </mat-icon>
-
-      Who Uses BahaSumbong?
-
-    </h2>
-
-    <div class="system-role-list">
-
-      @for (
-        role of userRoles;
-        track role.title
-      ) {
-
-        <article class="system-role-item">
-
-          <h3>
-
-            <mat-icon aria-hidden="true">
-              {{ role.icon }}
-            </mat-icon>
-
-            {{ role.title }}
-
-          </h3>
+          <h1>
+            Flood Prone Area &amp;
+            Drainage Mapping System
+          </h1>
 
           <p>
-            {{ role.description }}
+            Safer Communities through
+            Information and Action.
           </p>
 
-        </article>
+        </div>
 
-      }
+      </section>
+
+      <!-- =================================
+           MISSION, VISION, TEAM AND GOAL
+           ================================= -->
+
+      <section
+        class="about-card-list"
+        aria-label="Our mission, vision, team and goal"
+      >
+
+        @for (
+          card of aboutCards;
+          track card.title
+        ) {
+
+          <article class="about-card">
+
+            <div class="card-icon">
+
+              <mat-icon aria-hidden="true">
+                {{ card.icon }}
+              </mat-icon>
+
+            </div>
+
+            <div class="card-text">
+
+              <h2>{{ card.title }}</h2>
+
+              <p>{{ card.description }}</p>
+
+            </div>
+
+          </article>
+
+        }
+
+      </section>
+
+      <!-- =================================
+           SYSTEM TAGLINE
+           ================================= -->
+
+      <p class="about-tagline">
+        Report • Monitor • Build a Safer Community
+      </p>
+
+      <!-- =================================
+           ADDITIONAL SYSTEM INFORMATION
+           ================================= -->
+
+      <details class="system-details">
+
+        <summary>
+
+          <span>More About BahaSumbong</span>
+
+          <mat-icon
+            class="details-chevron"
+            aria-hidden="true"
+          >
+            expand_more
+          </mat-icon>
+
+        </summary>
+
+        <div class="system-details-content">
+
+          <!-- SYSTEM INTRODUCTION -->
+
+          <section class="detail-card">
+
+            <h2>
+
+              <mat-icon aria-hidden="true">
+                info_outline
+              </mat-icon>
+
+              {{ systemName }}
+
+            </h2>
+
+            <h3>{{ systemFullName }}</h3>
+
+            <p>{{ systemDescription }}</p>
+
+            <p>
+              The system is developed as an academic
+              project to demonstrate how web-based
+              technology can support community reporting
+              and organization of flood and drainage
+              information.
+            </p>
+
+          </section>
+
+          <!-- SYSTEM OBJECTIVE -->
+
+          <section class="detail-card">
+
+            <h2>
+
+              <mat-icon aria-hidden="true">
+                flag
+              </mat-icon>
+
+              Our Objective
+
+            </h2>
+
+            <p>{{ systemObjective }}</p>
+
+          </section>
+
+          <!-- SYSTEM FEATURES -->
+
+          <section
+            class="detail-card"
+            aria-labelledby="systemFeaturesHeading"
+          >
+
+            <h2 id="systemFeaturesHeading">
+
+              <mat-icon aria-hidden="true">
+                dashboard
+              </mat-icon>
+
+              What BahaSumbong Can Do
+
+            </h2>
+
+            <p>
+              BahaSumbong provides the following
+              features to approved community residents.
+            </p>
+
+            <div class="system-feature-list">
+
+              @for (
+                feature of features;
+                track feature.title
+              ) {
+
+                <article class="system-feature-item">
+
+                  <h3>
+
+                    <mat-icon aria-hidden="true">
+                      {{ feature.icon }}
+                    </mat-icon>
+
+                    {{ feature.title }}
+
+                  </h3>
+
+                  <p>{{ feature.description }}</p>
+
+                  <a
+                    class="detail-link"
+                    [routerLink]="feature.route"
+                  >
+
+                    {{ feature.routeLabel }}
+
+                    <mat-icon aria-hidden="true">
+                      arrow_forward
+                    </mat-icon>
+
+                  </a>
+
+                </article>
+
+              }
+
+            </div>
+
+          </section>
+
+          <!-- ADDITIONAL NAVIGATION -->
+
+          <nav
+            class="about-us-navigation"
+            aria-label="Additional navigation"
+          >
+
+            <a routerLink="/community/dashboard">
+              Dashboard
+            </a>
+
+            <a routerLink="/community/map">
+              Community Map
+            </a>
+
+            <a routerLink="/community/help-center">
+              Help Center
+            </a>
+
+          </nav>
+
+        </div>
+
+      </details>
 
     </div>
 
-  </section>
+  </main>
 
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- DATA SECURITY INFORMATION -->
-  <!-- ==================================== -->
-
-  <section class="system-security">
-
-    <h2>
-      <mat-icon aria-hidden="true">
-        security
-      </mat-icon>
-
-      Account and Report Security
-    </h2>
-
-    <p>
-      BahaSumbong uses account authentication
-      and resident verification to control
-      access to community features.
-    </p>
-
-    <p>
-      Residents can access their own
-      submitted reports, while authorized
-      administrators can manage community
-      reporting information.
-    </p>
-
-    <p>
-      Supporting report photos use
-      protected access through the
-      application's backend.
-    </p>
-
-    <p>
-      Users should avoid entering passwords,
-      government identification numbers,
-      or other unnecessary sensitive
-      information in report descriptions
-      and support requests.
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- SYSTEM LIMITATIONS -->
-  <!-- ==================================== -->
-
-  <section
-    class="system-limitations"
-    aria-labelledby="systemLimitationsHeading"
-  >
-
-    <h2 id="systemLimitationsHeading">
-
-      <mat-icon aria-hidden="true">
-        warning_amber
-      </mat-icon>
-
-      System Limitations
-
-    </h2>
-
-    <p>
-      BahaSumbong has important limitations
-      that users should understand.
-    </p>
-
-    <ul>
-
-      @for (
-        limitation of limitations;
-        track limitation
-      ) {
-
-        <li>
-          {{ limitation }}
-        </li>
-
-      }
-
-    </ul>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- ACADEMIC DEMONSTRATION DISCLAIMER -->
-  <!-- ==================================== -->
-
-  <section class="academic-disclaimer">
-
-    <h2>
-      <mat-icon aria-hidden="true">
-        school
-      </mat-icon>
-
-      Academic Demonstration Project
-    </h2>
-
-    <p>
-      BahaSumbong is developed for
-      academic presentation and
-      demonstration purposes.
-    </p>
-
-    <p>
-      It is not an officially deployed
-      government reporting platform.
-      It does not provide official
-      emergency announcements,
-      flood predictions, or
-      disaster response services.
-    </p>
-
-    <p>
-      During actual emergencies,
-      residents should follow information
-      and instructions from appropriate
-      local government and emergency
-      response authorities.
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- HELP AND CONTACT -->
-  <!-- ==================================== -->
-
-  <section class="about-support-section">
-
-    <h2>
-      <mat-icon aria-hidden="true">
-        support_agent
-      </mat-icon>
-
-      Need Help?
-    </h2>
-
-    <p>
-      If you have questions about
-      using BahaSumbong, visit the
-      Help Center or submit a support request.
-    </p>
-
-    <p>
-      <a routerLink="/community/help-center">
-
-        <mat-icon aria-hidden="true">
-          help_outline
-        </mat-icon>
-
-        Visit Help Center
-
-      </a>
-    </p>
-
-    <p>
-      <a routerLink="/community/contact-us">
-
-        <mat-icon aria-hidden="true">
-          contact_support
-        </mat-icon>
-
-        Contact Us
-
-      </a>
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- FOOTER NAVIGATION -->
-  <!-- ==================================== -->
+  <!-- =====================================
+       MOBILE AND TABLET BOTTOM NAVIGATION
+       ===================================== -->
 
   <nav
-    class="about-us-navigation"
-    aria-label="About Us navigation"
+    class="mobile-about-nav"
+    aria-label="Bottom navigation"
   >
 
     <a routerLink="/community/dashboard">
@@ -491,30 +420,43 @@
         home
       </mat-icon>
 
-      Dashboard
+      <span>Home</span>
 
     </a>
 
-    <a routerLink="/community/map">
+    <a routerLink="/community/create-report">
 
       <mat-icon aria-hidden="true">
-        map
+        add_circle
       </mat-icon>
 
-      Community Map
+      <span>Reports</span>
 
     </a>
 
-    <a routerLink="/community/help-center">
+    <a routerLink="/community/my-reports">
 
       <mat-icon aria-hidden="true">
-        help_outline
+        assignment
       </mat-icon>
 
-      Help Center
+      <span>My Reports</span>
+
+    </a>
+
+    <a
+      routerLink="/community/profile"
+      class="active"
+    >
+
+      <mat-icon aria-hidden="true">
+        person
+      </mat-icon>
+
+      <span>My Profile</span>
 
     </a>
 
   </nav>
 
-</section>
+</div>

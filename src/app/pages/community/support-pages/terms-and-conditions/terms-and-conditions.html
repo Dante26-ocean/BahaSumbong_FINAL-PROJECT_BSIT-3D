@@ -1,411 +1,513 @@
 
-<!-- ====================================== -->
-<!-- BAHASUMBONG TERMS AND CONDITIONS -->
-<!-- ====================================== -->
+<div
+  class="terms-and-conditions-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<section class="terms-and-conditions-page">
+  <!-- =====================================
+       DESKTOP SIDEBAR
+       ===================================== -->
 
-  <!-- ==================================== -->
-  <!-- PAGE HEADER -->
-  <!-- ==================================== -->
-
-  <header class="terms-header">
-
-    <h1>
-      <mat-icon aria-hidden="true">
-        gavel
-      </mat-icon>
-
-      Terms and Conditions
-    </h1>
-
-    <p>
-      Read the guidelines for responsible
-      use of BahaSumbong.
-    </p>
-
-    <a routerLink="/community/dashboard">
-
-      <mat-icon aria-hidden="true">
-        arrow_back
-      </mat-icon>
-
-      Back to Dashboard
-
-    </a>
-
-  </header>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- SYSTEM INFORMATION -->
-  <!-- ==================================== -->
-
-  <section class="terms-introduction">
-
-    <h2>
-      <mat-icon aria-hidden="true">
-        info_outline
-      </mat-icon>
-
-      {{ systemName }}
-    </h2>
-
-    <p>
-      <strong>{{ systemFullName }}</strong>
-    </p>
-
-    <p>
-      {{ projectNotice }}
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- IMPORTANT NOTICE -->
-  <!-- ==================================== -->
-
-  <section
-    class="terms-important-notice"
-    aria-labelledby="termsNoticeHeading"
+  <aside
+    class="terms-sidebar"
+    aria-label="Community navigation"
   >
 
-    <h2 id="termsNoticeHeading">
+    <div class="sidebar-top">
 
-      <mat-icon aria-hidden="true">
-        warning_amber
-      </mat-icon>
+      <div class="sidebar-logo-row">
 
-      Important Notice
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
 
-    </h2>
+        <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
+        >
 
-    <p>
-      BahaSumbong is developed for
-      academic demonstration purposes.
-      It is not an officially deployed
-      public reporting service.
-    </p>
+          <mat-icon aria-hidden="true">
+            menu
+          </mat-icon>
 
-    <p>
-      The application does not predict
-      floods or provide official
-      emergency warnings.
-    </p>
+        </button>
 
-    <p>
-      For immediate flooding emergencies,
-      contact the appropriate local
-      emergency response authorities.
-    </p>
+      </div>
 
-  </section>
+      <h1 class="system-name">
 
-  <hr>
+        <strong>BahaSumbong:</strong>
+        A Flood Prone Area &amp;
+        Drainage Mapping System
 
-  <!-- ==================================== -->
-  <!-- TERMS SECTION CONTROLS -->
-  <!-- ==================================== -->
-
-  <section
-    class="terms-content"
-    aria-labelledby="termsContentHeading"
-  >
-
-    <h2 id="termsContentHeading">
-
-      <mat-icon aria-hidden="true">
-        article
-      </mat-icon>
-
-      Usage Guidelines
-
-    </h2>
-
-    <p>
-      Select a section to read
-      its information.
-    </p>
-
-    <div class="terms-controls">
-
-      <button
-        type="button"
-        (click)="expandAll()"
-      >
-
-        <mat-icon aria-hidden="true">
-          expand_more
-        </mat-icon>
-
-        Expand All
-
-      </button>
-
-      <button
-        type="button"
-        (click)="collapseAll()"
-      >
-
-        <mat-icon aria-hidden="true">
-          expand_less
-        </mat-icon>
-
-        Collapse All
-
-      </button>
+      </h1>
 
     </div>
 
-    <hr>
+    <!-- SIDEBAR NAVIGATION -->
 
-    <!-- ================================== -->
-    <!-- TERMS AND CONDITIONS SECTIONS -->
-    <!-- ================================== -->
+    <nav class="sidebar-nav">
 
-    <div class="terms-section-list">
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+      >
 
-      @for (
-        section of sections;
-        track section.id
-      ) {
+        <mat-icon aria-hidden="true">
+          home
+        </mat-icon>
 
-        <article class="terms-section">
+        <span>Home</span>
 
-          <!-- SECTION TITLE -->
+      </a>
 
-          <h3>
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Create Report"
+      >
+
+        <mat-icon aria-hidden="true">
+          add_circle
+        </mat-icon>
+
+        <span>Report</span>
+
+      </a>
+
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+        aria-label="My Reports"
+      >
+
+        <mat-icon aria-hidden="true">
+          assignment
+        </mat-icon>
+
+        <span>My reports</span>
+
+      </a>
+
+      <a
+        routerLink="/community/profile"
+        class="side-link active"
+        aria-label="My Profile"
+      >
+
+        <mat-icon aria-hidden="true">
+          person
+        </mat-icon>
+
+        <span>My profile</span>
+
+      </a>
+
+    </nav>
+
+    <!-- SYNCHRONIZED RESIDENT ACCOUNT -->
+
+    <div class="sidebar-account">
+
+      @if (accountPhotoUrl) {
+
+        <img
+          [src]="accountPhotoUrl"
+          class="account-avatar"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+
+      } @else {
+
+        <mat-icon
+          class="account-fallback"
+          aria-hidden="true"
+        >
+          account_circle
+        </mat-icon>
+
+      }
+
+      <div class="account-text">
+
+        <strong>{{ displayName }}</strong>
+
+        <small>{{ accountEmail }}</small>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- =====================================
+       MOBILE AND TABLET HEADER
+       ===================================== -->
+
+  <header class="mobile-terms-header">
+
+    <a
+      routerLink="/community/profile"
+      class="mobile-back"
+      aria-label="Back to My Profile"
+    >
+
+      <mat-icon aria-hidden="true">
+        arrow_back_ios
+      </mat-icon>
+
+    </a>
+
+    <span>Terms and Conditions</span>
+
+  </header>
+
+  <!-- =====================================
+       MAIN CONTENT
+       ===================================== -->
+
+  <main class="terms-main">
+
+    <!-- DESKTOP BACK NAVIGATION -->
+
+    <div class="desktop-back-navigation">
+
+      <a
+        routerLink="/community/dashboard"
+        class="back-link"
+      >
+
+        <mat-icon aria-hidden="true">
+          arrow_back_ios
+        </mat-icon>
+
+        <span>Back to Home</span>
+
+      </a>
+
+    </div>
+
+    <div class="terms-content">
+
+      <!-- =================================
+           PAGE TITLE
+           ================================= -->
+
+      <h1 class="terms-title">
+        Terms and Conditions
+      </h1>
+
+      <!-- =================================
+           MAIN TERMS AND CONDITIONS CARD
+           BASED ON YOUR FIGMA DESIGN
+           ================================= -->
+
+      <section
+        class="terms-card"
+        aria-label="Terms and Conditions"
+      >
+
+        <p>
+
+          Welcome to the
+
+          <strong>
+            Flood Prone Area &amp; Drainage Mapping System.
+          </strong>
+
+          By using this application, you agree
+          to the following Terms and Conditions.
+
+        </p>
+
+        <p>
+
+          By using the
+
+          <strong>
+            Flood Prone Area &amp; Drainage Mapping System,
+          </strong>
+
+          you agree to provide accurate and relevant
+          information when submitting reports.
+
+        </p>
+
+        <p>
+
+          The system is for
+
+          <strong>
+            reporting and monitoring flood
+            and drainage problems only.
+          </strong>
+
+          It does not predict floods, typhoons,
+          or rising water levels, and it does
+          not perform physical repairs.
+
+        </p>
+
+        <p>
+
+          Users must not submit false, misleading,
+          inappropriate, or unrelated reports.
+          Users are responsible for the information
+          and content they provide through the
+          application. Submitted reports may be
+          viewed and reviewed by authorized personnel
+          for monitoring and management purposes.
+
+        </p>
+
+        <p>
+
+          The
+
+          <strong>
+            accuracy of the information shown
+            on the map depends on the details
+            provided by users.
+          </strong>
+
+          The system should only be used as a tool
+          for organizing and monitoring reported
+          community concerns and should not replace
+          professional assessments or official warnings.
+
+        </p>
+
+        <p>
+
+          BahaSumbong is an academic demonstration
+          system and is not an official emergency service.
+          For immediate flooding emergencies, contact
+          the appropriate local emergency authorities.
+          Use sample information rather than confidential
+          documents when testing the system.
+
+        </p>
+
+        <p>
+
+          By continuing to use the system, you
+          acknowledge that you have read and understood
+          these
+
+          <strong>Terms and Conditions.</strong>
+
+        </p>
+
+      </section>
+
+      <!-- =================================
+           EXISTING DETAILED USAGE GUIDELINES
+           COLLAPSED BY DEFAULT
+           ================================= -->
+
+      <details class="detailed-terms">
+
+        <summary>
+
+          <span>Detailed Usage Guidelines</span>
+
+          <mat-icon
+            class="details-chevron"
+            aria-hidden="true"
+          >
+            expand_more
+          </mat-icon>
+
+        </summary>
+
+        <div class="detailed-terms-content">
+
+          <p class="project-notice">
+            {{ projectNotice }}
+          </p>
+
+          <div class="terms-controls">
 
             <button
               type="button"
-              class="terms-section-button"
-              [attr.aria-expanded]="
-                isSectionExpanded(section.id)
-              "
-              [attr.aria-controls]="
-                'terms-content-' + section.id
-              "
-              (click)="toggleSection(section.id)"
+              (click)="expandAll()"
             >
 
               <mat-icon aria-hidden="true">
-                {{ section.icon }}
+                expand_more
               </mat-icon>
 
-              <span>
-                {{ section.title }}
-              </span>
-
-              @if (isSectionExpanded(section.id)) {
-
-                <mat-icon aria-hidden="true">
-                  expand_less
-                </mat-icon>
-
-              } @else {
-
-                <mat-icon aria-hidden="true">
-                  expand_more
-                </mat-icon>
-
-              }
+              Expand All
 
             </button>
 
-          </h3>
+            <button
+              type="button"
+              (click)="collapseAll()"
+            >
 
-          <!-- ============================ -->
-          <!-- EXPANDABLE SECTION CONTENT -->
-          <!-- ============================ -->
+              <mat-icon aria-hidden="true">
+                expand_less
+              </mat-icon>
 
-          <div
-            class="terms-section-content"
-            [id]="'terms-content-' + section.id"
-            [hidden]="!isSectionExpanded(section.id)"
-          >
+              Collapse All
 
-            <!-- EXPLANATIONS -->
+            </button>
+
+          </div>
+
+          <!-- EXISTING EIGHT TERMS SECTIONS -->
+
+          <div class="terms-section-list">
 
             @for (
-              paragraph of section.paragraphs;
-              track $index
+              section of sections;
+              track section.id
             ) {
 
-              <p>
-                {{ paragraph }}
-              </p>
+              <article class="terms-section">
 
-            }
+                <h3>
 
-            <!-- GUIDELINES -->
+                  <button
+                    type="button"
+                    class="terms-section-button"
+                    [attr.aria-expanded]="
+                      isSectionExpanded(section.id)
+                    "
+                    [attr.aria-controls]="
+                      'terms-content-' + section.id
+                    "
+                    (click)="toggleSection(section.id)"
+                  >
 
-            @if (section.points.length > 0) {
+                    <mat-icon aria-hidden="true">
+                      {{ section.icon }}
+                    </mat-icon>
 
-              <ul>
+                    <span>
+                      {{ section.title }}
+                    </span>
 
-                @for (
-                  point of section.points;
-                  track $index
-                ) {
+                    <mat-icon aria-hidden="true">
 
-                  <li>
-                    {{ point }}
-                  </li>
+                      @if (isSectionExpanded(section.id)) {
+                        expand_less
+                      } @else {
+                        expand_more
+                      }
 
-                }
+                    </mat-icon>
 
-              </ul>
+                  </button>
+
+                </h3>
+
+                <div
+                  class="terms-section-content"
+                  [id]="'terms-content-' + section.id"
+                  [hidden]="!isSectionExpanded(section.id)"
+                >
+
+                  @for (
+                    paragraph of section.paragraphs;
+                    track $index
+                  ) {
+
+                    <p>{{ paragraph }}</p>
+
+                  }
+
+                  @if (section.points.length > 0) {
+
+                    <ul>
+
+                      @for (
+                        point of section.points;
+                        track $index
+                      ) {
+
+                        <li>{{ point }}</li>
+
+                      }
+
+                    </ul>
+
+                  }
+
+                </div>
+
+              </article>
 
             }
 
           </div>
 
-        </article>
+          <!-- EXISTING HELP AND SUPPORT -->
 
-      }
+          <div class="terms-support">
+
+            <h3>Questions or Concerns?</h3>
+
+            <p>
+
+              Visit the Help Center to find answers
+              or use Contact Us to email the
+              system administrator through Gmail.
+
+            </p>
+
+            <a routerLink="/community/help-center">
+
+              <mat-icon aria-hidden="true">
+                help_outline
+              </mat-icon>
+
+              Visit Help Center
+
+            </a>
+
+          </div>
+
+          <!-- ADDITIONAL NAVIGATION -->
+
+          <nav
+            class="terms-footer-navigation"
+            aria-label="Additional navigation"
+          >
+
+            <a routerLink="/community/dashboard">
+              Community Dashboard
+            </a>
+
+            <a routerLink="/community/about-us">
+              About Us
+            </a>
+
+          </nav>
+
+        </div>
+
+      </details>
 
     </div>
 
-  </section>
+  </main>
 
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- RESPONSIBLE REPORTING REMINDER -->
-  <!-- ==================================== -->
-
-  <section class="responsible-reporting">
-
-    <h2>
-
-      <mat-icon aria-hidden="true">
-        verified_user
-      </mat-icon>
-
-      Responsible Community Reporting
-
-    </h2>
-
-    <p>
-      Residents are encouraged to submit
-      truthful, relevant, and accurate
-      flooding or drainage information.
-    </p>
-
-    <p>
-      Submitting misleading reports may
-      reduce the usefulness of
-      community reporting information.
-    </p>
-
-    <p>
-      Report information should not
-      be treated as an official
-      professional assessment.
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- INFORMATION AND PRIVACY REMINDER -->
-  <!-- ==================================== -->
-
-  <section class="privacy-reminder">
-
-    <h2>
-
-      <mat-icon aria-hidden="true">
-        lock_outline
-      </mat-icon>
-
-      Protect Your Information
-
-    </h2>
-
-    <p>
-      Keep your account credentials private
-      and avoid including unnecessary
-      sensitive information in reports
-      or support requests.
-    </p>
-
-    <p>
-      For this academic demonstration,
-      use appropriate sample information
-      instead of uploading actual identity
-      documents or other confidential records.
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- HELP AND SUPPORT -->
-  <!-- ==================================== -->
-
-  <section class="terms-support">
-
-    <h2>
-
-      <mat-icon aria-hidden="true">
-        contact_support
-      </mat-icon>
-
-      Questions or Concerns?
-
-    </h2>
-
-    <p>
-      If you have questions about using
-      BahaSumbong, visit the Help Center
-      or submit a support request.
-    </p>
-
-    <p>
-
-      <a routerLink="/community/help-center">
-
-        <mat-icon aria-hidden="true">
-          help_outline
-        </mat-icon>
-
-        Visit Help Center
-
-      </a>
-
-    </p>
-
-    <p>
-
-      <a routerLink="/community/contact-us">
-
-        <mat-icon aria-hidden="true">
-          contact_support
-        </mat-icon>
-
-        Contact Us
-
-      </a>
-
-    </p>
-
-  </section>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- FOOTER NAVIGATION -->
-  <!-- ==================================== -->
+  <!-- =====================================
+       MOBILE AND TABLET BOTTOM NAVIGATION
+       ===================================== -->
 
   <nav
-    class="terms-footer-navigation"
-    aria-label="Terms and Conditions navigation"
+    class="mobile-terms-nav"
+    aria-label="Bottom navigation"
   >
 
     <a routerLink="/community/dashboard">
@@ -414,30 +516,43 @@
         home
       </mat-icon>
 
-      Community Dashboard
+      <span>Home</span>
 
     </a>
 
-    <a routerLink="/community/about-us">
+    <a routerLink="/community/create-report">
 
       <mat-icon aria-hidden="true">
-        info_outline
+        add_circle
       </mat-icon>
 
-      About Us
+      <span>Reports</span>
 
     </a>
 
-    <a routerLink="/community/help-center">
+    <a routerLink="/community/my-reports">
 
       <mat-icon aria-hidden="true">
-        help_outline
+        assignment
       </mat-icon>
 
-      Help Center
+      <span>My Reports</span>
+
+    </a>
+
+    <a
+      routerLink="/community/profile"
+      class="active"
+    >
+
+      <mat-icon aria-hidden="true">
+        person
+      </mat-icon>
+
+      <span>My Profile</span>
 
     </a>
 
   </nav>
 
-</section>
+</div>

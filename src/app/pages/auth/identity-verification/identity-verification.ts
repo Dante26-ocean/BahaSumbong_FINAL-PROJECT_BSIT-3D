@@ -56,28 +56,42 @@ export class IdentityVerification implements OnInit, OnDestroy {
 
   errorMessage = '';
 
-  // Selected demonstration images
-  frontSample: File | null = null;
-  backSample: File | null = null;
+  // =========================================
+  // SINGLE BARANGAY CERTIFICATE IMAGE
+  // =========================================
 
-  // Local image previews
-  frontPreviewUrl: string | null = null;
-  backPreviewUrl: string | null = null;
+  certificateFile: File | null = null;
+
+  certificatePreviewUrl: string | null = null;
+
+  // Track which tile selected the image.
+  // This controls where the preview appears.
+  selectedSource: 'camera' | 'upload' | null = null;
 
   ngOnInit(): void {
     void this.checkResident();
   }
 
   ngOnDestroy(): void {
+    this.releaseCertificatePreview();
+  }
 
-    // Release temporary image URLs
-    if (this.frontPreviewUrl) {
-      URL.revokeObjectURL(this.frontPreviewUrl);
+  // =========================================
+  // RELEASE TEMPORARY IMAGE PREVIEW
+  // =========================================
+
+  private releaseCertificatePreview(): void {
+
+    if (this.certificatePreviewUrl) {
+
+      URL.revokeObjectURL(
+        this.certificatePreviewUrl
+      );
+
+      this.certificatePreviewUrl = null;
     }
 
-    if (this.backPreviewUrl) {
-      URL.revokeObjectURL(this.backPreviewUrl);
-    }
+    this.selectedSource = null;
   }
 
   // =========================================
@@ -103,305 +117,401 @@ export class IdentityVerification implements OnInit, OnDestroy {
 
       const db = getFirestore(auth.app);
 
-      const userRef = doc(db, 'users', user.uid);
+      const userRef = doc(
+        db,
+        'users',
+        user.uid
+      );
+
       const userSnap = await getDoc(userRef);
 
       if (!userSnap.exists()) {
-        this.errorMessage = 'Resident profile not found.';
+        this.errorMessage =
+          'Resident profile not found.';
         return;
       }
 
       const userData = userSnap.data();
 
-      // Only resident accounts can submit verification
+      // Only residents may submit verification.
       if (userData['role'] !== 'resident') {
+
         this.errorMessage =
           'This account does not have resident access.';
+
         return;
       }
 
-      const status = userData['verificationStatus'];
+      const status =
+        userData['verificationStatus'];
 
-      // Approved residents go to their dashboard
+      // Approved residents enter the dashboard.
       if (status === 'approved') {
+
         await this.router.navigate([
           '/community/dashboard'
         ]);
+
         return;
       }
 
-      // Pending residents must wait
+      // Pending residents wait for administrator review.
       if (status === 'pending') {
+
         await this.router.navigate([
           '/registration-submitted'
         ]);
+
         return;
       }
 
-      // Allow new and previously rejected residents
+      // Allow new and previously rejected residents.
       if (
         status !== 'not_submitted' &&
         status !== 'rejected'
       ) {
+
         this.errorMessage =
           'This account cannot continue verification.';
+
         return;
       }
 
-      // Check for an existing verification request
+      // =========================================
+      // CHECK EXISTING VERIFICATION REQUEST
+      // =========================================
+
       const requestRef = doc(
         db,
         'verificationRequests',
         user.uid
       );
 
-      const requestSnap = await getDoc(requestRef);
+      const requestSnap =
+        await getDoc(requestRef);
 
       if (requestSnap.exists()) {
 
-        const requestStatus = requestSnap.data()['status'];
+        const requestStatus =
+          requestSnap.data()['status'];
 
-        // Prevent duplicate pending requests
+        // Prevent duplicate pending requests.
         if (requestStatus === 'pending') {
+
           await this.router.navigate([
             '/registration-submitted'
           ]);
+
           return;
         }
 
-        // Do not resubmit an approved request
+        // Do not resubmit an approved request.
         if (requestStatus === 'approved') {
+
           this.errorMessage =
             'Your request is already approved. Please contact the administrator if your account is still restricted.';
+
           return;
         }
 
-        // Rejected requests may be resubmitted
+        // Only rejected requests may be resubmitted.
         if (requestStatus !== 'rejected') {
+
           this.errorMessage =
             'Unable to determine your verification request status.';
+
           return;
         }
       }
 
-      // Resident may submit or resubmit
+      // The resident may submit or resubmit.
       this.isAllowed = true;
 
     } catch (error: unknown) {
 
-      console.error('Verification error:', error);
+      console.error(
+        'Verification error:',
+        error
+      );
 
       if (
         error instanceof FirebaseError &&
         error.code === 'permission-denied'
       ) {
+
         this.errorMessage =
           'Unable to access your verification information.';
+
       } else {
+
         this.errorMessage =
           'Unable to verify your account. Please try again.';
       }
 
     } finally {
+
       this.isLoading = false;
     }
   }
 
   // =========================================
-  // SELECT AND PREVIEW IMAGE
+  // SELECT BARANGAY CERTIFICATE IMAGE
   // =========================================
 
-  selectFile(event: Event, side: 'front' | 'back'): void {
+  selectFile(
+    event: Event,
+    source: 'camera' | 'upload'
+  ): void {
+
+    if (
+      !this.isAllowed ||
+      this.isLoading ||
+      this.isSubmitting
+    ) {
+      return;
+    }
+
+    const input =
+      event.target as HTMLInputElement;
+
+    const file =
+      input.files?.[0] ?? null;
+
+    // Keep the current selection if canceled.
+    if (!file) {
+      return;
+    }
 
     this.errorMessage = '';
 
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0] ?? null;
+    // Remove previous preview and selection.
+    this.releaseCertificatePreview();
 
-    // Clear the previous image
-    if (side === 'front') {
+    this.certificateFile = null;
 
-      if (this.frontPreviewUrl) {
-        URL.revokeObjectURL(this.frontPreviewUrl);
-      }
+    // =========================================
+    // VALIDATE FILE TYPE AND SIZE
+    // =========================================
 
-      this.frontSample = null;
-      this.frontPreviewUrl = null;
-
-    } else {
-
-      if (this.backPreviewUrl) {
-        URL.revokeObjectURL(this.backPreviewUrl);
-      }
-
-      this.backSample = null;
-      this.backPreviewUrl = null;
-    }
-
-    if (!file) return;
-
-    // Validate image type and size
     const validTypes = [
       'image/jpeg',
       'image/png'
     ];
 
-    const maxSize = 3 * 1024 * 1024;
+    const maxSize =
+      3 * 1024 * 1024;
 
     if (
       !validTypes.includes(file.type) ||
       file.size === 0 ||
       file.size > maxSize
     ) {
+
       this.errorMessage =
-        'Please select a valid JPG or PNG sample image with a maximum size of 3 MB.';
+        'Please select a valid JPG or PNG Barangay Certificate of Residency image with a maximum size of 3 MB.';
 
       input.value = '';
+
       return;
     }
 
-    // Create a temporary browser preview
-    const previewUrl = URL.createObjectURL(file);
+    // =========================================
+    // SAVE SELECTED CERTIFICATE
+    // =========================================
 
-    if (side === 'front') {
+    this.certificateFile = file;
 
-      this.frontSample = file;
-      this.frontPreviewUrl = previewUrl;
+    // Remember which upload option was used.
+    this.selectedSource = source;
 
-    } else {
+    // Create temporary browser preview.
+    this.certificatePreviewUrl =
+      URL.createObjectURL(file);
 
-      this.backSample = file;
-      this.backPreviewUrl = previewUrl;
-    }
+    // Allow selecting the same file again.
+    input.value = '';
   }
 
   // =========================================
-  // CHECK IF BOTH IMAGES ARE SELECTED
+  // CHECK IF CERTIFICATE IS READY
   // =========================================
 
   get readyToSubmit(): boolean {
 
-    return this.isAllowed &&
+    return (
+      this.isAllowed &&
       !this.isLoading &&
       !this.isSubmitting &&
-      this.frontSample !== null &&
-      this.backSample !== null;
+      this.certificateFile !== null
+    );
   }
 
   // =========================================
-  // SUBMIT THROUGH PROTECTED NODE.JS BACKEND
+  // SUBMIT CERTIFICATE THROUGH PROTECTED
+  // NODE.JS BACKEND WITH OCR SCREENING
   // =========================================
 
   async submitVerification(): Promise<void> {
 
     if (
       !this.readyToSubmit ||
-      !this.frontSample ||
-      !this.backSample
+      !this.certificateFile
     ) {
       return;
     }
 
-    // Preserve the selected files
-    const frontFile = this.frontSample;
-    const backFile = this.backSample;
+    // Preserve the selected certificate.
+    const selectedCertificate =
+      this.certificateFile;
 
     this.isSubmitting = true;
     this.errorMessage = '';
 
     try {
 
-      // Step 1: Verify the Firebase login session
+      // =========================================
+      // STEP 1: VERIFY FIREBASE SESSION
+      // =========================================
+
       await auth.authStateReady();
 
       const user = auth.currentUser;
 
       if (!user) {
+
         await this.router.navigate(['/login']);
+
         return;
       }
 
-      // Step 2: Obtain Firebase authentication token
-      const firebaseToken = await getIdToken(user);
+      // =========================================
+      // STEP 2: OBTAIN FIREBASE ID TOKEN
+      // =========================================
 
-      // Step 3: Prepare the selected sample images
+      const firebaseToken =
+        await getIdToken(user);
+
+      // =========================================
+      // STEP 3: PREPARE CERTIFICATE IMAGE
+      // =========================================
+
       const formData = new FormData();
 
       formData.append(
-        'frontImage',
-        frontFile,
-        frontFile.name
+        'certificateImage',
+        selectedCertificate,
+        selectedCertificate.name
       );
 
-      formData.append(
-        'backImage',
-        backFile,
-        backFile.name
+      // =========================================
+      // STEP 4: SUBMIT TO PROTECTED BACKEND
+      // =========================================
+
+      const response = await fetch(
+        this.uploadEndpoint,
+        {
+          method: 'POST',
+
+          headers: {
+            Authorization:
+              `Bearer ${firebaseToken}`
+          },
+
+          body: formData
+        }
       );
 
-      // Step 4: Send both images to Node.js backend
-      const response = await fetch(this.uploadEndpoint, {
+      // Browser sets the multipart/form-data
+      // Content-Type and boundary automatically.
 
-        method: 'POST',
+      // =========================================
+      // STEP 5: READ BACKEND RESPONSE
+      // =========================================
 
-        headers: {
-          Authorization: `Bearer ${firebaseToken}`
-        },
-
-        body: formData
-      });
-
-      // The browser automatically sets multipart/form-data
-      // with the appropriate boundary.
-      // Do not manually set the Content-Type header.
-
-      // Step 5: Read the backend response
-      let result: VerificationUploadResponse | null = null;
+      let result:
+        VerificationUploadResponse | null = null;
 
       try {
+
         result = (
           await response.json()
         ) as VerificationUploadResponse;
 
       } catch {
+
         result = null;
       }
 
-      // Step 6: Handle failed submissions
+      // =========================================
+      // STEP 6: HANDLE FAILED SUBMISSIONS
+      // =========================================
+
       if (!response.ok) {
 
+        // Invalid or expired Firebase session.
         if (response.status === 401) {
+
           throw new Error(
             'Your login session is invalid or expired. Please sign in again.'
           );
         }
 
+        // Unauthorized resident account.
         if (response.status === 403) {
+
           throw new Error(
             'Your resident account is not authorized to submit verification.'
           );
         }
 
+        // Duplicate or conflicting verification.
         if (response.status === 409) {
+
           throw new Error(
             'Your verification status may have changed or a request may already be pending. Please refresh and check your account status.'
           );
         }
 
+        // Invalid file format or size.
         if (response.status === 400) {
+
           throw new Error(
             result?.message ||
-            'Invalid images. Please select two JPG or PNG sample images.'
+            'Invalid certificate image. Please select one JPG or PNG image with a maximum size of 3 MB.'
+          );
+        }
+
+        // =========================================
+        // AUTOMATIC OCR SCREENING FAILED
+        // =========================================
+
+        if (response.status === 422) {
+
+          throw new Error(
+            result?.message ||
+            'Certificate screening failed. Please upload a clear Barangay Certificate of Residency for Tagoloan.'
+          );
+        }
+
+        // OCR service is unavailable.
+        if (response.status === 503) {
+
+          throw new Error(
+            result?.message ||
+            'Certificate screening is temporarily unavailable. Please try again.'
           );
         }
 
         throw new Error(
           result?.message ||
-          'Unable to submit verification images. Please try again.'
+          'Unable to submit the certificate. Please try again.'
         );
       }
 
-      // Step 7: Confirm backend success
+      // =========================================
+      // STEP 7: CONFIRM BACKEND SUCCESS
+      // =========================================
+
       if (result?.status !== 'success') {
 
         throw new Error(
@@ -410,13 +520,24 @@ export class IdentityVerification implements OnInit, OnDestroy {
       }
 
       console.log(
-        'Verification images submitted successfully.'
+        'Barangay certificate submitted for administrator review.'
       );
 
-      // Step 8: Prevent another submission
+      // =========================================
+      // STEP 8: PREVENT ANOTHER SUBMISSION
+      // =========================================
+
       this.isAllowed = false;
 
-      // Step 9: Redirect to registration-submitted page
+      // Release temporary image preview.
+      this.releaseCertificatePreview();
+
+      this.certificateFile = null;
+
+      // =========================================
+      // STEP 9: REDIRECT AFTER SUCCESS
+      // =========================================
+
       await this.router.navigate([
         '/registration-submitted'
       ]);
@@ -424,14 +545,14 @@ export class IdentityVerification implements OnInit, OnDestroy {
     } catch (error: unknown) {
 
       console.error(
-        'Verification submission error:',
+        'Certificate submission error:',
         error
       );
 
       if (error instanceof TypeError) {
 
         this.errorMessage =
-          'Unable to connect to the BahaSumbong backend. Please make sure the Node.js server is running.';
+          'Unable to connect to the BahaSumbong backend. Please check your connection and try again.';
 
       } else if (error instanceof Error) {
 
@@ -440,7 +561,7 @@ export class IdentityVerification implements OnInit, OnDestroy {
       } else {
 
         this.errorMessage =
-          'Something went wrong while submitting your verification images.';
+          'Something went wrong while submitting your certificate.';
       }
 
     } finally {

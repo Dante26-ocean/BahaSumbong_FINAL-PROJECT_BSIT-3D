@@ -1,0 +1,1760 @@
+
+/* ==========================================
+   BAHASUMBONG
+   MY PROFILE FIGMA UI INTEGRATION
+   ========================================== */
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.profile-page {
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+  --border-color: #BCCBD9;
+  --sidebar-width: 269px;
+  --collapsed-width: 78px;
+
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--background-color);
+  color: var(--primary-color);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+mat-icon {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   DESKTOP SIDEBAR
+   ========================================== */
+
+.profile-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 40;
+
+  display: flex;
+  flex-direction: column;
+
+  width: var(--sidebar-width);
+  height: 100dvh;
+  padding: 22px 16px 23px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  transition: width 0.2s ease;
+}
+
+.sidebar-top {
+  width: 100%;
+}
+
+.sidebar-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.sidebar-logo {
+  width: 81px;
+  height: 81px;
+  background: #FFFFFF;
+  object-fit: contain;
+  border-radius: 11px;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: var(--background-color);
+}
+
+.sidebar-toggle mat-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+}
+
+.system-name {
+  margin: 18px 0 0;
+  text-align: center;
+
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.6px;
+}
+
+/* ==========================================
+   SIDEBAR NAVIGATION
+   ========================================== */
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 40px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  min-height: 44px;
+  padding: 10px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  color: var(--background-color);
+  text-decoration: none;
+  font-size: 14px;
+
+  transition: background 0.15s ease;
+}
+
+.side-link mat-icon {
+  width: 25px;
+  height: 25px;
+  font-size: 25px;
+}
+
+.side-link.active {
+  background: rgba(231, 240, 250, 0.18);
+  border-color: rgba(231, 240, 250, 0.2);
+  box-shadow:
+    inset 0 0 12px rgba(255, 255, 255, 0.04);
+}
+
+.side-link:hover,
+.side-link:focus-visible {
+  background: rgba(231, 240, 250, 0.15);
+}
+
+/* ==========================================
+   SIDEBAR ACCOUNT
+   ========================================== */
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  margin: auto 8px 0;
+  padding-top: 19px;
+
+  border-top: 1px solid rgba(231, 240, 250, 0.2);
+}
+
+.account-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-fallback {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+}
+
+.account-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.account-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.account-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+/* ==========================================
+   COLLAPSED SIDEBAR
+   ========================================== */
+
+.sidebar-collapsed .profile-sidebar {
+  width: var(--collapsed-width);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.sidebar-collapsed .sidebar-logo-row {
+  flex-direction: column;
+  justify-content: center;
+  gap: 13px;
+  padding: 0;
+}
+
+.sidebar-collapsed .sidebar-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+}
+
+.sidebar-collapsed .system-name,
+.sidebar-collapsed .side-link span,
+.sidebar-collapsed .account-text {
+  display: none;
+}
+
+.sidebar-collapsed .side-link {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.sidebar-collapsed .sidebar-account {
+  justify-content: center;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* ==========================================
+   DEFAULT MOBILE ELEMENT VISIBILITY
+   ========================================== */
+
+.mobile-profile-header,
+.mobile-profile-nav,
+.mobile-logout-section {
+  display: none;
+}
+
+/* ==========================================
+   MAIN CONTENT
+   ========================================== */
+
+.profile-main {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin-left: var(--sidebar-width);
+  padding: 22px 28px 35px 22px;
+
+  transition: margin-left 0.2s ease;
+}
+
+.sidebar-collapsed .profile-main {
+  margin-left: var(--collapsed-width);
+}
+
+/* ==========================================
+   BACK TO HOME
+   ========================================== */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+
+  min-height: 22px;
+  margin-bottom: 19px;
+
+  color: var(--primary-color);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.back-link mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* ==========================================
+   PROFILE CONTENT
+   ========================================== */
+
+.profile-content {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.profile-card {
+  min-width: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+
+  background: var(--background-color);
+
+  box-shadow: 1px 2px 2px rgba(13, 36, 64, 0.25);
+}
+
+/* ==========================================
+   PROFILE SUMMARY CARD
+   ========================================== */
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 46px;
+
+  min-height: 133px;
+  padding: 10px 24px 15px;
+}
+
+.profile-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 104px;
+  height: 104px;
+
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo-fallback {
+  width: 104px;
+  height: 104px;
+  font-size: 104px;
+}
+
+.profile-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-identity h2 {
+  margin: 0;
+
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  overflow-wrap: anywhere;
+}
+
+.resident-role {
+  margin: 4px 0 12px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ==========================================
+   PROFILE CONTACT INFORMATION
+   ========================================== */
+
+.profile-contact {
+  display: inline-flex;
+  align-items: center;
+
+  max-width: 100%;
+  min-width: 0;
+
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+
+  box-shadow: 1px 2px 2px rgba(13, 36, 64, 0.25);
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  min-width: 0;
+  padding: 5px 12px;
+
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.contact-item + .contact-item {
+  border-left: 1px solid #738597;
+}
+
+.contact-item mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.contact-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   VERIFICATION AND REFRESH
+   ========================================== */
+
+.profile-verification {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px 14px;
+  margin-top: 10px;
+
+  color: #496079;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.refresh-profile-button {
+  padding: 3px 0;
+  border: none;
+  background: transparent;
+  color: var(--accent-color);
+
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ==========================================
+   PERSONAL INFORMATION GRID
+   ========================================== */
+
+.profile-information-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.02fr);
+
+  align-items: stretch;
+
+  gap: 23px;
+  margin-top: 30px;
+}
+
+.personal-information {
+  min-height: 490px;
+  padding: 15px 22px 22px;
+}
+
+.profile-right-column {
+  display: grid;
+
+  grid-template-rows:
+    minmax(235px, auto)
+    minmax(235px, auto);
+
+  gap: 20px;
+  min-width: 0;
+}
+
+.account-card,
+.support-card {
+  padding: 15px 17px 22px;
+}
+
+/* ==========================================
+   CARD HEADINGS
+   ========================================== */
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.card-heading mat-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+/* ==========================================
+   PERSONAL INFORMATION LIST
+   ========================================== */
+
+.personal-information-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.personal-information-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  min-height: 56px;
+  padding: 12px 0 10px;
+
+  border-bottom: 1px solid var(--border-color);
+}
+
+.personal-information-row mat-icon {
+  width: 23px;
+  height: 23px;
+  font-size: 23px;
+}
+
+.information-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.information-text span {
+  font-size: 11px;
+}
+
+.information-text strong {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ACCOUNT AND SUPPORT MENU
+   ========================================== */
+
+.profile-menu-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 63px;
+  padding: 10px 2px;
+
+  border-bottom: 1px solid var(--border-color);
+
+  color: var(--primary-color);
+  text-decoration: none;
+
+  transition: background 0.15s ease;
+}
+
+.profile-menu-item:hover {
+  background: rgba(13, 36, 64, 0.04);
+}
+
+.menu-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+
+  box-shadow: 1px 2px 2px rgba(13, 36, 64, 0.25);
+}
+
+.menu-item-icon mat-icon {
+  width: 23px;
+  height: 23px;
+  font-size: 23px;
+}
+
+.menu-item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  gap: 3px;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.menu-item-text strong {
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.menu-item-text span {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.menu-arrow {
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  font-size: 24px;
+}
+
+.support-card .profile-menu-item {
+  min-height: 53px;
+}
+
+/* ==========================================
+   LOADING AND ERROR STATES
+   ========================================== */
+
+.profile-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+  min-height: 300px;
+  padding: 25px;
+
+  text-align: center;
+}
+
+.profile-state > mat-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+}
+
+.profile-state p {
+  max-width: 440px;
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.error-icon {
+  color: #B42318;
+}
+
+.retry-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 7px;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  font-size: 13px;
+}
+
+.logout-error {
+  margin: 12px 0;
+  color: #B42318;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ==========================================
+   SMALL DESKTOP / LAPTOP
+   ========================================== */
+
+@media (min-width: 901px) and (max-width: 1100px) {
+
+  .profile-main {
+    padding-right: 22px;
+  }
+
+  .profile-summary {
+    gap: 25px;
+  }
+
+  .profile-identity h2 {
+    font-size: 23px;
+  }
+
+  .profile-information-grid {
+    gap: 18px;
+  }
+
+  .personal-information {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
+  .account-card,
+  .support-card {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .contact-item {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+}
+
+/* ==========================================
+   TABLET AND MOBILE
+   ========================================== */
+
+@media (max-width: 900px) {
+
+  .profile-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .profile-sidebar,
+  .back-link {
+    display: none;
+  }
+
+  /* MOBILE PROFILE HEADER */
+
+  .mobile-profile-header {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    gap: 19px;
+    width: 100%;
+    min-height: 71px;
+    padding: 14px 19px;
+
+    background: var(--primary-color);
+    color: var(--background-color);
+
+    border-radius: 0 0 13px 13px;
+  }
+
+  .mobile-back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 40px;
+
+    color: var(--background-color);
+    text-decoration: none;
+  }
+
+  .mobile-back-link mat-icon {
+    width: 23px;
+    height: 23px;
+    font-size: 23px;
+  }
+
+  .mobile-profile-header h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* MOBILE MAIN CONTENT */
+
+  .profile-main,
+  .sidebar-collapsed .profile-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 700px;
+    min-height: 0;
+
+    margin: 0 auto;
+
+    padding:
+      10px
+      14px
+      calc(75px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .profile-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .profile-card {
+    border-radius: 12px;
+  }
+
+  /* MOBILE PROFILE SUMMARY */
+
+  .profile-summary {
+    position: relative;
+    display: block;
+
+    min-height: 146px;
+    padding: 9px 10px 12px;
+  }
+
+  .profile-photo {
+    position: absolute;
+    top: 9px;
+    left: 10px;
+
+    width: 75px;
+    height: 75px;
+
+    border-radius: 8px;
+  }
+
+  .profile-photo-fallback {
+    width: 75px;
+    height: 75px;
+    font-size: 75px;
+  }
+
+  .profile-identity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .profile-identity h2 {
+    margin: 13px 0 0 91px;
+
+    font-size: 14px;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+  }
+
+  .resident-role {
+    margin: 3px 0 0 91px;
+    font-size: 12px;
+  }
+
+  /* MOBILE CONTACT INFORMATION */
+
+  .profile-contact {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1.1fr)
+      minmax(0, 1fr);
+
+    width: 100%;
+    margin-top: 47px;
+  }
+
+  .contact-item {
+    justify-content: center;
+    gap: 5px;
+
+    min-height: 29px;
+    padding: 6px 7px;
+
+    font-size: 10px;
+  }
+
+  .contact-item mat-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
+  }
+
+  .profile-verification {
+    justify-content: space-between;
+    gap: 5px 10px;
+    margin-top: 10px;
+    font-size: 10px;
+  }
+
+  .refresh-profile-button {
+    font-size: 10px;
+  }
+
+  /* MOBILE ACCOUNT AND SUPPORT */
+
+  .profile-information-grid {
+    display: block;
+    margin-top: 12px;
+  }
+
+  .personal-information {
+    display: none;
+  }
+
+  .profile-right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+  }
+
+  .account-card {
+    min-height: 155px;
+    padding: 9px 14px 20px;
+  }
+
+  .support-card {
+    min-height: 212px;
+    padding: 9px 14px 24px;
+  }
+
+  .card-heading {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .card-heading > mat-icon {
+    display: none;
+  }
+
+  .profile-menu-list {
+    margin-top: 2px;
+  }
+
+  .profile-menu-item {
+    gap: 11px;
+    min-height: 58px;
+    padding: 7px 2px;
+  }
+
+  .support-card .profile-menu-item {
+    min-height: 55px;
+  }
+
+  .menu-item-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .menu-item-icon mat-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+  }
+
+  .menu-item-text {
+    gap: 3px;
+  }
+
+  .menu-item-text strong {
+    font-size: 11px;
+  }
+
+  .menu-item-text span {
+    font-size: 10px;
+  }
+
+  .menu-arrow {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+  }
+
+  /* MOBILE LOGOUT */
+
+  .mobile-logout-section {
+    display: block;
+    margin-top: auto;
+    padding-top: 40px;
+  }
+
+  .logout-button {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    width: 100%;
+    min-height: 55px;
+    padding: 10px 15px;
+
+    border: 1px solid #E8B4B4;
+    border-radius: 12px;
+
+    background: #FFDFDF;
+    color: #900000;
+
+    box-shadow: 1px 2px 2px rgba(13, 36, 64, 0.2);
+
+    text-align: left;
+  }
+
+  .logout-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+
+    border: 1px solid #F2A9A9;
+    border-radius: 8px;
+
+    background: #FFBDBD;
+
+    box-shadow: 1px 2px 2px rgba(128, 0, 0, 0.18);
+  }
+
+  .logout-icon mat-icon {
+    width: 23px;
+    height: 23px;
+    font-size: 23px;
+  }
+
+  .logout-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .logout-text strong {
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .logout-text span {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .logout-arrow {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;
+  }
+
+  .logout-button:hover:not(:disabled) {
+    background: #FFD1D1;
+  }
+
+  /* MOBILE BOTTOM NAVIGATION */
+
+  .mobile-profile-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+
+    min-height: 54px;
+
+    padding:
+      5px
+      5px
+      calc(5px + env(safe-area-inset-bottom, 0px));
+
+    background: var(--background-color);
+    border-top: 1px solid var(--border-color);
+  }
+
+  .mobile-profile-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+    min-height: 44px;
+    padding: 3px 2px;
+
+    color: var(--primary-color);
+    text-decoration: none;
+  }
+
+  .mobile-profile-nav mat-icon {
+    width: 27px;
+    height: 27px;
+    font-size: 27px;
+  }
+
+  .mobile-profile-nav span {
+    position: relative;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .mobile-profile-nav a.active span::after {
+    content: "";
+
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    right: 0;
+
+    height: 2px;
+    border-radius: 2px;
+    background: var(--primary-color);
+  }
+
+}
+
+/* ==========================================
+   TABLET
+   ========================================== */
+
+@media (min-width: 600px) and (max-width: 900px) {
+
+  .mobile-profile-header {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  .mobile-profile-header h1 {
+    font-size: 20px;
+  }
+
+  .profile-main,
+  .sidebar-collapsed .profile-main {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .profile-summary {
+    padding: 18px;
+  }
+
+  .profile-photo {
+    top: 18px;
+    left: 18px;
+
+    width: 100px;
+    height: 100px;
+  }
+
+  .profile-photo-fallback {
+    width: 100px;
+    height: 100px;
+    font-size: 100px;
+  }
+
+  .profile-identity h2 {
+    margin-top: 14px;
+    margin-left: 120px;
+    font-size: 21px;
+  }
+
+  .resident-role {
+    margin-left: 120px;
+    font-size: 14px;
+  }
+
+  .profile-contact {
+    margin-top: 55px;
+  }
+
+  .contact-item {
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .profile-verification,
+  .refresh-profile-button {
+    font-size: 12px;
+  }
+
+  .account-card,
+  .support-card {
+    padding: 17px 20px 22px;
+  }
+
+  .card-heading {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .profile-menu-item,
+  .support-card .profile-menu-item {
+    min-height: 67px;
+  }
+
+  .menu-item-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .menu-item-text strong,
+  .logout-text strong {
+    font-size: 14px;
+  }
+
+  .menu-item-text span,
+  .logout-text span {
+    font-size: 12px;
+  }
+
+  .logout-button {
+    min-height: 65px;
+  }
+
+}
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+   ========================================== */
+
+@media (max-width: 360px) {
+
+  .profile-main,
+  .sidebar-collapsed .profile-main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .mobile-profile-header {
+    gap: 13px;
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .profile-photo {
+    width: 65px;
+    height: 65px;
+  }
+
+  .profile-photo-fallback {
+    width: 65px;
+    height: 65px;
+    font-size: 65px;
+  }
+
+  .profile-identity h2 {
+    margin-left: 78px;
+    font-size: 13px;
+  }
+
+  .resident-role {
+    margin-left: 78px;
+    font-size: 11px;
+  }
+
+  .profile-contact {
+    margin-top: 40px;
+  }
+
+  .contact-item {
+    gap: 4px;
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: 9px;
+  }
+
+  .account-card,
+  .support-card {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .profile-menu-item {
+    gap: 8px;
+  }
+
+  .menu-item-text strong {
+    font-size: 11px;
+  }
+
+  .menu-item-text span {
+    font-size: 9px;
+  }
+
+  .mobile-profile-nav span {
+    font-size: 9px;
+  }
+
+}
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+   ========================================== */
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .profile-sidebar,
+  .profile-main,
+  .profile-menu-item,
+  .side-link {
+    transition: none;
+  }
+
+}
+
+/* ==========================================
+   LOGOUT CONFIRMATION DIALOG
+   ========================================== */
+
+.logout-confirmation-dialog {
+  position: fixed;
+  inset: 0;
+
+  width: calc(100% - 32px);
+  max-width: 360px;
+
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 0;
+
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: inherit;
+  overflow-y: auto;
+
+  box-shadow:
+    0 12px 40px rgba(13, 36, 64, 0.28);
+}
+
+/* Hide the dialog when it is closed. */
+
+.logout-confirmation-dialog:not([open]) {
+  display: none;
+}
+
+/* Dark overlay behind the dialog. */
+
+.logout-confirmation-dialog::backdrop {
+  background: rgba(13, 36, 64, 0.55);
+}
+
+/* DIALOG CONTENT */
+
+.logout-dialog-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  padding: 25px 22px 22px;
+
+  text-align: center;
+}
+
+/* DIALOG LOGOUT ICON */
+
+.logout-dialog-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 58px;
+  height: 58px;
+  margin-bottom: 17px;
+
+  border-radius: 50%;
+
+  background: #FFDFDF;
+  color: #900000;
+}
+
+.logout-dialog-icon mat-icon {
+  width: 30px;
+  height: 30px;
+  font-size: 30px;
+}
+
+/* DIALOG TITLE AND MESSAGE */
+
+.logout-dialog-content h2 {
+  margin: 0;
+  color: var(--primary-color);
+
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.logout-dialog-content p {
+  margin: 10px 0 0;
+  color: var(--primary-color);
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* DIALOG BUTTONS */
+
+.logout-dialog-actions {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  gap: 12px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.logout-cancel-button,
+.logout-confirm-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  padding: 10px 12px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  transition: background 0.15s ease;
+}
+
+/* CANCEL BUTTON */
+
+.logout-cancel-button {
+  border-color: var(--primary-color);
+  background: transparent;
+  color: var(--primary-color);
+}
+
+.logout-cancel-button:hover {
+  background: rgba(13, 36, 64, 0.08);
+}
+
+/* CONFIRM LOGOUT BUTTON */
+
+.logout-confirm-button {
+  border-color: #B42318;
+  background: #B42318;
+  color: #FFFFFF;
+}
+
+.logout-confirm-button:hover:not(:disabled) {
+  background: #901C13;
+}
+
+/* ==========================================
+   SMALL MOBILE CONFIRMATION DIALOG
+   ========================================== */
+
+@media (max-width: 360px) {
+
+  .logout-confirmation-dialog {
+    width: calc(100% - 28px);
+  }
+
+  .logout-dialog-content {
+    padding: 22px 16px 18px;
+  }
+
+  .logout-dialog-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .logout-dialog-icon mat-icon {
+    width: 27px;
+    height: 27px;
+    font-size: 27px;
+  }
+
+  .logout-dialog-content h2 {
+    font-size: 18px;
+  }
+
+  .logout-dialog-content p {
+    font-size: 13px;
+  }
+
+  .logout-dialog-actions {
+    gap: 9px;
+    margin-top: 20px;
+  }
+
+  .logout-cancel-button,
+  .logout-confirm-button {
+    font-size: 12px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .logout-cancel-button,
+  .logout-confirm-button {
+    transition: none;
+  }
+
+}
+
+/* ==========================================
+   NEW: DESKTOP LOGOUT BUTTON INTEGRATION
+   BASED ON UPDATED FIGMA DESIGN
+   ========================================== */
+
+@media (min-width: 901px) {
+
+  /* Main desktop layout:
+     Profile summary spans both columns.
+     Personal information and logout on the left.
+     Account and Support on the right.
+  */
+
+  .profile-content {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1.02fr);
+
+    grid-template-rows:
+      auto
+      minmax(min-content, 1fr)
+      auto;
+
+    column-gap: 23px;
+    row-gap: 12px;
+
+    align-items: stretch;
+  }
+
+  /* Profile summary occupies the entire top row. */
+
+  .profile-summary {
+    grid-column: 1 / -1;
+    grid-row: 1;
+
+    margin-bottom: 18px;
+  }
+
+  /* Allow the existing information cards to
+     participate directly in the desktop grid.
+  */
+
+  .profile-information-grid {
+    display: contents;
+  }
+
+  /* Personal Information: left column. */
+
+  .personal-information {
+    grid-column: 1;
+    grid-row: 2;
+
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Account and Support: right column.
+     Span both the information and logout rows.
+  */
+
+  .profile-right-column {
+    grid-column: 2;
+    grid-row: 2 / 4;
+
+    min-width: 0;
+  }
+
+  /* Reuse the existing logout button.
+     Position directly below Personal Information.
+  */
+
+  .mobile-logout-section {
+    display: block;
+
+    grid-column: 1;
+    grid-row: 3;
+
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  /* DESKTOP LOGOUT BUTTON */
+
+  .logout-button {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+    min-height: 46px;
+
+    padding: 8px 14px;
+
+    border: 1px solid #E8B4B4;
+    border-radius: 10px;
+
+    background: #FFDFDF;
+    color: #900000;
+
+    box-shadow:
+      1px 2px 2px rgba(13, 36, 64, 0.2);
+
+    text-align: left;
+  }
+
+  /* DESKTOP LOGOUT ICON */
+
+  .logout-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 27px;
+    height: 27px;
+
+    border: 1px solid #F2A9A9;
+    border-radius: 7px;
+
+    background: #FFBDBD;
+
+    box-shadow:
+      1px 2px 2px rgba(128, 0, 0, 0.18);
+  }
+
+  .logout-icon mat-icon {
+    width: 21px;
+    height: 21px;
+
+    font-size: 21px;
+  }
+
+  /* DESKTOP LOGOUT TEXT */
+
+  .logout-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .logout-text strong {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .logout-text span {
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  /* DESKTOP LOGOUT ARROW */
+
+  .logout-arrow {
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+  }
+
+  .logout-button:hover:not(:disabled) {
+    background: #FFD1D1;
+  }
+
+}
+
+/* ==========================================
+   DESKTOP LOGOUT: SMALL LAPTOP ADJUSTMENTS
+   ========================================== */
+
+@media (min-width: 901px) and (max-width: 1100px) {
+
+  .profile-content {
+    column-gap: 18px;
+  }
+
+  .logout-button {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+}

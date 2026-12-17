@@ -1,52 +1,627 @@
 
-<h2>Resident Verification Requests</h2>
+<div class="verification-page">
 
-@if (isLoading) {
+  <section class="verification-main">
 
-  <p>Loading verification requests...</p>
+    <h1 class="visually-hidden">
+      Admin Verification Requests
+    </h1>
 
-} @else if (errorMessage) {
+    <!-- TOP BAR -->
 
-  <p>{{ errorMessage }}</p>
+    <div class="verification-topbar">
 
-} @else {
+      <a
+        routerLink="/admin/dashboard"
+        class="back-link"
+      >
+        <mat-icon aria-hidden="true">
+          chevron_left
+        </mat-icon>
 
-  <h3>Pending Applications: {{ requests.length }}</h3>
+        <span>Back to Home</span>
+      </a>
 
-  @if (requests.length === 0) {
+      <div class="search-box">
 
-    <p>No pending verification requests found.</p>
+        <mat-icon aria-hidden="true">
+          search
+        </mat-icon>
 
-  } @else {
+        <input
+          id="resident-search"
+          type="text"
+          placeholder="Search verification requests..."
+          aria-label="Search by resident name, email, or user ID"
+          autocomplete="off"
+          [value]="searchQuery"
+          (input)="onSearchInput($event)"
+        >
 
-    @for (request of requests; track request.uid) {
+        @if (searchQuery) {
 
-      <div>
-        <h3>{{ request.displayName }}</h3>
+          <button
+            type="button"
+            class="clear-search-button"
+            aria-label="Clear search"
+            (click)="clearSearch()"
+          >
+            <mat-icon aria-hidden="true">
+              close
+            </mat-icon>
+          </button>
 
-        <p>Email: {{ request.email }}</p>
+        }
 
-        <p>Status: {{ request.status }}</p>
+      </div>
 
-        <p>
-          Submitted:
-          @if (request.submittedAt) {
-            {{ request.submittedAt | date:'MMM d, y, h:mm a' }}
-          } @else {
-            Date unavailable
-          }
-        </p>
+    </div>
 
-        <!-- Open the selected resident's details -->
-        <a [routerLink]="['/admin/user-details', request.uid]">
-          View Resident Details
-        </a>
+    <!-- VERIFICATION STATUS FILTER TABS -->
 
-        <hr>
+    <div
+      class="verification-status-filters"
+      role="group"
+      aria-label="Verification request status"
+    >
+
+      @for (
+        filter of statusFilters;
+        track filter.value
+      ) {
+
+        <button
+          type="button"
+          class="filter-tab"
+          [class.active]="selectedStatus === filter.value"
+          [attr.aria-pressed]="selectedStatus === filter.value"
+          (click)="selectStatus(filter.value)"
+        >
+          {{ filter.label }}
+        </button>
+
+      }
+
+    </div>
+
+    <!-- ARCHIVE SUCCESS MESSAGE -->
+
+    @if (successMessage) {
+
+      <div
+        class="operation-message success-message"
+        role="status"
+      >
+
+        <mat-icon aria-hidden="true">
+          check_circle
+        </mat-icon>
+
+        <span>{{ successMessage }}</span>
+
       </div>
 
     }
 
-  }
+    <!-- ARCHIVE ERROR MESSAGE -->
 
-}
+    @if (archiveErrorMessage) {
+
+      <div
+        class="operation-message archive-error-message"
+        role="alert"
+      >
+
+        <mat-icon aria-hidden="true">
+          error_outline
+        </mat-icon>
+
+        <span>{{ archiveErrorMessage }}</span>
+
+      </div>
+
+    }
+
+    <!-- LOADING STATE -->
+
+    @if (isLoading) {
+
+      <div class="screen-state">
+
+        <mat-icon
+          class="state-icon"
+          aria-hidden="true"
+        >
+          hourglass_empty
+        </mat-icon>
+
+        <p role="status">
+          Loading verification requests...
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ERROR STATE -->
+
+    @else if (errorMessage) {
+
+      <div class="screen-state">
+
+        <mat-icon
+          class="state-icon error-icon"
+          aria-hidden="true"
+        >
+          error_outline
+        </mat-icon>
+
+        <p
+          class="error-message"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
+
+        <button
+          type="button"
+          class="refresh-button"
+          [disabled]="updatingRequestId !== null"
+          (click)="refreshRequests()"
+        >
+          <mat-icon aria-hidden="true">
+            refresh
+          </mat-icon>
+
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+    <!-- VERIFICATION REQUEST CONTENT -->
+
+    @else {
+
+      <!-- ACTIVE AND ARCHIVED FILTERS -->
+
+      <div class="archive-toolbar">
+
+        <div
+          class="archive-filters"
+          role="group"
+          aria-label="Active and archived verification requests"
+        >
+
+          <button
+            type="button"
+            class="archive-filter-button"
+            [class.selected]="selectedArchiveFilter === 'active'"
+            [attr.aria-pressed]="selectedArchiveFilter === 'active'"
+            (click)="selectArchiveFilter('active')"
+          >
+
+            <mat-icon aria-hidden="true">
+              folder_open
+            </mat-icon>
+
+            <span>
+              Active ({{ activeRequestsCount }})
+            </span>
+
+          </button>
+
+          <button
+            type="button"
+            class="archive-filter-button"
+            [class.selected]="selectedArchiveFilter === 'archived'"
+            [attr.aria-pressed]="selectedArchiveFilter === 'archived'"
+            (click)="selectArchiveFilter('archived')"
+          >
+
+            <mat-icon aria-hidden="true">
+              archive
+            </mat-icon>
+
+            <span>
+              Archived ({{ archivedRequestsCount }})
+            </span>
+
+          </button>
+
+        </div>
+
+        <button
+          type="button"
+          class="refresh-button refresh-icon-button"
+          aria-label="Refresh verification requests"
+          title="Refresh verification requests"
+          [disabled]="updatingRequestId !== null"
+          (click)="refreshRequests()"
+        >
+
+          <mat-icon aria-hidden="true">
+            refresh
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+      <!-- MATCHING REQUEST COUNT -->
+
+      <p
+        class="matching-count"
+        role="status"
+      >
+
+        {{ filteredRequests.length }}
+
+        matching
+
+        {{
+          filteredRequests.length === 1
+            ? 'request'
+            : 'requests'
+        }}
+
+      </p>
+
+      <!-- VERIFICATION REQUEST OVERVIEW -->
+
+      <details class="verification-overview">
+
+        <summary>
+
+          <mat-icon
+            class="overview-info-icon"
+            aria-hidden="true"
+          >
+            info_outline
+          </mat-icon>
+
+          <span>
+            Verification Request Overview
+          </span>
+
+          <mat-icon
+            class="overview-arrow"
+            aria-hidden="true"
+          >
+            expand_more
+          </mat-icon>
+
+        </summary>
+
+        <div class="overview-content">
+
+          <p class="overview-note">
+            Includes both active and archived requests.
+          </p>
+
+          <div class="overview-grid">
+
+            <!-- TOTAL REQUESTS -->
+
+            <div class="overview-card">
+
+              <mat-icon aria-hidden="true">
+                assignment
+              </mat-icon>
+
+              <div class="overview-information">
+                <span>Total Requests</span>
+                <strong>{{ totalRequestsCount }}</strong>
+              </div>
+
+            </div>
+
+            <!-- PENDING REQUESTS -->
+
+            <div class="overview-card">
+
+              <mat-icon aria-hidden="true">
+                pending_actions
+              </mat-icon>
+
+              <div class="overview-information">
+                <span>Pending</span>
+                <strong>{{ pendingRequestsCount }}</strong>
+              </div>
+
+            </div>
+
+            <!-- APPROVED REQUESTS -->
+
+            <div class="overview-card">
+
+              <mat-icon aria-hidden="true">
+                verified_user
+              </mat-icon>
+
+              <div class="overview-information">
+                <span>Approved</span>
+                <strong>{{ approvedRequestsCount }}</strong>
+              </div>
+
+            </div>
+
+            <!-- REJECTED REQUESTS -->
+
+            <div class="overview-card">
+
+              <mat-icon aria-hidden="true">
+                cancel
+              </mat-icon>
+
+              <div class="overview-information">
+                <span>Rejected</span>
+                <strong>{{ rejectedRequestsCount }}</strong>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </details>
+
+      <!-- EMPTY REQUEST STATE -->
+
+      @if (filteredRequests.length === 0) {
+
+        <div class="empty-state">
+
+          <mat-icon aria-hidden="true">
+            inbox
+          </mat-icon>
+
+          @if (requests.length === 0) {
+
+            <p>
+              No resident verification requests found.
+            </p>
+
+          } @else if (
+            selectedArchiveFilter === 'archived' &&
+            archivedRequestsCount === 0
+          ) {
+
+            <p>
+              No archived verification requests found.
+            </p>
+
+          } @else if (
+            selectedArchiveFilter === 'active' &&
+            activeRequestsCount === 0
+          ) {
+
+            <p>
+              No active verification requests found.
+            </p>
+
+          } @else if (searchQuery.trim()) {
+
+            <p>
+              No verification requests match your search.
+            </p>
+
+          } @else if (selectedStatus !== 'all') {
+
+            <p>
+              No {{ formatStatus(selectedStatus).toLowerCase() }}
+              verification requests in this list.
+            </p>
+
+          } @else {
+
+            <p>
+              No matching verification requests found.
+            </p>
+
+          }
+
+        </div>
+
+      }
+
+      <!-- RESIDENT VERIFICATION REQUEST LIST -->
+
+      @else {
+
+        <section
+          class="verification-request-list"
+          aria-label="Resident verification requests"
+        >
+
+          @for (
+            request of filteredRequests;
+            track request.uid
+          ) {
+
+            <article class="verification-request-item">
+
+              <!-- CLICKABLE RESIDENT DETAILS -->
+
+              <a
+                class="verification-request-card"
+                [routerLink]="[
+                  '/admin/user-details',
+                  request.uid
+                ]"
+                [attr.aria-label]="
+                  'View resident details for ' +
+                  request.displayName
+                "
+              >
+
+                <!-- RESIDENT ACCOUNT ICON -->
+
+                <div class="resident-avatar">
+
+                  <mat-icon aria-hidden="true">
+                    account_circle
+                  </mat-icon>
+
+                </div>
+
+                <!-- RESIDENT INFORMATION -->
+
+                <div class="resident-information">
+
+                  <h2
+                    class="resident-name"
+                    [title]="request.displayName"
+                  >
+                    {{ request.displayName }}
+                  </h2>
+
+                  <p class="resident-email">
+                    {{ request.email }}
+                  </p>
+
+                  <p class="resident-id">
+                    User ID: {{ request.uid }}
+                  </p>
+
+                  <p class="submission-date">
+
+                    @if (request.submittedAt) {
+
+                      {{ request.submittedAt | date:'MMMM d, y' }}
+
+                      |
+
+                      {{ request.submittedAt | date:'h:mm a' }}
+
+                    } @else {
+
+                      Date unavailable
+
+                    }
+
+                  </p>
+
+                </div>
+
+                <!-- VERIFICATION STATUS -->
+
+                <div class="request-status-area">
+
+                  <span
+                    class="status-badge"
+                    [class.pending-status]="
+                      request.status === 'pending'
+                    "
+                    [class.approved-status]="
+                      request.status === 'approved'
+                    "
+                    [class.rejected-status]="
+                      request.status === 'rejected'
+                    "
+                    [class.unknown-status]="
+                      request.status !== 'pending' &&
+                      request.status !== 'approved' &&
+                      request.status !== 'rejected'
+                    "
+                  >
+                    {{ formatStatus(request.status) }}
+                  </span>
+
+                </div>
+
+                <!-- VIEW RESIDENT DETAILS ARROW -->
+
+                <mat-icon
+                  class="request-arrow"
+                  aria-hidden="true"
+                >
+                  chevron_right
+                </mat-icon>
+
+              </a>
+
+              <!-- ARCHIVE / RESTORE ACTIONS -->
+
+              @if (canArchiveOrRestore(request)) {
+
+                <div class="request-archive-actions">
+
+                  @if (request.isArchived) {
+
+                    @if (request.archivedAt) {
+
+                      <p class="archived-date">
+
+                        Archived:
+
+                        {{
+                          request.archivedAt
+                            | date:'MMM d, y, h:mm a'
+                        }}
+
+                      </p>
+
+                    }
+
+                    <button
+                      type="button"
+                      class="archive-action-button restore-action-button"
+                      [disabled]="updatingRequestId !== null"
+                      (click)="restoreRequest(request)"
+                    >
+
+                      <mat-icon aria-hidden="true">
+                        unarchive
+                      </mat-icon>
+
+                      {{
+                        updatingRequestId === request.uid
+                          ? 'Restoring...'
+                          : 'Restore Request'
+                      }}
+
+                    </button>
+
+                  } @else {
+
+                    <button
+                      type="button"
+                      class="archive-action-button"
+                      [disabled]="updatingRequestId !== null"
+                      (click)="archiveRequest(request)"
+                    >
+
+                      <mat-icon aria-hidden="true">
+                        archive
+                      </mat-icon>
+
+                      {{
+                        updatingRequestId === request.uid
+                          ? 'Archiving...'
+                          : 'Archive Request'
+                      }}
+
+                    </button>
+
+                  }
+
+                </div>
+
+              }
+
+            </article>
+
+          }
+
+        </section>
+
+      }
+
+    }
+
+  </section>
+
+</div>

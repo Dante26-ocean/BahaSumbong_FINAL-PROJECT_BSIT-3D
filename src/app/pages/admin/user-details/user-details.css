@@ -1,0 +1,1496 @@
+
+/* =========================================
+   BAHASUMBONG
+   ADMIN USER DETAILS FINAL UI
+========================================= */
+
+:host {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.user-details-page {
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+  --border-color: #B9C8D8;
+
+  width: 100%;
+  min-width: 0;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  overflow-wrap: anywhere;
+}
+
+button {
+  font: inherit;
+
+  max-width: 100%;
+
+  cursor: pointer;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+
+  opacity: 0.6;
+}
+
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+mat-icon {
+  flex-shrink: 0;
+}
+
+img {
+  display: block;
+
+  max-width: 100%;
+
+  height: auto;
+
+  object-fit: contain;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.details-main {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 1050px;
+
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin: 0 auto;
+
+  padding: 24px 30px 45px;
+
+  container-type: inline-size;
+}
+
+/* =========================================
+   BACK NAVIGATION
+========================================= */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 7px;
+
+  min-height: 36px;
+
+  margin-bottom: 21px;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  text-decoration: none;
+}
+
+.back-link mat-icon {
+  width: 24px;
+  height: 24px;
+
+  font-size: 24px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* =========================================
+   PAGE TITLE
+========================================= */
+
+.page-title {
+  margin: 0 0 12px;
+
+  color: var(--primary-color);
+
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* =========================================
+   RESIDENT PERSONAL INFORMATION CARD
+========================================= */
+
+.resident-card {
+  width: 100%;
+  min-width: 0;
+
+  padding: 22px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+
+  background: var(--background-color);
+}
+
+/* =========================================
+   RESIDENT PROFILE HEADER
+========================================= */
+
+.resident-header {
+  display: flex;
+  align-items: center;
+
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 30px;
+}
+
+/* =========================================
+   RESIDENT PROFILE AVATAR
+========================================= */
+
+.resident-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 100px;
+  height: 100px;
+
+  border: 3px solid var(--background-color);
+  border-radius: 50%;
+
+  background: #D1DFEC;
+  color: var(--primary-color);
+
+  box-shadow:
+    1px 2px 4px rgba(13, 36, 64, 0.28);
+
+  overflow: hidden;
+}
+
+.resident-avatar mat-icon {
+  width: 82px;
+  height: 82px;
+
+  font-size: 82px;
+}
+
+/* =========================================
+   RESIDENT NAME AND BADGES
+========================================= */
+
+.resident-heading {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.resident-name {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.resident-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.role-badge,
+.verification-badge,
+.archived-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  min-height: 25px;
+
+  padding: 5px 15px;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  line-height: 1.4;
+
+  text-align: center;
+}
+
+.role-badge {
+  background: #B6D1F7;
+  color: #234A7D;
+}
+
+.verification-badge {
+  background: #D1DFEC;
+  color: #365675;
+}
+
+.pending-badge {
+  background: #F2DFB7;
+  color: #78510A;
+}
+
+.approved-badge {
+  background: #BED8D1;
+  color: #14532D;
+}
+
+.rejected-badge {
+  background: #F2C5C5;
+  color: #8C2525;
+}
+
+.archived-badge {
+  background: #D1DFEC;
+  color: #365675;
+}
+
+.archived-badge mat-icon {
+  width: 14px;
+  height: 14px;
+
+  font-size: 14px;
+}
+
+/* =========================================
+   PERSONAL INFORMATION FIELDS
+========================================= */
+
+.details-fields {
+  display: flex;
+  flex-direction: column;
+
+  gap: 17px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+}
+
+/* =========================================
+   INDIVIDUAL INFORMATION FIELD
+========================================= */
+
+.field-row {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding-left: 48px;
+}
+
+.field-row dt {
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.field-row dd {
+  margin: 0;
+}
+
+/* =========================================
+   INFORMATION FIELD ICONS
+========================================= */
+
+.field-icon {
+  position: absolute;
+
+  top: 50%;
+  left: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid #AFC2D4;
+  border-radius: 50%;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  box-shadow:
+    1px 2px 3px rgba(13, 36, 64, 0.26);
+
+  transform: translateY(-50%);
+}
+
+.field-icon mat-icon {
+  width: 21px;
+  height: 21px;
+
+  font-size: 21px;
+}
+
+/* =========================================
+   READ-ONLY FIELD VALUES
+========================================= */
+
+.field-value {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+
+  padding: 7px 11px;
+
+  border: 1px solid #A9BFD4;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--primary-color);
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.role-value {
+  border-color: #C3D4E5;
+
+  background: #C3D4E5;
+  color: #365675;
+}
+
+.email-value {
+  color: var(--accent-color);
+}
+
+/* =========================================
+   ARCHIVED REQUEST INFORMATION
+========================================= */
+
+.archive-information {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 18px;
+
+  padding: 13px 15px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+
+  background: #DDEAF6;
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.archive-information > mat-icon {
+  width: 22px;
+  height: 22px;
+
+  font-size: 22px;
+}
+
+.archive-information > div {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.archive-information strong {
+  display: block;
+
+  margin-bottom: 4px;
+}
+
+.archive-information p {
+  margin: 3px 0;
+}
+
+/* =========================================
+   BARANGAY CERTIFICATE SECTION
+========================================= */
+
+.certificate-section {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.85fr)
+    minmax(0, 1fr);
+
+  align-items: start;
+
+  gap: 26px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 32px;
+
+  padding: 0 8px;
+}
+
+/* =========================================
+   PROTECTED CERTIFICATE FIGURE
+========================================= */
+
+.certificate-figure {
+  width: 100%;
+  max-width: 360px;
+
+  min-width: 0;
+
+  margin: 0;
+}
+
+/* =========================================
+   CERTIFICATE IMAGE BUTTON
+========================================= */
+
+.certificate-image-button {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 0;
+
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+
+  background: transparent;
+
+  overflow: hidden;
+}
+
+.certificate-image {
+  display: block;
+
+  width: 100%;
+  max-width: 100%;
+
+  height: auto;
+  max-height: 550px;
+
+  background: var(--background-color);
+
+  object-fit: contain;
+}
+
+.image-zoom-control {
+  position: absolute;
+
+  right: 8px;
+  bottom: 8px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 50%;
+
+  background: rgba(13, 36, 64, 0.88);
+  color: #FFFFFF;
+}
+
+.image-zoom-control mat-icon {
+  width: 20px;
+  height: 20px;
+
+  font-size: 20px;
+}
+
+/* =========================================
+   CERTIFICATE EXPANDED VIEW
+========================================= */
+
+.expanded-certificate {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.expanded-certificate .certificate-figure {
+  max-width: 750px;
+
+  margin: 0 auto;
+}
+
+.expanded-certificate .certificate-image {
+  max-height: none;
+}
+
+/* =========================================
+   CERTIFICATE PLACEHOLDER
+========================================= */
+
+.document-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-width: 0;
+
+  aspect-ratio: 2 / 3;
+
+  background: var(--primary-color);
+  color: var(--background-color);
+
+  overflow: hidden;
+}
+
+.document-placeholder mat-icon {
+  width: 75%;
+  height: auto;
+
+  font-size: clamp(80px, 16cqi, 180px);
+
+  text-align: center;
+}
+
+/* =========================================
+   CERTIFICATE CAPTION
+========================================= */
+
+.certificate-figure figcaption {
+  margin-top: 13px;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.image-caption {
+  margin: 7px 0 0;
+
+  color: #526F8C;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   OCR SCREENING INFORMATION
+========================================= */
+
+.screening-information {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  padding-top: 3px;
+}
+
+.screening-information h3 {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.screening-result {
+  display: block;
+
+  color: var(--primary-color);
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.screening-information > p {
+  margin: 16px 0 0;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.demo-information {
+  color: #526F8C !important;
+
+  font-size: 11px !important;
+  line-height: 1.5;
+}
+
+/* =========================================
+   LEGACY VERIFICATION IMAGE SECTION
+========================================= */
+
+.legacy-section {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 26px;
+
+  padding: 16px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.legacy-section h3 {
+  margin: 0 0 10px;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.legacy-description {
+  margin: 0 0 12px;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.legacy-image-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 16px;
+
+  margin-top: 18px;
+}
+
+.legacy-image-card {
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+}
+
+.legacy-image-card img {
+  width: 100%;
+  max-height: 400px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+
+  object-fit: contain;
+}
+
+.legacy-image-card .document-placeholder {
+  aspect-ratio: 4 / 3;
+}
+
+.legacy-image-card figcaption {
+  margin-top: 10px;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =========================================
+   ADMINISTRATOR DECISION AREA
+========================================= */
+
+.decision-section {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 30px;
+}
+
+/* =========================================
+   DECLINE AND ACCEPT BUTTONS
+========================================= */
+
+.decision-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 30px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.decision-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  width: 40%;
+  max-width: 260px;
+  min-width: 0;
+  min-height: 45px;
+
+  padding: 10px 15px;
+
+  border: 1px solid transparent;
+  border-radius: 13px;
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  box-shadow:
+    1px 2px 3px rgba(13, 36, 64, 0.25);
+
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.decision-button mat-icon {
+  width: 22px;
+  height: 22px;
+
+  font-size: 22px;
+}
+
+/* =========================================
+   DECLINE BUTTON
+========================================= */
+
+.decline-button {
+  border-color: #E8B3B3;
+
+  background: #FFDFDF;
+  color: #800000;
+}
+
+.decline-button:not(:disabled):hover {
+  background: #F8CACA;
+}
+
+/* =========================================
+   ACCEPT BUTTON
+========================================= */
+
+.accept-button {
+  border-color: #17643B;
+
+  background: #14532D;
+  color: #FFFFFF;
+}
+
+.accept-button:not(:disabled):hover {
+  background: #0D4022;
+}
+
+/* =========================================
+   COMPLETED ADMINISTRATOR DECISION
+========================================= */
+
+.decision-result {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 15px;
+
+  border: 1px solid;
+  border-radius: 9px;
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+.decision-result mat-icon {
+  width: 23px;
+  height: 23px;
+
+  font-size: 23px;
+}
+
+.decision-result span {
+  min-width: 0;
+}
+
+.approved-result {
+  border-color: #A8CCB5;
+
+  background: #DCEEE2;
+  color: #14532D;
+}
+
+.rejected-result {
+  border-color: #E6B0AF;
+
+  background: #FFDFDF;
+  color: #800000;
+}
+
+.unavailable-result {
+  border-color: var(--border-color);
+
+  background: #DDEAF6;
+  color: var(--primary-color);
+}
+
+/* =========================================
+   PROCESSING MESSAGE
+========================================= */
+
+.processing-message {
+  margin: 15px 0 0;
+
+  color: #526F8C;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+/* =========================================
+   ERROR AND SUCCESS MESSAGES
+========================================= */
+
+.message-box {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 9px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0 0 15px;
+
+  padding: 13px;
+
+  border: 1px solid;
+  border-radius: 8px;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.message-box mat-icon {
+  width: 21px;
+  height: 21px;
+
+  font-size: 21px;
+}
+
+.message-box span {
+  flex: 1;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.error-message {
+  border-color: #E0B0AC;
+
+  background: #FFF1F0;
+  color: #B42318;
+}
+
+.certificate-section + .error-message,
+.legacy-section + .error-message {
+  margin-top: 18px;
+}
+
+.success-message {
+  margin: 16px 0 0;
+
+  border-color: #AACDB5;
+
+  background: #E4F3E8;
+  color: #17582E;
+}
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.screen-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 350px;
+
+  padding: 30px 15px;
+
+  text-align: center;
+}
+
+.screen-state mat-icon {
+  width: 38px;
+  height: 38px;
+
+  font-size: 38px;
+}
+
+.screen-state p {
+  margin: 0;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   RESPONSIVE AVAILABLE CONTENT WIDTH
+
+   Handles expanded and collapsed
+   administrator desktop sidebar.
+========================================= */
+
+@container (max-width: 720px) {
+
+  .resident-card {
+    padding: 18px;
+  }
+
+  .resident-avatar {
+    width: 85px;
+    height: 85px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 70px;
+    height: 70px;
+
+    font-size: 70px;
+  }
+
+  .resident-name {
+    font-size: 19px;
+  }
+
+  .certificate-section {
+    gap: 20px;
+  }
+
+  .screening-information h3 {
+    font-size: 14px;
+  }
+
+  .screening-result {
+    font-size: 13px;
+  }
+
+}
+
+/* =========================================
+   NARROW CONTENT WIDTH
+========================================= */
+
+@container (max-width: 500px) {
+
+  .resident-card {
+    padding: 13px;
+  }
+
+  .resident-header {
+    gap: 14px;
+
+    margin-bottom: 24px;
+  }
+
+  .resident-avatar {
+    width: 76px;
+    height: 76px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 62px;
+    height: 62px;
+
+    font-size: 62px;
+  }
+
+  .resident-name {
+    font-size: 17px;
+  }
+
+  .resident-heading {
+    gap: 7px;
+  }
+
+  .certificate-section {
+    gap: 15px;
+
+    margin-top: 25px;
+
+    padding: 0 5px;
+  }
+
+  .screening-information h3,
+  .screening-result {
+    font-size: 12px;
+  }
+
+  .screening-information > p {
+    margin-top: 12px;
+
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .document-placeholder mat-icon {
+    font-size: clamp(60px, 23cqi, 120px);
+  }
+
+  .decision-actions {
+    gap: 18px;
+  }
+
+  .decision-button {
+    width: 42%;
+  }
+
+}
+
+/* =========================================
+   SMALL DESKTOP / LAPTOP
+========================================= */
+
+@media (min-width: 901px) and (max-width: 1200px) {
+
+  .details-main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 900px) {
+
+  .details-main {
+    max-width: 850px;
+
+    min-height: max(
+      0px,
+      calc(
+        100dvh -
+        149px -
+        env(safe-area-inset-bottom, 0px)
+      )
+    );
+
+    padding: 18px 22px 28px;
+  }
+
+  .back-link {
+    min-height: 30px;
+
+    margin-bottom: 20px;
+
+    font-size: 12px;
+  }
+
+  .back-link mat-icon {
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+  }
+
+  .page-title {
+    font-size: 23px;
+  }
+
+}
+
+/* =========================================
+   MOBILE DEVICES
+========================================= */
+
+@media (max-width: 600px) {
+
+  .details-main {
+    padding: 13px 12px 24px;
+  }
+
+  .back-link {
+    gap: 4px;
+
+    margin-bottom: 18px;
+
+    font-size: 11px;
+  }
+
+  .page-title {
+    margin-bottom: 10px;
+
+    font-size: 22px;
+  }
+
+  .resident-card {
+    padding: 12px;
+
+    border-radius: 9px;
+  }
+
+  .resident-header {
+    gap: 12px;
+
+    margin-bottom: 28px;
+  }
+
+  .resident-avatar {
+    width: 78px;
+    height: 78px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 64px;
+    height: 64px;
+
+    font-size: 64px;
+  }
+
+  .resident-name {
+    font-size: 17px;
+  }
+
+  .resident-badges {
+    gap: 5px;
+  }
+
+  .role-badge,
+  .verification-badge,
+  .archived-badge {
+    min-height: 21px;
+
+    padding: 4px 10px;
+
+    font-size: 10px;
+  }
+
+  .details-fields {
+    gap: 14px;
+  }
+
+  .field-row {
+    gap: 3px;
+
+    padding-left: 36px;
+  }
+
+  .field-row dt {
+    font-size: 11px;
+  }
+
+  .field-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .field-icon mat-icon {
+    width: 17px;
+    height: 17px;
+
+    font-size: 17px;
+  }
+
+  .field-value {
+    min-height: 29px;
+
+    padding: 5px 8px;
+
+    border-radius: 7px;
+
+    font-size: 11px;
+  }
+
+  .certificate-section {
+    grid-template-columns:
+      minmax(0, 0.85fr)
+      minmax(0, 1fr);
+
+    gap: 14px;
+
+    margin-top: 28px;
+
+    padding: 0 5px;
+  }
+
+  .expanded-certificate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .certificate-figure {
+    max-width: 100%;
+  }
+
+  .certificate-image {
+    max-height: 380px;
+  }
+
+  .expanded-certificate .certificate-image {
+    max-height: none;
+  }
+
+  .certificate-figure figcaption {
+    margin-top: 10px;
+
+    font-size: 10px;
+  }
+
+  .image-zoom-control {
+    right: 5px;
+    bottom: 5px;
+
+    width: 27px;
+    height: 27px;
+  }
+
+  .image-zoom-control mat-icon {
+    width: 17px;
+    height: 17px;
+
+    font-size: 17px;
+  }
+
+  .screening-information {
+    padding-top: 1px;
+  }
+
+  .screening-information h3,
+  .screening-result {
+    font-size: 11px;
+  }
+
+  .screening-information > p {
+    font-size: 10px;
+
+    line-height: 1.5;
+  }
+
+  .demo-information {
+    font-size: 10px !important;
+  }
+
+  .image-caption {
+    font-size: 10px;
+  }
+
+  .decision-section {
+    margin-top: 25px;
+  }
+
+  .decision-actions {
+    gap: 20px;
+  }
+
+  .decision-button {
+    gap: 6px;
+
+    width: 43%;
+    min-height: 43px;
+
+    padding: 9px 12px;
+
+    border-radius: 12px;
+
+    font-size: 12px;
+  }
+
+  .decision-button mat-icon {
+    width: 19px;
+    height: 19px;
+
+    font-size: 19px;
+  }
+
+  .decision-result {
+    font-size: 12px;
+  }
+
+  .legacy-section {
+    padding: 12px;
+  }
+
+  .legacy-image-grid {
+    gap: 10px;
+  }
+
+  .archive-information,
+  .message-box {
+    padding: 10px;
+
+    font-size: 11px;
+  }
+
+  .screen-state {
+    min-height: 260px;
+  }
+
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 360px) {
+
+  .details-main {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .resident-card {
+    padding: 10px;
+  }
+
+  .resident-avatar {
+    width: 65px;
+    height: 65px;
+  }
+
+  .resident-avatar mat-icon {
+    width: 53px;
+    height: 53px;
+
+    font-size: 53px;
+  }
+
+  .resident-header {
+    gap: 10px;
+  }
+
+  .resident-name {
+    font-size: 15px;
+  }
+
+  .field-row {
+    padding-left: 32px;
+  }
+
+  .field-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .field-icon mat-icon {
+    width: 15px;
+    height: 15px;
+
+    font-size: 15px;
+  }
+
+  .certificate-section {
+    gap: 10px;
+  }
+
+  .decision-actions {
+    gap: 12px;
+  }
+
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-color);
+
+  outline-offset: 3px;
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .decision-button {
+    transition: none;
+  }
+
+}

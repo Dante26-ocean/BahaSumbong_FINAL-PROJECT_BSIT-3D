@@ -1,184 +1,831 @@
 
-<h2>Resident Details</h2>
+<div class="user-details-page">
 
-@if (isLoading) {
+  <main class="details-main">
 
-  <p>Loading resident information...</p>
+    <!-- BACK NAVIGATION -->
 
-} @else {
+    <a
+      routerLink="/admin/verification-requests"
+      class="back-link"
+    >
+      <mat-icon aria-hidden="true">
+        chevron_left
+      </mat-icon>
 
-  @if (resident) {
+      <span>Back to Verification Requests</span>
+    </a>
 
-    <h3>Personal Information</h3>
+    <h1 class="page-title">
+      User Details
+    </h1>
 
-    <p>
-      <strong>Full Name:</strong>
-      {{ resident.displayName }}
-    </p>
+    <!-- LOADING STATE -->
 
-    <p>
-      <strong>Email:</strong>
-      {{ resident.email }}
-    </p>
+    @if (isLoading) {
 
-    <p>
-      <strong>Role:</strong>
-      {{ resident.role }}
-    </p>
+      <div class="screen-state">
 
-    <p>
-      <strong>Account Verification:</strong>
-      {{ resident.verificationStatus }}
-    </p>
+        <mat-icon aria-hidden="true">
+          hourglass_empty
+        </mat-icon>
 
-    <hr>
+        <p role="status">
+          Loading resident information...
+        </p>
 
-    <h3>Verification Request</h3>
-
-    <p>
-      <strong>Request Status:</strong>
-      {{ requestStatus }}
-    </p>
-
-    <p>
-      <strong>Submitted:</strong>
-
-      @if (submittedAt) {
-        {{ submittedAt | date:'MMM d, y, h:mm a' }}
-      } @else {
-        Date unavailable
-      }
-    </p>
-
-    <p>
-      <strong>Demo Request:</strong>
-      {{ demoOnly ? 'Yes' : 'No' }}
-    </p>
-
-    <p>
-      <strong>Front Sample Selected:</strong>
-      {{ frontSampleSelected ? 'Yes' : 'No' }}
-    </p>
-
-    <p>
-      <strong>Back Sample Selected:</strong>
-      {{ backSampleSelected ? 'Yes' : 'No' }}
-    </p>
-
-    <hr>
-
-    <h3>Verification Images (Demo)</h3>
-
-    @if (hasFrontImage || hasBackImage) {
-
-      <p>
-        These are uploaded demonstration images.
-        They are retrieved through the protected
-        BahaSumbong backend.
-      </p>
-
-      @if (isLoadingImages) {
-        <p>Loading protected verification images...</p>
-      }
-
-      <h4>Front Image</h4>
-
-      @if (frontImageUrl) {
-
-        <img
-          [src]="frontImageUrl"
-          alt="Front verification sample"
-          width="320"
-          style="max-width: 100%; height: auto;"
-        >
-
-      } @else if (!isLoadingImages) {
-
-        <p>Front image unavailable.</p>
-
-      }
-
-      <h4>Back Image</h4>
-
-      @if (backImageUrl) {
-
-        <img
-          [src]="backImageUrl"
-          alt="Back verification sample"
-          width="320"
-          style="max-width: 100%; height: auto;"
-        >
-
-      } @else if (!isLoadingImages) {
-
-        <p>Back image unavailable.</p>
-
-      }
-
-      @if (imageErrorMessage) {
-        <p>{{ imageErrorMessage }}</p>
-      }
+      </div>
 
     } @else {
 
-      <p>
-        No verification images were uploaded
-        for this request.
-      </p>
+      <!-- ERROR MESSAGE -->
 
-      <p>
-        This is a simulated review, not actual
-        identity or residency verification.
-      </p>
+      @if (errorMessage) {
+
+        <div
+          class="message-box error-message"
+          role="alert"
+        >
+
+          <mat-icon aria-hidden="true">
+            error_outline
+          </mat-icon>
+
+          <span>{{ errorMessage }}</span>
+
+        </div>
+
+      }
+
+      @if (resident) {
+
+        <!-- =================================
+             RESIDENT PERSONAL INFORMATION
+        ================================== -->
+
+        <section
+          class="resident-card"
+          aria-label="Resident personal information"
+        >
+
+          <div class="resident-header">
+
+            <!-- =================================
+                 UPDATED: ACTUAL RESIDENT AVATAR
+            ================================== -->
+
+            <div
+              class="resident-avatar"
+              [attr.aria-busy]="isLoadingResidentPhoto"
+            >
+
+              @if (residentPhotoUrl) {
+
+                <img
+                  [src]="residentPhotoUrl"
+                  [alt]="'Profile photo of ' + resident.displayName"
+                  referrerpolicy="no-referrer"
+                  style="
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    border-radius: 50%;
+                  "
+                  (error)="onResidentPhotoError($event)"
+                >
+
+              } @else {
+
+                <mat-icon aria-hidden="true">
+                  account_circle
+                </mat-icon>
+
+              }
+
+            </div>
+
+            <!-- RESIDENT NAME AND BADGES -->
+
+            <div class="resident-heading">
+
+              <h2 class="resident-name">
+                {{ resident.displayName }}
+              </h2>
+
+              <div class="resident-badges">
+
+                <span class="role-badge">
+                  {{ formatStatus(resident.role) }}
+                </span>
+
+                <span
+                  class="verification-badge"
+                  [class.pending-badge]="
+                    resident.verificationStatus === 'pending'
+                  "
+                  [class.approved-badge]="
+                    resident.verificationStatus === 'approved'
+                  "
+                  [class.rejected-badge]="
+                    resident.verificationStatus === 'rejected'
+                  "
+                >
+
+                  {{
+                    formatStatus(
+                      resident.verificationStatus
+                    )
+                  }}
+
+                </span>
+
+                @if (isArchived) {
+
+                  <span class="archived-badge">
+
+                    <mat-icon aria-hidden="true">
+                      archive
+                    </mat-icon>
+
+                    Archived
+
+                  </span>
+
+                }
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- =================================
+               RESIDENT INFORMATION FIELDS
+          ================================== -->
+
+          <dl class="details-fields">
+
+            <!-- FULL NAME -->
+
+            <div class="field-row">
+
+              <dt>
+
+                <span class="field-icon">
+                  <mat-icon aria-hidden="true">
+                    person
+                  </mat-icon>
+                </span>
+
+                Full Name
+
+              </dt>
+
+              <dd class="field-value">
+                {{ resident.displayName }}
+              </dd>
+
+            </div>
+
+            <!-- ROLE -->
+
+            <div class="field-row">
+
+              <dt>
+
+                <span class="field-icon">
+                  <mat-icon aria-hidden="true">
+                    supervisor_account
+                  </mat-icon>
+                </span>
+
+                Role
+
+              </dt>
+
+              <dd class="field-value role-value">
+                {{ formatStatus(resident.role) }}
+              </dd>
+
+            </div>
+
+            <!-- EMAIL -->
+
+            <div class="field-row">
+
+              <dt>
+
+                <span class="field-icon">
+                  <mat-icon aria-hidden="true">
+                    mail_outline
+                  </mat-icon>
+                </span>
+
+                Email
+
+              </dt>
+
+              <dd class="field-value email-value">
+                {{ resident.email }}
+              </dd>
+
+            </div>
+
+            <!-- PHONE NUMBER -->
+
+            <div class="field-row">
+
+              <dt>
+
+                <span class="field-icon">
+                  <mat-icon aria-hidden="true">
+                    call
+                  </mat-icon>
+                </span>
+
+                Phone number
+
+              </dt>
+
+              <dd class="field-value">
+                {{ resident.phoneNumber }}
+              </dd>
+
+            </div>
+
+            <!-- DOCUMENT TYPE -->
+
+            <div class="field-row">
+
+              <dt>
+
+                <span class="field-icon">
+                  <mat-icon aria-hidden="true">
+                    description
+                  </mat-icon>
+                </span>
+
+                Document Type
+
+              </dt>
+
+              <dd class="field-value">
+                {{ documentTypeLabel }}
+              </dd>
+
+            </div>
+
+            <!-- SUBMISSION DATE -->
+
+            <div class="field-row">
+
+              <dt>
+
+                <span class="field-icon">
+                  <mat-icon aria-hidden="true">
+                    event
+                  </mat-icon>
+                </span>
+
+                Submitted
+
+              </dt>
+
+              <dd class="field-value">
+
+                @if (submittedAt) {
+
+                  {{
+                    submittedAt
+                      | date:'MMM d, y, h:mm a'
+                  }}
+
+                } @else {
+
+                  Date unavailable
+
+                }
+
+              </dd>
+
+            </div>
+
+            <!-- REQUEST STATUS -->
+
+            <div class="field-row">
+
+              <dt>
+
+                <span class="field-icon">
+                  <mat-icon aria-hidden="true">
+                    help_outline
+                  </mat-icon>
+                </span>
+
+                Request Status
+
+              </dt>
+
+              <dd class="field-value">
+
+                @if (hasVerificationRequest) {
+
+                  {{ formatStatus(requestStatus) }}
+
+                } @else {
+
+                  No request
+
+                }
+
+              </dd>
+
+            </div>
+
+          </dl>
+
+        </section>
+
+        @if (hasVerificationRequest) {
+
+          <!-- =================================
+               ARCHIVED REQUEST INFORMATION
+          ================================== -->
+
+          @if (isArchived) {
+
+            <div class="archive-information">
+
+              <mat-icon aria-hidden="true">
+                archive
+              </mat-icon>
+
+              <div>
+
+                <strong>
+                  Archived verification request
+                </strong>
+
+                <p>
+                  The resident's verification status
+                  is unchanged by archiving.
+                </p>
+
+                @if (archivedAt) {
+
+                  <p>
+
+                    Archived:
+                    {{
+                      archivedAt
+                        | date:'MMM d, y, h:mm a'
+                    }}
+
+                  </p>
+
+                }
+
+              </div>
+
+            </div>
+
+          }
+
+          <!-- =================================
+               BARANGAY CERTIFICATE
+          ================================== -->
+
+          @if (isCertificateRequest) {
+
+            <section
+              class="certificate-section"
+              [class.expanded-certificate]="
+                expandedCertificate
+              "
+              aria-label="Barangay Certificate of Residency"
+            >
+
+              <figure class="certificate-figure">
+
+                <!-- PROTECTED CERTIFICATE IMAGE -->
+
+                @if (frontImageUrl) {
+
+                  <button
+                    type="button"
+                    class="certificate-image-button"
+                    [attr.aria-expanded]="
+                      expandedCertificate
+                    "
+                    [attr.aria-label]="
+                      expandedCertificate
+                        ? 'Reduce certificate preview'
+                        : 'Enlarge certificate preview'
+                    "
+                    (click)="toggleCertificatePreview()"
+                  >
+
+                    <img
+                      [src]="frontImageUrl"
+                      alt="Protected Barangay Certificate of Residency demonstration image"
+                      class="certificate-image"
+                    >
+
+                    <span class="image-zoom-control">
+
+                      <mat-icon aria-hidden="true">
+
+                        {{
+                          expandedCertificate
+                            ? 'zoom_out'
+                            : 'zoom_in'
+                        }}
+
+                      </mat-icon>
+
+                    </span>
+
+                  </button>
+
+                } @else {
+
+                  <div class="document-placeholder">
+
+                    <mat-icon aria-hidden="true">
+
+                      {{
+                        isLoadingImages
+                          ? 'hourglass_empty'
+                          : 'assignment_ind'
+                      }}
+
+                    </mat-icon>
+
+                  </div>
+
+                }
+
+                <figcaption>
+                  Barangay Certificate of Residency
+                </figcaption>
+
+                @if (isLoadingImages) {
+
+                  <p
+                    class="image-caption"
+                    role="status"
+                  >
+                    Loading protected certificate...
+                  </p>
+
+                } @else if (!frontImageUrl) {
+
+                  <p class="image-caption">
+
+                    {{
+                      hasFrontImage
+                        ? 'Certificate image unavailable.'
+                        : 'No protected certificate image found.'
+                    }}
+
+                  </p>
+
+                }
+
+              </figure>
+
+              <!-- AUTOMATIC OCR SCREENING -->
+
+              <div class="screening-information">
+
+                <h3>
+                  Automatic Document Screening:
+                </h3>
+
+                <strong class="screening-result">
+
+                  {{
+                    certificateScreeningPassed
+                      ? 'Passed (OCR text checks only)'
+                      : 'Not recorded'
+                  }}
+
+                </strong>
+
+                <p>
+                  OCR screening checks document text.
+                  It does not confirm authenticity.
+                  Administrator review is still required.
+                </p>
+
+                <p class="demo-information">
+
+                  {{
+                    demoOnly
+                      ? 'Demonstration request only.'
+                      : 'Demo status not confirmed.'
+                  }}
+
+                </p>
+
+              </div>
+
+            </section>
+
+          } @else {
+
+            <!-- =================================
+                 LEGACY VERIFICATION IMAGES
+            ================================== -->
+
+            <section class="legacy-section">
+
+              <h3>
+                Verification Images (Demo)
+              </h3>
+
+              <p class="legacy-description">
+                These demonstration images are
+                retrieved through the protected
+                BahaSumbong backend.
+              </p>
+
+              @if (isLoadingImages) {
+
+                <p
+                  class="image-caption"
+                  role="status"
+                >
+                  Loading protected verification images...
+                </p>
+
+              }
+
+              @if (hasFrontImage || hasBackImage) {
+
+                <div class="legacy-image-grid">
+
+                  <!-- FRONT VERIFICATION IMAGE -->
+
+                  <figure class="legacy-image-card">
+
+                    @if (frontImageUrl) {
+
+                      <img
+                        [src]="frontImageUrl"
+                        alt="Front verification sample"
+                      >
+
+                    } @else {
+
+                      <div class="document-placeholder">
+
+                        <mat-icon aria-hidden="true">
+                          assignment_ind
+                        </mat-icon>
+
+                      </div>
+
+                    }
+
+                    <figcaption>
+                      Front Image
+                    </figcaption>
+
+                    <p class="image-caption">
+
+                      Sample selected:
+                      {{ frontSampleSelected ? 'Yes' : 'No' }}
+
+                    </p>
+
+                    @if (!frontImageUrl && !isLoadingImages) {
+
+                      <p class="image-caption">
+                        Front image unavailable.
+                      </p>
+
+                    }
+
+                  </figure>
+
+                  <!-- BACK VERIFICATION IMAGE -->
+
+                  <figure class="legacy-image-card">
+
+                    @if (backImageUrl) {
+
+                      <img
+                        [src]="backImageUrl"
+                        alt="Back verification sample"
+                      >
+
+                    } @else {
+
+                      <div class="document-placeholder">
+
+                        <mat-icon aria-hidden="true">
+                          description
+                        </mat-icon>
+
+                      </div>
+
+                    }
+
+                    <figcaption>
+                      Back Image
+                    </figcaption>
+
+                    <p class="image-caption">
+
+                      Sample selected:
+                      {{ backSampleSelected ? 'Yes' : 'No' }}
+
+                    </p>
+
+                    @if (!backImageUrl && !isLoadingImages) {
+
+                      <p class="image-caption">
+                        Back image unavailable.
+                      </p>
+
+                    }
+
+                  </figure>
+
+                </div>
+
+              } @else {
+
+                <p class="legacy-description">
+                  No protected verification images
+                  were uploaded for this request.
+                </p>
+
+              }
+
+              <p class="demo-information">
+                This is a simulated review, not
+                actual identity or residency verification.
+              </p>
+
+            </section>
+
+          }
+
+          <!-- PROTECTED IMAGE ERROR -->
+
+          @if (imageErrorMessage) {
+
+            <div
+              class="message-box error-message"
+              role="alert"
+            >
+
+              <mat-icon aria-hidden="true">
+                error_outline
+              </mat-icon>
+
+              <span>{{ imageErrorMessage }}</span>
+
+            </div>
+
+          }
+
+          <!-- =================================
+               ADMINISTRATOR DECISION
+          ================================== -->
+
+          <section
+            class="decision-section"
+            aria-label="Administrator decision"
+          >
+
+            @if (canReview || isProcessing) {
+
+              <div class="decision-actions">
+
+                <!-- DECLINE BUTTON -->
+
+                <button
+                  type="button"
+                  class="decision-button decline-button"
+                  [disabled]="isProcessing"
+                  (click)="reviewResident('rejected')"
+                >
+
+                  <mat-icon aria-hidden="true">
+                    cancel
+                  </mat-icon>
+
+                  <span>Decline</span>
+
+                </button>
+
+                <!-- ACCEPT BUTTON -->
+
+                <button
+                  type="button"
+                  class="decision-button accept-button"
+                  [disabled]="isProcessing"
+                  (click)="reviewResident('approved')"
+                >
+
+                  <mat-icon aria-hidden="true">
+                    check
+                  </mat-icon>
+
+                  <span>Accept</span>
+
+                </button>
+
+              </div>
+
+            } @else if (requestStatus === 'approved') {
+
+              <div class="decision-result approved-result">
+
+                <mat-icon aria-hidden="true">
+                  verified_user
+                </mat-icon>
+
+                <span>
+                  This demo application has been accepted.
+                </span>
+
+              </div>
+
+            } @else if (requestStatus === 'rejected') {
+
+              <div class="decision-result rejected-result">
+
+                <mat-icon aria-hidden="true">
+                  cancel
+                </mat-icon>
+
+                <span>
+                  This demo application has been declined.
+                </span>
+
+              </div>
+
+            } @else {
+
+              <div class="decision-result unavailable-result">
+
+                <mat-icon aria-hidden="true">
+                  info_outline
+                </mat-icon>
+
+                <span>
+                  This application is not currently
+                  eligible for review.
+                </span>
+
+              </div>
+
+            }
+
+            <!-- PROCESSING STATE -->
+
+            @if (isProcessing) {
+
+              <p
+                class="processing-message"
+                role="status"
+              >
+                Saving administrator decision...
+              </p>
+
+            }
+
+            <!-- SUCCESS MESSAGE -->
+
+            @if (successMessage) {
+
+              <div
+                class="message-box success-message"
+                role="status"
+              >
+
+                <mat-icon aria-hidden="true">
+                  check_circle
+                </mat-icon>
+
+                <span>{{ successMessage }}</span>
+
+              </div>
+
+            }
+
+          </section>
+
+        }
+
+      }
 
     }
 
-    <hr>
+  </main>
 
-    <h3>Administrator Decision (Demo)</h3>
-
-    @if (canReview) {
-
-      <button
-        type="button"
-        (click)="reviewResident('rejected')"
-        [disabled]="isProcessing">
-        Decline
-      </button>
-
-      <button
-        type="button"
-        (click)="reviewResident('approved')"
-        [disabled]="isProcessing">
-        Accept
-      </button>
-
-    } @else if (requestStatus === 'approved') {
-
-      <p>This demo application has been accepted.</p>
-
-    } @else if (requestStatus === 'rejected') {
-
-      <p>This demo application has been declined.</p>
-
-    }
-
-    @if (isProcessing) {
-      <p>Saving administrator decision...</p>
-    }
-
-    @if (successMessage) {
-      <p>{{ successMessage }}</p>
-    }
-
-  }
-
-  @if (errorMessage) {
-    <p>{{ errorMessage }}</p>
-  }
-
-}
-
-<a routerLink="/admin/verification-requests">
-  Back to Verification Requests
-</a>
+</div>

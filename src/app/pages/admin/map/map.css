@@ -1,57 +1,959 @@
 
 /* =========================================
-   ADMINISTRATOR MAP
-   TEMPORARY FUNCTIONAL STYLING
-   ========================================= */
+   BAHASUMBONG
+   ADMINISTRATOR MAP FINAL FIGMA UI
+========================================= */
 
 :host {
   display: block;
+
   width: 100%;
+  min-width: 0;
 }
 
-/* Main page */
+* {
+  box-sizing: border-box;
+}
+
 .admin-map-page {
-  box-sizing: border-box;
+  --primary-color: #0D2440;
+  --background-color: #E7F0FA;
+  --accent-color: #0866FF;
+  --orange-color: #E99A00;
+  --border-color: #BECBD9;
+
   width: 100%;
-  padding: 16px;
+  min-width: 0;
+
+  background: var(--background-color);
+  color: var(--primary-color);
+
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Leaflet map container */
-.map-container {
-  box-sizing: border-box;
+button {
+  font: inherit;
+  cursor: pointer;
+}
 
-  width: 100%;
-  height: 65vh;
+mat-icon {
+  flex-shrink: 0;
+}
 
-  min-height: 350px;
-  max-height: 650px;
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+/*
+  The persistent AdminLayout handles
+  the sidebar, mobile header, mobile drawer
+  and mobile bottom navigation.
+*/
+
+.map-main {
+  display: flex;
+  flex-direction: column;
 
   position: relative;
 
-  border: 1px solid #cccccc;
-  border-radius: 8px;
+  width: 100%;
+  max-width: 1500px;
 
-  overflow: hidden;
+  min-width: 0;
+  min-height: 100dvh;
+
+  margin: 0 auto;
+
+  padding: 25px 16px 25px;
+
+  container-type: inline-size;
 }
 
-/* Disclaimer */
-.map-note {
-  margin-top: 12px;
+/* =========================================
+   BACK TO HOME
+========================================= */
 
-  font-size: 14px;
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 5px;
+
+  min-height: 24px;
+
+  margin-left: 4px;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+
+  text-decoration: none;
+}
+
+.back-link mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.back-link:hover {
+  color: var(--accent-color);
+}
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.map-heading {
+  margin: 11px 4px 0;
+}
+
+.map-heading h1 {
+  margin: 0 0 8px;
+
+  color: var(--primary-color);
+
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.map-heading p {
+  margin: 0 0 2px;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
   line-height: 1.5;
 }
 
-/* Mobile responsiveness */
-@media (max-width: 600px) {
+.map-legend {
+  line-height: 1.5;
+}
 
-  .admin-map-page {
-    padding: 10px;
+.orange-text {
+  color: var(--orange-color);
+
+  font-weight: 600;
+}
+
+/* =========================================
+   MAP SECTION
+========================================= */
+
+.map-section {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 34px;
+}
+
+.map-instruction {
+  margin: 0 0 5px;
+
+  color: var(--primary-color);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   LEAFLET MAP CONTAINER
+========================================= */
+
+.map-container {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 49vh;
+
+  min-height: 320px;
+  max-height: 600px;
+
+  border: 1px solid #BCCBD9;
+  border-radius: 8px 8px 0 0;
+
+  background: #DBE8F2;
+
+  overflow: hidden;
+
+  /*
+    Prevent Leaflet layers and controls
+    from covering the sidebar or mobile menu.
+  */
+
+  isolation: isolate;
+  z-index: 0;
+}
+
+/* =========================================
+   MAP INFORMATION CARD
+========================================= */
+
+.map-information-card {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    1px
+    minmax(0, 1fr);
+
+  align-items: start;
+
+  gap: 20px;
+
+  width: calc(100% - 16px);
+  min-width: 0;
+
+  margin: 19px 8px 0;
+
+  padding: 12px 14px;
+
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+
+  background: var(--background-color);
+}
+
+/* =========================================
+   LEFT SIDE: REPORT OVERVIEW
+========================================= */
+
+.report-overview {
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================
+   INFORMATION HEADINGS
+========================================= */
+
+.information-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.information-heading mat-icon {
+  width: 19px;
+  height: 19px;
+
+  font-size: 19px;
+
+  color: var(--primary-color);
+}
+
+.information-heading h2,
+.information-heading h3 {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   REPORT OVERVIEW STATISTICS
+========================================= */
+
+.overview-information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  min-width: 0;
+
+  margin: 16px 0 0;
+}
+
+.overview-row {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    8px
+    minmax(30px, auto);
+
+  align-items: baseline;
+
+  gap: 10px;
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.overview-row dt {
+  min-width: 0;
+
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.overview-row dd {
+  min-width: 0;
+
+  margin: 0;
+
+  text-align: left;
+}
+
+/* =========================================
+   ADMINISTRATOR MAP ACCESS
+========================================= */
+
+.administrator-map-access {
+  margin-top: 23px;
+}
+
+.administrator-map-access .information-heading {
+  gap: 7px;
+}
+
+.access-description {
+  margin: 12px 0 0 25px;
+
+  color: var(--primary-color);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.access-description p {
+  margin: 0 0 5px;
+}
+
+/* =========================================
+   INFORMATION CARD DIVIDER
+========================================= */
+
+.information-divider {
+  align-self: stretch;
+
+  width: 1px;
+  min-height: 120px;
+
+  margin: 2px 0;
+
+  background: #889AAD;
+}
+
+/* =========================================
+   RIGHT SIDE: SELECTED REPORT
+========================================= */
+
+.selected-report-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.selected-report-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  min-height: 22px;
+
+  margin-bottom: 10px;
+}
+
+.selected-report-heading h2 {
+  margin: 0;
+
+  color: var(--primary-color);
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* =========================================
+   SELECTED REPORT TITLE
+========================================= */
+
+.selected-report-title {
+  margin: 0 0 10px;
+
+  color: var(--primary-color);
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   CLEAR SELECTION BUTTON
+========================================= */
+
+.clear-selection-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 25px;
+  height: 25px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 5px;
+
+  background: transparent;
+  color: var(--primary-color);
+}
+
+.clear-selection-button mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+.clear-selection-button:hover {
+  background: #D1E0EF;
+}
+
+/* =========================================
+   SELECTED REPORT INFORMATION
+========================================= */
+
+.selected-report-information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+}
+
+.report-detail-row {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 115px)
+    7px
+    minmax(0, 1fr);
+
+  align-items: baseline;
+
+  gap: 8px;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.report-detail-row dt,
+.report-detail-row dd {
+  min-width: 0;
+
+  margin: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   REPORT DESCRIPTION
+========================================= */
+
+.report-description {
+  margin-top: 14px;
+}
+
+.report-description h4 {
+  margin: 0 0 5px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-description p {
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   VIEW REPORT DETAILS LINK
+========================================= */
+
+.report-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  margin-top: 13px;
+}
+
+.report-details-link {
+  display: inline-flex;
+  align-items: center;
+
+  min-height: 26px;
+
+  color: var(--accent-color);
+
+  font-size: 12px;
+  line-height: 1.4;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.report-details-link:hover {
+  color: #004DBE;
+}
+
+/* =========================================
+   NO SELECTED REPORT
+========================================= */
+
+.no-selected-report {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin-top: 15px;
+}
+
+.no-selected-report mat-icon {
+  width: 23px;
+  height: 23px;
+
+  font-size: 23px;
+
+  color: var(--primary-color);
+}
+
+.no-selected-report p {
+  margin: 0 0 6px;
+
+  color: var(--primary-color);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   LOADING AND ERROR MESSAGES
+========================================= */
+
+.map-state-message,
+.map-error-message {
+  margin: 16px 0 0;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.map-error-message {
+  padding: 10px;
+
+  border: 1px solid #E0B0AC;
+  border-radius: 6px;
+
+  background: #FFF2F1;
+  color: #B42318;
+}
+
+/* =========================================
+   ACADEMIC DEMONSTRATION DISCLAIMER
+========================================= */
+
+.map-note {
+  margin-top: 10px;
+  padding: 0 12px;
+
+  color: var(--primary-color);
+
+  text-align: center;
+
+  font-size: 11px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.map-note p {
+  margin: 0 0 2px;
+}
+
+/* =========================================
+   RESPONSIVE CONTENT WIDTH
+========================================= */
+
+/*
+  Container queries respond to the
+  available width when the sidebar
+  expands or collapses.
+*/
+
+@container (max-width: 750px) {
+
+  .map-information-card {
+    gap: 14px;
+
+    padding: 12px;
+  }
+
+  .overview-row {
+    gap: 6px;
+
+    font-size: 11px;
+  }
+
+  .report-detail-row {
+    grid-template-columns:
+      minmax(0, 95px)
+      6px
+      minmax(0, 1fr);
+
+    gap: 5px;
+
+    font-size: 11px;
+  }
+
+}
+
+/* =========================================
+   NARROW CONTENT LAYOUT
+========================================= */
+
+@container (max-width: 550px) {
+
+  .map-information-card {
+    grid-template-columns:
+      minmax(0, 1fr);
+
+    gap: 17px;
+
+    width: 100%;
+
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .information-divider {
+    width: 100%;
+    height: 1px;
+
+    min-height: 1px;
+
+    margin: 0;
+
+    background: var(--border-color);
+  }
+
+  .report-detail-row {
+    grid-template-columns:
+      minmax(0, 110px)
+      7px
+      minmax(0, 1fr);
+
+    gap: 8px;
+  }
+
+}
+
+/* =========================================
+   DESKTOP AND LAPTOP
+========================================= */
+
+@media (min-width: 901px) {
+
+  .map-main {
+    padding-left: 16px;
+    padding-right: 20px;
+  }
+
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+
+  .map-main {
+    max-width: 850px;
+
+    min-height: max(
+      0px,
+      calc(
+        100dvh -
+        149px -
+        env(safe-area-inset-bottom, 0px)
+      )
+    );
+
+    padding: 18px 18px 28px;
+  }
+
+  .back-link {
+    margin-left: 0;
+
+    font-size: 11px;
+  }
+
+  .back-link mat-icon {
+    width: 16px;
+    height: 16px;
+
+    font-size: 16px;
+  }
+
+  .map-heading {
+    margin-left: 0;
+    margin-right: 0;
+
+    margin-top: 10px;
+  }
+
+  .map-heading h1 {
+    font-size: 23px;
+  }
+
+  .map-heading p {
+    font-size: 12px;
+  }
+
+  .map-section {
+    margin-top: 26px;
   }
 
   .map-container {
-    height: 60dvh;
-    min-height: 300px;
+    height: 48dvh;
+
+    min-height: 320px;
+    max-height: 550px;
   }
 
+}
+
+/* =========================================
+   MOBILE DEVICES
+========================================= */
+
+@media (max-width: 600px) {
+
+  .map-main {
+    padding: 14px 12px 25px;
+  }
+
+  .map-heading h1 {
+    margin-bottom: 8px;
+
+    font-size: 21px;
+    line-height: 1.35;
+  }
+
+  .map-heading p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .map-section {
+    margin-top: 23px;
+  }
+
+  .map-instruction {
+    margin-bottom: 6px;
+
+    font-size: 11px;
+  }
+
+  .map-container {
+    height: 48dvh;
+
+    min-height: 300px;
+    max-height: 500px;
+
+    border-radius: 7px 7px 0 0;
+  }
+
+  /* STACKED INFORMATION CARD */
+
+  .map-information-card {
+    grid-template-columns:
+      minmax(0, 1fr);
+
+    gap: 16px;
+
+    width: 100%;
+
+    margin: 14px 0 0;
+
+    padding: 13px;
+
+    border-radius: 9px;
+  }
+
+  .information-heading h2,
+  .information-heading h3,
+  .selected-report-heading h2 {
+    font-size: 13px;
+  }
+
+  .overview-information {
+    gap: 10px;
+
+    margin-top: 13px;
+  }
+
+  .overview-row {
+    font-size: 11px;
+  }
+
+  .administrator-map-access {
+    margin-top: 18px;
+  }
+
+  .access-description {
+    margin-top: 8px;
+
+    font-size: 11px;
+  }
+
+  .information-divider {
+    width: 100%;
+    height: 1px;
+
+    min-height: 1px;
+
+    margin: 0;
+
+    background: var(--border-color);
+  }
+
+  .selected-report-heading {
+    margin-bottom: 8px;
+  }
+
+  .selected-report-title {
+    font-size: 13px;
+  }
+
+  .selected-report-information {
+    gap: 8px;
+  }
+
+  .report-detail-row {
+    grid-template-columns:
+      minmax(0, 105px)
+      6px
+      minmax(0, 1fr);
+
+    gap: 6px;
+
+    font-size: 11px;
+  }
+
+  .report-description h4,
+  .report-description p {
+    font-size: 11px;
+  }
+
+  .clear-selection-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .report-actions {
+    margin-top: 10px;
+  }
+
+  .report-details-link {
+    min-height: 40px;
+
+    font-size: 12px;
+  }
+
+  .map-note {
+    padding: 0 5px;
+
+    font-size: 10px;
+  }
+
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 360px) {
+
+  .map-main {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .map-heading h1 {
+    font-size: 19px;
+  }
+
+  .map-heading p {
+    font-size: 11px;
+  }
+
+  .map-container {
+    min-height: 280px;
+  }
+
+  .map-information-card {
+    padding: 10px;
+  }
+
+  .report-detail-row {
+    grid-template-columns:
+      minmax(0, 88px)
+      5px
+      minmax(0, 1fr);
+
+    gap: 5px;
+
+    font-size: 10px;
+  }
+
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-color);
+
+  outline-offset: 3px;
 }

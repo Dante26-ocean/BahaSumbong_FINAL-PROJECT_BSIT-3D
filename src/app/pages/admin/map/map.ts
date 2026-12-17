@@ -11,6 +11,7 @@ import {
 
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 
 import {
   collection,
@@ -32,14 +33,19 @@ import {
 
 import { auth, db } from '../../../firebase';
 
-// Report information displayed on the admin map.
+// =========================================
+// MAPPED COMMUNITY REPORT STRUCTURE
+// =========================================
+
 interface MappedReport {
   id: string;
   residentId: string;
+  title: string;
   latitude: number;
   longitude: number;
   problemType: string;
   description: string;
+  locationDescription: string;
   status: string;
   createdAt: Date | null;
   updatedAt: Date | null;
@@ -47,30 +53,69 @@ interface MappedReport {
 
 @Component({
   selector: 'app-map',
-  imports: [DatePipe, RouterLink],
+
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatIconModule
+  ],
+
   templateUrl: './map.html',
   styleUrl: './map.css',
 })
+
 export class Map implements AfterViewInit, OnDestroy {
 
-  // Reference to the HTML map container.
+  // =========================================
+  // MAP CONTAINER
+  // =========================================
+
   @ViewChild('mapContainer')
   mapContainer!: ElementRef<HTMLDivElement>;
 
-  // Leaflet instances.
+  // =========================================
+  // LEAFLET INSTANCES
+  // =========================================
+
   private leafletMap: LeafletMap | null = null;
+
   private reportMarkers: LayerGroup | null = null;
 
-  // Firestore listener.
+  private mapResizeObserver: ResizeObserver | null = null;
+
+  private resizeFrameId: number | null = null;
+
+  // =========================================
+  // FIRESTORE LISTENER AND SESSION
+  // =========================================
+
   private unsubscribeReports: Unsubscribe | null = null;
+
+  private activeAdminUid: string | null = null;
 
   private destroyed = false;
 
-  // Map information.
+  // =========================================
+  // MAP INFORMATION
+  // =========================================
+
   readonly mappedReports = signal<MappedReport[]>([]);
+
   readonly totalReports = signal(0);
 
-  // Selected report.
+  readonly unmappedReports = computed(() => {
+
+    return Math.max(
+      0,
+      this.totalReports() - this.mappedReports().length
+    );
+
+  });
+
+  // =========================================
+  // SELECTED REPORT
+  // =========================================
+
   readonly selectedReportId = signal<string | null>(null);
 
   readonly selectedReport = computed(() => {
@@ -83,60 +128,123 @@ export class Map implements AfterViewInit, OnDestroy {
 
   });
 
-  // Loading and error states.
+  // =========================================
+  // LOADING AND ERROR STATES
+  // =========================================
+
   readonly isLoading = signal(true);
+
   readonly errorMessage = signal('');
 
-  // Default location:
-  // Tagoloan, Misamis Oriental, Philippines.
+  // =========================================
+  // DEFAULT MAP LOCATION
+  // Tagoloan, Misamis Oriental, Philippines
+  // =========================================
+
   private readonly defaultLatitude = 8.5391;
+
   private readonly defaultLongitude = 124.7538;
+
+  // =========================================
+  // COMPONENT INITIALIZATION
+  // =========================================
 
   ngAfterViewInit(): void {
 
-    // Initialize the map.
-    this.initializeMap();
+    queueMicrotask(() => {
 
-    // Load all community report locations.
-    void this.loadAllReportMarkers();
+      if (this.destroyed) {
+        return;
+      }
+
+      try {
+
+        this.initializeMap();
+
+        void this.loadAllReportMarkers();
+
+      } catch (error) {
+
+        console.error(
+          'Unable to initialize Administrator Map:',
+          error
+        );
+
+        this.destroyMap();
+
+        this.errorMessage.set(
+          'Unable to display the Administrator Map.'
+        );
+
+        this.isLoading.set(false);
+
+      }
+
+    });
 
   }
 
+  // =========================================
+  // INITIALIZE LEAFLET MAP
+  // =========================================
+
   private initializeMap(): void {
 
-    // Prevent duplicate map initialization.
-    if (this.leafletMap) {
+    if (
+      this.leafletMap ||
+      this.destroyed
+    ) {
       return;
     }
 
-    // Create Leaflet map.
+    const container =
+      this.mapContainer.nativeElement;
+
     this.leafletMap = createMap(
-      this.mapContainer.nativeElement,
+      container,
       {
         center: [
           this.defaultLatitude,
           this.defaultLongitude
         ],
+
         zoom: 13,
+
         zoomControl: true,
+
         scrollWheelZoom: true
       }
     );
 
-    // Add OpenStreetMap map tiles.
+    // OPENSTREETMAP TILES
+
     tileLayer(
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       {
         maxZoom: 19,
+
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       }
     ).addTo(this.leafletMap);
 
-    // Separate layer for Firestore report markers.
+    // REPORT MARKER LAYER
+
     this.reportMarkers = layerGroup().addTo(
       this.leafletMap
     );
+
+    // PERSISTENT LAYOUT RESIZE SUPPORT
+
+    this.mapResizeObserver = new ResizeObserver(() => {
+
+      this.scheduleMapResize();
+
+    });
+
+    this.mapResizeObserver.observe(container);
+
+    this.scheduleMapResize();
 
     console.log(
       'BahaSumbong Administrator Map initialized.'
@@ -144,12 +252,141 @@ export class Map implements AfterViewInit, OnDestroy {
 
   }
 
-  // Retrieve community reports from Firestore.
+  // =========================================
+  // RESPONSIVE MAP RESIZING
+  // =========================================
+
+  private scheduleMapResize(): void {
+
+    if (
+      this.destroyed ||
+      !this.leafletMap
+    ) {
+      return;
+    }
+
+    if (this.resizeFrameId !== null) {
+
+      cancelAnimationFrame(
+        this.resizeFrameId
+      );
+
+    }
+
+    this.resizeFrameId = requestAnimationFrame(() => {
+
+      this.resizeFrameId = null;
+
+      if (
+        this.destroyed ||
+        !this.leafletMap
+      ) {
+        return;
+      }
+
+      const container =
+        this.leafletMap.getContainer();
+
+      if (
+        container.clientWidth === 0 ||
+        container.clientHeight === 0
+      ) {
+        return;
+      }
+
+      this.leafletMap.invalidateSize({
+        pan: false,
+        debounceMoveend: true
+      });
+
+    });
+
+  }
+
+  // =========================================
+  // READ OPTIONAL TEXT FIELDS
+  // =========================================
+
+  private readText(
+    value: unknown,
+    fallback = ''
+  ): string {
+
+    return typeof value === 'string'
+      ? value.trim() || fallback
+      : fallback;
+
+  }
+
+  // =========================================
+  // FORMAT PROBLEM TYPE
+  // =========================================
+
+  getProblemTypeLabel(type: string): string {
+
+    switch (type) {
+
+      case 'flooding':
+        return 'Flooding';
+
+      case 'blocked_drainage':
+        return 'Blocked Drainage';
+
+      case 'damaged_drainage':
+        return 'Damaged Drainage';
+
+      case 'overflowing_water':
+        return 'Overflowing Water';
+
+      case 'other':
+      case 'others':
+        return 'Others';
+
+      case 'unknown':
+        return 'Unavailable';
+
+      default:
+        return type.replace(/_/g, ' ');
+
+    }
+
+  }
+
+  // =========================================
+  // FORMAT REPORT STATUS
+  // =========================================
+
+  getStatusLabel(status: string): string {
+
+    switch (status) {
+
+      case 'pending':
+        return 'Pending';
+
+      case 'in_progress':
+        return 'In Progress';
+
+      case 'resolved':
+        return 'Resolved';
+
+      case 'rejected':
+        return 'Rejected';
+
+      default:
+        return 'Unavailable';
+
+    }
+
+  }
+
+  // =========================================
+  // LOAD ALL COMMUNITY REPORT MARKERS
+  // =========================================
+
   private async loadAllReportMarkers(): Promise<void> {
 
     try {
 
-      // Wait for Firebase Authentication.
       await auth.authStateReady();
 
       if (this.destroyed) {
@@ -165,20 +402,37 @@ export class Map implements AfterViewInit, OnDestroy {
         );
 
         this.isLoading.set(false);
+
         return;
+
       }
 
-      // Verify the administrator's Firestore profile.
+      // VERIFY ADMINISTRATOR ACCOUNT
+
       const adminRef = doc(
         db,
         'users',
         currentUser.uid
       );
 
-      const adminSnap = await getDocFromServer(adminRef);
+      const adminSnap = await getDocFromServer(
+        adminRef
+      );
 
       if (this.destroyed) {
         return;
+      }
+
+      if (auth.currentUser?.uid !== currentUser.uid) {
+
+        this.errorMessage.set(
+          'Your administrator session has changed. Please sign in again.'
+        );
+
+        this.isLoading.set(false);
+
+        return;
+
       }
 
       if (!adminSnap.exists()) {
@@ -188,12 +442,13 @@ export class Map implements AfterViewInit, OnDestroy {
         );
 
         this.isLoading.set(false);
+
         return;
+
       }
 
       const adminData = adminSnap.data();
 
-      // Verify administrator role.
       if (
         adminData['role'] !== 'admin' ||
         adminData['uid'] !== currentUser.uid
@@ -204,33 +459,73 @@ export class Map implements AfterViewInit, OnDestroy {
         );
 
         this.isLoading.set(false);
+
         return;
+
       }
 
-      // Administrators may retrieve all community reports.
-      // Firestore security rules independently enforce this.
+      this.activeAdminUid = currentUser.uid;
+
+      // =====================================
+      // ALL COMMUNITY REPORTS
+      // =====================================
+
+      /*
+        Unlike the resident map, this reference
+        is not filtered by residentId.
+
+        Administrators can view reports submitted
+        by every resident, subject to Firestore
+        security rules.
+      */
+
       const reportsRef = collection(
         db,
         'reports'
       );
 
-      // Real-time listener for all reports.
+      this.unsubscribeReports?.();
+
+      // =====================================
+      // REAL-TIME FIRESTORE LISTENER
+      // =====================================
+
       this.unsubscribeReports = onSnapshot(
 
         reportsRef,
 
-        (snapshot) => {
+        snapshot => {
 
-          if (this.destroyed || !this.reportMarkers) {
+          if (
+            this.destroyed ||
+            !this.reportMarkers
+          ) {
             return;
+          }
+
+          if (
+            !this.activeAdminUid ||
+            auth.currentUser?.uid !== this.activeAdminUid
+          ) {
+
+            this.clearReportData();
+
+            this.errorMessage.set(
+              'Your administrator session is no longer available.'
+            );
+
+            this.isLoading.set(false);
+
+            return;
+
           }
 
           const markersLayer = this.reportMarkers;
 
-          // Clear previously displayed markers.
           markersLayer.clearLayers();
 
-          // Count all reports, including older reports.
+          // Count all submitted community reports.
+
           this.totalReports.set(snapshot.size);
 
           const validReports: MappedReport[] = [];
@@ -240,9 +535,11 @@ export class Map implements AfterViewInit, OnDestroy {
             const data = reportDoc.data();
 
             const latitude = data['latitude'];
+
             const longitude = data['longitude'];
 
-            // Skip reports without valid coordinates.
+            // VALIDATE MAP COORDINATES
+
             if (
               typeof latitude !== 'number' ||
               typeof longitude !== 'number' ||
@@ -253,31 +550,57 @@ export class Map implements AfterViewInit, OnDestroy {
               longitude < -180 ||
               longitude > 180
             ) {
+
               continue;
+
             }
 
             const createdAt = data['createdAt'];
+
             const updatedAt = data['updatedAt'];
 
-            // Create report information.
+            const problemType = this.readText(
+              data['problemType'],
+              'unknown'
+            );
+
             const report: MappedReport = {
 
               id: reportDoc.id,
 
-              residentId:
-                data['residentId'] || '',
+              residentId: this.readText(
+                data['residentId']
+              ),
 
-              latitude: latitude,
-              longitude: longitude,
+              title: this.readText(
+                data['title'],
+                this.getProblemTypeLabel(problemType)
+              ),
 
-              problemType:
-                data['problemType'] || 'unknown',
+              latitude,
 
-              description:
-                data['description'] || '',
+              longitude,
 
-              status:
-                data['status'] || 'unknown',
+              problemType,
+
+              description: this.readText(
+                data['description']
+              ),
+
+              locationDescription:
+
+                this.readText(
+                  data['locationDescription']
+                ) ||
+
+                this.readText(
+                  data['address']
+                ),
+
+              status: this.readText(
+                data['status'],
+                'unknown'
+              ),
 
               createdAt:
                 createdAt instanceof Timestamp
@@ -293,40 +616,57 @@ export class Map implements AfterViewInit, OnDestroy {
 
             validReports.push(report);
 
-            // Orange marker represents a submitted report.
+            // =================================
+            // ORANGE COMMUNITY REPORT MARKER
+            // =================================
+
             const marker = circleMarker(
               [latitude, longitude],
               {
                 radius: 10,
+
                 color: '#A84C00',
+
                 weight: 2,
+
                 fillColor: '#F59E0B',
+
                 fillOpacity: 0.9,
+
                 bubblingMouseEvents: false
               }
             );
 
-            // Use static popup text.
+            // Safe static popup content.
+
             marker.bindPopup(
               'Submitted community report'
             );
 
-            // Select a report when the marker is clicked.
             marker.on('click', () => {
 
-              this.selectedReportId.set(report.id);
+              if (
+                this.destroyed ||
+                !this.activeAdminUid ||
+                auth.currentUser?.uid !== this.activeAdminUid
+              ) {
+                return;
+              }
+
+              this.selectedReportId.set(
+                report.id
+              );
 
             });
 
-            // Add the marker to the map.
             marker.addTo(markersLayer);
 
           }
 
-          // Update all mapped reports.
           this.mappedReports.set(validReports);
 
-          // Clear selection if its report no longer exists.
+          // Preserve selection when possible.
+
           const selectedId = this.selectedReportId();
 
           if (
@@ -341,11 +681,12 @@ export class Map implements AfterViewInit, OnDestroy {
           }
 
           this.errorMessage.set('');
+
           this.isLoading.set(false);
 
         },
 
-        (error) => {
+        error => {
 
           if (this.destroyed) {
             return;
@@ -356,9 +697,7 @@ export class Map implements AfterViewInit, OnDestroy {
             error
           );
 
-          this.mappedReports.set([]);
-          this.reportMarkers?.clearLayers();
-          this.selectedReportId.set(null);
+          this.clearReportData();
 
           if (error.code === 'permission-denied') {
 
@@ -389,6 +728,8 @@ export class Map implements AfterViewInit, OnDestroy {
 
       if (!this.destroyed) {
 
+        this.clearReportData();
+
         this.errorMessage.set(
           'Something went wrong while loading the Administrator Map.'
         );
@@ -401,35 +742,89 @@ export class Map implements AfterViewInit, OnDestroy {
 
   }
 
-  // Clear the currently selected report.
+  // =========================================
+  // CLEAR SELECTED REPORT
+  // =========================================
+
   clearSelectedReport(): void {
 
     this.selectedReportId.set(null);
 
+    this.leafletMap?.closePopup();
+
   }
+
+  // =========================================
+  // CLEAR COMMUNITY REPORT DATA
+  // =========================================
+
+  private clearReportData(): void {
+
+    this.mappedReports.set([]);
+
+    this.totalReports.set(0);
+
+    this.selectedReportId.set(null);
+
+    this.reportMarkers?.clearLayers();
+
+    this.leafletMap?.closePopup();
+
+  }
+
+  // =========================================
+  // DESTROY LEAFLET RESOURCES
+  // =========================================
+
+  private destroyMap(): void {
+
+    this.mapResizeObserver?.disconnect();
+
+    this.mapResizeObserver = null;
+
+    if (this.resizeFrameId !== null) {
+
+      cancelAnimationFrame(
+        this.resizeFrameId
+      );
+
+      this.resizeFrameId = null;
+
+    }
+
+    if (this.reportMarkers) {
+
+      this.reportMarkers.clearLayers();
+
+      this.reportMarkers = null;
+
+    }
+
+    if (this.leafletMap) {
+
+      this.leafletMap.remove();
+
+      this.leafletMap = null;
+
+    }
+
+  }
+
+  // =========================================
+  // COMPONENT CLEANUP
+  // =========================================
 
   ngOnDestroy(): void {
 
     this.destroyed = true;
 
-    // Stop Firestore listener.
+    this.activeAdminUid = null;
+
     this.unsubscribeReports?.();
 
-    // Remove report markers.
-    if (this.reportMarkers) {
+    this.unsubscribeReports = null;
 
-      this.reportMarkers.clearLayers();
-      this.reportMarkers = null;
-
-    }
-
-    // Destroy the Leaflet map.
-    if (this.leafletMap) {
-
-      this.leafletMap.remove();
-      this.leafletMap = null;
-
-    }
+    this.destroyMap();
 
   }
 

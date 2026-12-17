@@ -1,296 +1,293 @@
 
 import {
   Component,
-  NgZone,
-  OnInit,
-  OnDestroy
+  NgZone
 } from '@angular/core';
 
-import { RouterLink } from '@angular/router';
+import {
+  Router,
+  RouterLink
+} from '@angular/router';
+
+import { MatIconModule } from '@angular/material/icon';
+
+import { signOut } from 'firebase/auth';
+
+import { auth } from '../../../firebase';
 
 import {
-  onAuthStateChanged,
-  User,
-  Unsubscribe
-} from 'firebase/auth';
-
-import {
-  doc,
-  getDocFromServer
-} from 'firebase/firestore';
-
-import {
-  auth,
-  db
-} from '../../../firebase';
+  ResidentProfileService
+} from '../../../services/resident-profile.service';
 
 // ==========================================
 // RESIDENT PROFILE DATA STRUCTURE
 // ==========================================
 
 export interface ResidentProfile {
+
   uid: string;
   displayName: string;
   email: string;
   photoURL: string | null;
+  phoneNumber?: string | null;
+  address: string;
   role: 'resident';
   verificationStatus: string;
+
 }
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    MatIconModule
+  ],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
-export class Profile implements OnInit, OnDestroy {
+export class Profile {
 
   // ==========================================
-  // PROFILE STATE
+  // SIDEBAR STATE
   // ==========================================
 
-  residentProfile: ResidentProfile | null = null;
+  sidebarCollapsed = false;
 
-  isLoading = true;
+  toggleSidebar(): void {
 
-  errorMessage = '';
+    this.sidebarCollapsed = !this.sidebarCollapsed;
 
-  private unsubscribeAuth: Unsubscribe | null = null;
+  }
 
-  private currentLoadId = 0;
+  // ==========================================
+  // LOGOUT STATE
+  // ==========================================
+
+  isLoggingOut = false;
+
+  logoutErrorMessage = '';
 
   constructor(
-    private readonly ngZone: NgZone
+
+    private readonly ngZone: NgZone,
+
+    private readonly router: Router,
+
+    private readonly profileService:
+      ResidentProfileService
+
   ) {}
 
   // ==========================================
-  // INITIALIZE PROFILE
+  // CENTRALIZED RESIDENT PROFILE
   // ==========================================
 
-  ngOnInit(): void {
+  get residentProfile(): ResidentProfile | null {
 
-    this.unsubscribeAuth = onAuthStateChanged(
-      auth,
+    const profile =
+      this.profileService.profile();
 
-      (user) => {
-        void this.loadResidentProfile(user);
-      },
+    if (
 
-      () => {
+      !profile ||
 
-        this.currentLoadId++;
+      auth.currentUser?.uid !== profile.uid
 
-        this.ngZone.run(() => {
+    ) {
+      return null;
+    }
 
-          this.residentProfile = null;
+    return profile;
 
-          this.isLoading = false;
+  }
 
-          this.errorMessage =
-            'Unable to verify your account. Please try again.';
+  // ==========================================
+  // CENTRALIZED LOADING STATE
+  // ==========================================
 
-        });
+  get isLoading(): boolean {
 
-      }
+    return this.profileService.isLoading();
+
+  }
+
+  // ==========================================
+  // CENTRALIZED ERROR STATE
+  // ==========================================
+
+  get errorMessage(): string {
+
+    if (this.isLoading) {
+      return '';
+    }
+
+    if (!this.residentProfile) {
+
+      return (
+
+        this.profileService.errorMessage() ||
+
+        'Please sign in to view your profile.'
+
+      );
+
+    }
+
+    return '';
+
+  }
+
+  // ==========================================
+  // CUSTOM PROFILE PHOTO WARNING
+  // ==========================================
+
+  get photoLoadWarning(): string {
+
+    return this.profileService.photoWarning();
+
+  }
+
+  // ==========================================
+  // SIDEBAR ACCOUNT INFORMATION
+  // ==========================================
+
+  get accountName(): string {
+
+    return (
+
+      this.residentProfile?.displayName ||
+
+      'Resident'
+
+    );
+
+  }
+
+  get accountEmail(): string {
+
+    return (
+
+      this.residentProfile?.email ||
+
+      ''
+
+    );
+
+  }
+
+  get accountPhotoUrl(): string | null {
+
+    return (
+
+      this.residentProfile?.photoURL ||
+
+      null
+
     );
 
   }
 
   // ==========================================
-  // LOAD RESIDENT PROFILE
+  // VERIFICATION STATUS LABEL
   // ==========================================
 
-  private async loadResidentProfile(
-    user: User | null
-  ): Promise<void> {
+  get verificationStatusLabel(): string {
 
-    const loadId = ++this.currentLoadId;
+    switch (this.residentProfile?.verificationStatus) {
 
-    this.ngZone.run(() => {
+      case 'approved':
+        return 'Approved';
 
-      this.isLoading = true;
+      case 'pending':
+        return 'Pending';
 
-      this.errorMessage = '';
+      case 'rejected':
+        return 'Rejected';
 
-      this.residentProfile = null;
+      case 'not_submitted':
+        return 'Not Submitted';
 
-    });
+      default:
+        return 'Unknown';
 
-    if (!user) {
+    }
 
-      this.ngZone.run(() => {
+  }
 
-        this.isLoading = false;
+  // ==========================================
+  // RETRY PROFILE LOADING
+  // ==========================================
 
-        this.errorMessage =
-          'Please sign in to view your profile.';
+  refreshProfile(): void {
 
-      });
-
+    if (this.isLoggingOut) {
       return;
     }
 
+    // Reinitialize the shared profile service
+    // if its initial loading operation failed.
+
+    window.location.reload();
+
+  }
+
+  // ==========================================
+  // LOG OUT RESIDENT
+  // ==========================================
+
+  async logout(): Promise<void> {
+
+    if (this.isLoggingOut) {
+      return;
+    }
+
+    this.isLoggingOut = true;
+
+    this.logoutErrorMessage = '';
+
     try {
 
-      const userRef = doc(
-        db,
-        'users',
-        user.uid
+      // Terminate the Firebase authentication session.
+
+      await signOut(auth);
+
+      // The shared ResidentProfileService automatically
+      // clears the previous resident's private information.
+
+      // Return to the existing login page.
+
+      await this.router.navigateByUrl(
+
+        '/login',
+
+        {
+          replaceUrl: true
+        }
+
       );
-
-      const userSnapshot = await getDocFromServer(
-        userRef
-      );
-
-      if (loadId !== this.currentLoadId) {
-        return;
-      }
-
-      if (!userSnapshot.exists()) {
-
-        this.ngZone.run(() => {
-
-          this.isLoading = false;
-
-          this.errorMessage =
-            'Your resident profile could not be found.';
-
-        });
-
-        return;
-      }
-
-      const userData = userSnapshot.data();
-
-      // ==========================================
-      // VALIDATE RESIDENT ACCOUNT
-      // ==========================================
-
-      if (
-        userData['uid'] !== user.uid ||
-        userData['role'] !== 'resident'
-      ) {
-
-        this.ngZone.run(() => {
-
-          this.isLoading = false;
-
-          this.errorMessage =
-            'This account is not a valid resident account.';
-
-        });
-
-        return;
-      }
-
-      // ==========================================
-      // PREPARE PROFILE INFORMATION
-      // ==========================================
-
-      const firestoreName =
-        typeof userData['displayName'] === 'string'
-          ? userData['displayName'].trim()
-          : '';
-
-      const googleName =
-        user.displayName?.trim() || '';
-
-      const displayName =
-        firestoreName || googleName || 'Resident';
-
-      const firestoreEmail =
-        typeof userData['email'] === 'string'
-          ? userData['email']
-          : '';
-
-      const email =
-        user.email || firestoreEmail;
-
-      const verificationStatus =
-        typeof userData['verificationStatus'] === 'string'
-          ? userData['verificationStatus']
-          : 'unknown';
-
-      // ==========================================
-      // STORE PROFILE DATA
-      // ==========================================
-
-      this.ngZone.run(() => {
-
-        this.residentProfile = {
-
-          uid: user.uid,
-
-          displayName: displayName,
-
-          email: email,
-
-          photoURL: user.photoURL,
-
-          role: 'resident',
-
-          verificationStatus: verificationStatus
-
-        };
-
-        this.isLoading = false;
-
-        this.errorMessage = '';
-
-      });
 
     } catch (error) {
 
-      if (loadId !== this.currentLoadId) {
-        return;
-      }
-
       console.error(
-        'Failed to load resident profile:',
+        'Failed to sign out:',
         error
       );
 
       this.ngZone.run(() => {
 
-        this.residentProfile = null;
-
-        this.isLoading = false;
-
-        this.errorMessage =
-          'Unable to load your profile. Please check your connection and try again.';
+        this.logoutErrorMessage =
+          'Unable to complete logout. Please try again.';
 
       });
 
-    }
+    } finally {
 
-  }
+      this.ngZone.run(() => {
 
-  // ==========================================
-  // REFRESH PROFILE INFORMATION
-  // ==========================================
+        this.isLoggingOut = false;
 
-  async refreshProfile(): Promise<void> {
-
-    await this.loadResidentProfile(
-      auth.currentUser
-    );
-
-  }
-
-  // ==========================================
-  // CLEAN UP AUTH LISTENER
-  // ==========================================
-
-  ngOnDestroy(): void {
-
-    this.currentLoadId++;
-
-    if (this.unsubscribeAuth) {
-
-      this.unsubscribeAuth();
-
-      this.unsubscribeAuth = null;
+      });
 
     }
 

@@ -1,418 +1,1056 @@
 
-<h1>Create Community Report</h1>
+<div
+  class="report-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<p>
-  Report flooding or drainage problems
-  in your community.
-</p>
+  <!-- DESKTOP SIDEBAR -->
 
-<hr>
-
-<!-- =====================================
-     SUBMISSION SUCCESS
-     ===================================== -->
-
-@if (submissionComplete) {
-
-  <h2>Report Submitted Successfully!</h2>
-
-  <p role="status">
-    {{ successMessage }}
-  </p>
-
-  <p>
-    <strong>Report ID:</strong>
-    {{ completedReportId }}
-  </p>
-
-  <p>
-    Your report is now available for
-    administrator review.
-  </p>
-
-  <p>
-    <a routerLink="/community/my-reports">
-      View My Reports
-    </a>
-  </p>
-
-  <p>
-    <a routerLink="/community/map">
-      Create Another Report
-    </a>
-  </p>
-
-} @else {
-
-  <!-- =====================================
-       STEP PROGRESS
-       ===================================== -->
-
-  <h2>
-    Step {{ currentStep }} of {{ totalSteps }}
-  </h2>
-
-  <progress
-    [value]="currentStep"
-    [max]="totalSteps"
-    aria-label="Report submission progress"
-  ></progress>
-
-  <hr>
-
-  <form
-    #reportForm="ngForm"
-    (ngSubmit)="submitReport(reportForm)"
+  <aside
+    class="report-sidebar"
+    aria-label="Community navigation"
   >
+    <div class="sidebar-top">
+      <div class="sidebar-logo-row">
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
 
-    <!-- =====================================
-         STEP 1: LOCATION
-         ===================================== -->
+        <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon aria-hidden="true">menu</mat-icon>
+        </button>
+      </div>
 
-    @if (currentStep === 1) {
+      <h1 class="system-name">
+        BahaSumbong: A Flood Prone Area
+        &amp; Drainage Mapping System
+      </h1>
+    </div>
 
-      <h2>Step 1 — Report Location</h2>
+    <nav class="sidebar-nav">
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+      >
+        <mat-icon aria-hidden="true">home</mat-icon>
+        <span>Home</span>
+      </a>
 
-      <p>
-        Select the location of the flooding
-        or drainage problem.
-      </p>
+      <a
+        routerLink="/community/create-report"
+        class="side-link active"
+        aria-current="page"
+      >
+        <mat-icon aria-hidden="true">add_circle</mat-icon>
+        <span>Report</span>
+      </a>
 
-      @if (hasSelectedLocation) {
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+      >
+        <mat-icon aria-hidden="true">assignment</mat-icon>
+        <span>My reports</span>
+      </a>
 
-        <p>
-          Location selected successfully.
-        </p>
+      <a
+        routerLink="/community/profile"
+        class="side-link"
+      >
+        <mat-icon aria-hidden="true">person</mat-icon>
+        <span>My profile</span>
+      </a>
+    </nav>
 
-        <p>
-          <strong>Latitude:</strong>
-          {{ latitude?.toFixed(6) }}
-        </p>
-
-        <p>
-          <strong>Longitude:</strong>
-          {{ longitude?.toFixed(6) }}
-        </p>
-
-        <p>
-          <a routerLink="/community/map">
-            Change Location on Map
-          </a>
-        </p>
-
+    <div class="sidebar-account">
+      @if (accountPhotoUrl) {
+        <img
+          class="account-avatar"
+          [src]="accountPhotoUrl"
+          alt="Resident profile photo"
+          referrerpolicy="no-referrer"
+        >
       } @else {
+        <mat-icon
+          class="account-fallback"
+          aria-hidden="true"
+        >
+          account_circle
+        </mat-icon>
+      }
+
+      <div class="account-text">
+        <strong>{{ displayName }}</strong>
+        <small>{{ accountEmail }}</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MOBILE HEADER -->
+
+  <header class="mobile-report-header">
+    <a
+      routerLink="/community/dashboard"
+      aria-label="Back to Home"
+    >
+      <mat-icon aria-hidden="true">
+        arrow_back_ios
+      </mat-icon>
+    </a>
+
+    <span>Report a Problem</span>
+  </header>
+
+  <!-- MAIN REPORT PAGE -->
+
+  <main class="report-main">
+
+    <div class="desktop-report-topbar">
+      <a routerLink="/community/dashboard">
+        <mat-icon aria-hidden="true">
+          arrow_back_ios
+        </mat-icon>
+        Back to Home
+      </a>
+
+      <a
+        routerLink="/community/notifications"
+        aria-label="Notifications"
+      >
+        <mat-icon aria-hidden="true">
+          notifications_none
+        </mat-icon>
+      </a>
+    </div>
+
+    <!-- SUBMISSION SUCCESS -->
+
+    @if (submissionComplete) {
+
+      <section
+        class="submission-success"
+        aria-labelledby="success-heading"
+      >
+        <div class="success-art" aria-hidden="true">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+
+        <h2 id="success-heading">
+          Report Submitted!!
+        </h2>
 
         <p>
-          No report location has been selected.
+          Thank you for helping our community.
+          Your report has been successfully submitted
+          and will be reviewed by our team.
         </p>
 
-        <a routerLink="/community/map">
-          Select Location on Map
+        <p class="success-detail" role="status">
+          {{ successMessage }}
+        </p>
+
+        <p class="success-id">
+          Report ID: {{ completedReportId }}
+        </p>
+      </section>
+
+      <div class="success-actions">
+        <a
+          class="action-button primary"
+          routerLink="/community/my-reports"
+        >
+          View My Reports
         </a>
 
-      }
+        <a
+          class="action-button secondary"
+          routerLink="/community/dashboard"
+        >
+          Back to Home
+        </a>
+      </div>
 
-    }
+    } @else {
 
-    <!-- =====================================
-         STEP 2: PROBLEM TYPE
-         ===================================== -->
+      <!-- FOUR-STEP PROGRESS -->
 
-    @if (currentStep === 2) {
-
-      <h2>Step 2 — Problem Type</h2>
-
-      <p>
-        Select the type of problem
-        you want to report.
-      </p>
-
-      <label for="problemType">
-        Problem Type:
-      </label>
-
-      <select
-        id="problemType"
-        name="problemType"
-        [(ngModel)]="problemType"
-        required
+      <div
+        class="step-indicator"
+        aria-label="Report submission progress"
       >
+        @for (step of [1, 2, 3, 4]; track step) {
+          <span
+            class="step-circle"
+            [class.active]="currentStep === step"
+            [class.done]="currentStep > step"
+            [attr.aria-current]="
+              currentStep === step ? 'step' : null
+            "
+          >
+            {{ step }}
+          </span>
 
-        <option value="">
-          Select problem type
-        </option>
-
-        <option value="flooding">
-          Flooding
-        </option>
-
-        <option value="blocked_drainage">
-          Blocked Drainage
-        </option>
-
-        <option value="damaged_drainage">
-          Damaged Drainage
-        </option>
-
-      </select>
-
-    }
-
-    <!-- =====================================
-         STEP 3: REPORT DETAILS
-         ===================================== -->
-
-    @if (currentStep === 3) {
-
-      <h2>Step 3 — Report Details</h2>
-
-      <p>
-        Describe the flooding or drainage
-        problem clearly.
-      </p>
-
-      <label for="description">
-        Problem Description:
-      </label>
-
-      <br>
-
-      <textarea
-        id="description"
-        name="description"
-        [(ngModel)]="description"
-        required
-        minlength="10"
-        maxlength="1000"
-        rows="6"
-        cols="40"
-        placeholder="Describe the flooding or drainage problem..."
-      ></textarea>
-
-      <p>
-        Minimum 10 characters.
-        Maximum 1000 characters.
-      </p>
-
-    }
-
-    <!-- =====================================
-         STEP 4: SUPPORTING PHOTOS
-         ===================================== -->
-
-    @if (currentStep === 4) {
-
-      <h2>Step 4 — Supporting Photos</h2>
-
-      <p>
-        Attach 1 to 3 supporting photos.
-      </p>
-
-      <p>
-        Accepted formats: JPG and PNG.
-        Maximum 3 MB per photo.
-      </p>
-
-      <label for="reportPhotos">
-        Supporting Photos:
-      </label>
-
-      <br>
-
-      <input
-        #photoInput
-        id="reportPhotos"
-        type="file"
-        accept="image/jpeg,image/png"
-        multiple
-        [disabled]="isSubmitting"
-        (change)="onPhotosSelected($event)"
-      >
-
-      <p>
-        You can add photos one at a time.
-      </p>
-
-      <!-- SELECTED PHOTO LIST -->
-
-      <h3>Selected Photos</h3>
-
-      @if (selectedPhotos.length > 0) {
-
-        <ul>
-
-          @for (
-            photo of selectedPhotos;
-            track $index
-          ) {
-
-            <li>
-
-              {{ photo.name }}
-
-              ({{ (photo.size / 1024 / 1024).toFixed(2) }} MB)
-
-              <button
-                type="button"
-                [disabled]="isSubmitting"
-                (click)="removePhoto($index)"
-              >
-                Remove
-              </button>
-
-            </li>
-
+          @if (step < 4) {
+            <span
+              class="step-line"
+              aria-hidden="true"
+            ></span>
           }
+        }
+      </div>
 
-        </ul>
+      <form
+        #reportForm="ngForm"
+        (ngSubmit)="submitReport(reportForm)"
+      >
 
-        <p>
-          <strong>
-            Total Photos Selected:
-            {{ selectedPhotos.length }} / 3
-          </strong>
-        </p>
+        <!-- =====================================
+             STEP 1: LOCATION
+             ===================================== -->
 
-        <button
-          type="button"
-          [disabled]="isSubmitting"
-          (click)="clearSelectedPhotos()"
+        @if (currentStep === 1) {
+
+          <section
+            class="step-content step-location"
+            aria-labelledby="location-heading"
+          >
+            <h2 id="location-heading">
+              Step 1: Location
+            </h2>
+
+            <p class="step-caption">
+              Where is the Problem?
+            </p>
+
+            <div class="location-search">
+              <div class="location-search-field">
+
+                <button
+                  type="button"
+                  class="search-icon-button"
+                  (click)="searchReportLocation()"
+                  [disabled]="isSearchingLocation"
+                  aria-label="Search locations"
+                >
+                  <mat-icon aria-hidden="true">
+                    search
+                  </mat-icon>
+                </button>
+
+                <input
+                  type="search"
+                  name="locationSearchQuery"
+                  aria-label="Search a location"
+                  placeholder="Search or drop pin on map....."
+                  autocomplete="off"
+                  maxlength="120"
+                  [ngModel]="locationSearchQuery"
+                  (ngModelChange)="
+                    onLocationSearchInput($event)
+                  "
+                  (keydown.enter)="
+                    onLocationSearchEnter($event)
+                  "
+                >
+              </div>
+
+              @if (locationSearchOpen) {
+
+                <div class="location-search-results">
+                  <div class="location-results-heading">
+                    <strong>Matching locations</strong>
+
+                    <button
+                      type="button"
+                      (click)="closeLocationSearch()"
+                      aria-label="Close results"
+                    >
+                      <mat-icon aria-hidden="true">
+                        close
+                      </mat-icon>
+                    </button>
+                  </div>
+
+                  @if (isSearchingLocation) {
+
+                    <p role="status">
+                      Searching locations...
+                    </p>
+
+                  } @else if (locationSearchError) {
+
+                    <p role="status">
+                      {{ locationSearchError }}
+                    </p>
+
+                  } @else {
+
+                    @for (
+                      place of locationResults;
+                      track $index
+                    ) {
+                      <button
+                        class="location-result"
+                        type="button"
+                        (click)="chooseSearchResult(place)"
+                      >
+                        <mat-icon aria-hidden="true">
+                          place
+                        </mat-icon>
+
+                        <span>{{ place.name }}</span>
+                      </button>
+                    }
+
+                  }
+
+                  <small>
+                    Search data © OpenStreetMap contributors
+                  </small>
+                </div>
+
+              }
+            </div>
+
+            <div class="location-card">
+              <div
+                #reportLocationMap
+                class="report-location-map"
+                role="region"
+                aria-label="Interactive map for selecting a report location"
+              ></div>
+
+              <div class="location-details">
+                <div class="location-details-heading">
+                  <mat-icon aria-hidden="true">
+                    place
+                  </mat-icon>
+
+                  <strong>
+                    Address<span class="required">*</span>
+                  </strong>
+                </div>
+
+                <!-- UPDATED: REQUIRED ADDRESS INPUT -->
+
+                <div class="address-input-wrapper">
+                  <input
+                    type="text"
+                    name="addressDraft"
+                    maxlength="40"
+                    aria-label="Address description"
+                    placeholder="Put the address....."
+                    [(ngModel)]="addressDraft"
+                    required
+                  >
+
+                  <span>
+                    {{ addressDraft.length }}/40
+                  </span>
+                </div>
+
+                <!-- EXISTING COORDINATES -->
+
+                @if (hasSelectedLocation) {
+
+                  <p class="coordinate-status">
+                    <mat-icon aria-hidden="true">
+                      check_circle
+                    </mat-icon>
+
+                    Selected coordinates:
+                    {{ latitude?.toFixed(6) }},
+                    {{ longitude?.toFixed(6) }}
+                  </p>
+
+                } @else {
+
+                  <p class="coordinate-status">
+                    Tap the map to select the report location.
+                  </p>
+
+                }
+
+                <a
+                  class="full-map-link"
+                  routerLink="/community/map"
+                >
+                  Choose on full Community Map
+                </a>
+              </div>
+            </div>
+          </section>
+
+        }
+
+        <!-- =====================================
+             STEP 2: FIVE PROBLEM TYPES
+             ===================================== -->
+
+        @if (currentStep === 2) {
+
+          <section
+            class="step-content step-problem"
+            aria-labelledby="problem-heading"
+          >
+            <h2 id="problem-heading">
+              Step 2: Problem Type
+            </h2>
+
+            <p class="step-caption">
+              What type of problem are you reporting
+            </p>
+
+            <div
+              class="problem-options"
+              role="group"
+              aria-label="Select problem type"
+            >
+
+              <label
+                class="problem-option"
+                [class.selected]="
+                  problemType === 'flooding'
+                "
+              >
+                <span class="problem-icon">
+                  <mat-icon aria-hidden="true">
+                    water_damage
+                  </mat-icon>
+                </span>
+
+                <span class="problem-copy">
+                  <strong>Flooding</strong>
+                  <small>Street or areas is flooded</small>
+                </span>
+
+                <input
+                  type="radio"
+                  name="problemType"
+                  value="flooding"
+                  [(ngModel)]="problemType"
+                  required
+                >
+              </label>
+
+              <label
+                class="problem-option"
+                [class.selected]="
+                  problemType === 'blocked_drainage'
+                "
+              >
+                <span class="problem-icon">
+                  <mat-icon aria-hidden="true">
+                    waves
+                  </mat-icon>
+                </span>
+
+                <span class="problem-copy">
+                  <strong>Clogged Drainage</strong>
+                  <small>Drainage is blocked</small>
+                </span>
+
+                <input
+                  type="radio"
+                  name="problemType"
+                  value="blocked_drainage"
+                  [(ngModel)]="problemType"
+                  required
+                >
+              </label>
+
+              <label
+                class="problem-option"
+                [class.selected]="
+                  problemType === 'damaged_drainage'
+                "
+              >
+                <span class="problem-icon">
+                  <mat-icon aria-hidden="true">
+                    warning
+                  </mat-icon>
+                </span>
+
+                <span class="problem-copy">
+                  <strong>Broken Drain / Gutter</strong>
+                  <small>Drain or gutter is damaged</small>
+                </span>
+
+                <input
+                  type="radio"
+                  name="problemType"
+                  value="damaged_drainage"
+                  [(ngModel)]="problemType"
+                  required
+                >
+              </label>
+
+              <label
+                class="problem-option"
+                [class.selected]="
+                  problemType === 'overflowing_water'
+                "
+              >
+                <span class="problem-icon">
+                  <mat-icon aria-hidden="true">
+                    opacity
+                  </mat-icon>
+                </span>
+
+                <span class="problem-copy">
+                  <strong>Overflowing Water</strong>
+                  <small>Drain is overflowing</small>
+                </span>
+
+                <input
+                  type="radio"
+                  name="problemType"
+                  value="overflowing_water"
+                  [(ngModel)]="problemType"
+                  required
+                >
+              </label>
+
+              <label
+                class="problem-option"
+                [class.selected]="
+                  problemType === 'others'
+                "
+              >
+                <span class="problem-icon">
+                  <mat-icon aria-hidden="true">
+                    help
+                  </mat-icon>
+                </span>
+
+                <span class="problem-copy">
+                  <strong>Others</strong>
+                  <small>Other drainage issues</small>
+                </span>
+
+                <input
+                  type="radio"
+                  name="problemType"
+                  value="others"
+                  [(ngModel)]="problemType"
+                  required
+                >
+              </label>
+
+            </div>
+          </section>
+
+        }
+
+        <!-- =====================================
+             STEP 3: DETAILS
+             ===================================== -->
+
+        @if (currentStep === 3) {
+
+          <section
+            class="step-content step-details"
+            aria-labelledby="details-heading"
+          >
+            <h2 id="details-heading">
+              Step 3: Details
+            </h2>
+
+            <p class="step-caption">
+              Please provide more specific detail information
+            </p>
+
+            <div class="detail-fields">
+
+              <!-- PROBLEM TITLE -->
+
+              <div class="detail-field">
+                <label for="reportTitle">
+                  Specified The TITLE of the problem
+                  <span class="required">*</span>
+                </label>
+
+                <div class="detail-input-shell title-shell">
+                  <textarea
+                    id="reportTitle"
+                    name="reportTitle"
+                    [(ngModel)]="title"
+                    required
+                    maxlength="40"
+                    rows="2"
+                    placeholder="Title in detail..... e.g. (Rising water in the bridge)"
+                  ></textarea>
+
+                  <span class="character-count">
+                    {{ title.length }}/40
+                  </span>
+                </div>
+              </div>
+
+              <!-- DESCRIPTION -->
+
+              <div class="detail-field">
+                <label for="description">
+                  Description
+                  <span class="required">*</span>
+                </label>
+
+                <div class="detail-input-shell description-shell">
+                  <textarea
+                    id="description"
+                    name="description"
+                    [(ngModel)]="description"
+                    required
+                    minlength="10"
+                    maxlength="1000"
+                    rows="4"
+                    placeholder="Describe the problem in detail....."
+                  ></textarea>
+
+                  <span class="character-count">
+                    {{ description.length }}/1000
+                  </span>
+                </div>
+              </div>
+
+              <!-- PROBLEM LEVEL -->
+
+              <fieldset class="problem-level-fieldset">
+                <legend>
+                  Problem level
+                  <span class="required">*</span>
+                </legend>
+
+                <div class="level-options">
+
+                  <label
+                    class="level-option"
+                    [class.selected]="problemLevel === 'minor'"
+                  >
+                    <input
+                      type="radio"
+                      name="problemLevel"
+                      value="minor"
+                      [(ngModel)]="problemLevel"
+                      required
+                    >
+
+                    <span class="level-copy">
+                      <strong>Minor issue</strong>
+                    </span>
+                  </label>
+
+                  <label
+                    class="level-option"
+                    [class.selected]="problemLevel === 'medium'"
+                  >
+                    <input
+                      type="radio"
+                      name="problemLevel"
+                      value="medium"
+                      [(ngModel)]="problemLevel"
+                      required
+                    >
+
+                    <span class="level-copy">
+                      <strong>Medium</strong>
+                      <small>Needs attention</small>
+                    </span>
+                  </label>
+
+                  <label
+                    class="level-option"
+                    [class.selected]="problemLevel === 'high'"
+                  >
+                    <input
+                      type="radio"
+                      name="problemLevel"
+                      value="high"
+                      [(ngModel)]="problemLevel"
+                      required
+                    >
+
+                    <span class="level-copy">
+                      <strong>High</strong>
+                      <small>Urgent</small>
+                    </span>
+                  </label>
+
+                </div>
+              </fieldset>
+
+            </div>
+          </section>
+
+        }
+
+        <!-- =====================================
+             STEP 4: FIGMA PHOTO PREVIEWS
+             ===================================== -->
+
+        @if (currentStep === 4) {
+
+          <section
+            class="step-content step-photos"
+            aria-labelledby="photos-heading"
+          >
+            <h2 id="photos-heading">
+              Step 4: Add Photos
+            </h2>
+
+            <p class="step-caption">
+              Add Photos of the problem
+              <span class="required">*</span>
+            </p>
+
+            <!-- CAMERA INPUT: MOBILE DEVICES -->
+
+            <input
+              #cameraInput
+              id="reportCameraPhotos"
+              class="hidden-photo-input"
+              type="file"
+              accept="image/jpeg,image/png"
+              capture="environment"
+              [disabled]="
+                isSubmitting ||
+                selectedPhotos.length >= maxPhotos
+              "
+              (change)="onPhotosSelected($event)"
+            >
+
+            <!-- FILE INPUT: DEVICE GALLERY -->
+
+            <input
+              #photoInput
+              id="reportPhotos"
+              class="hidden-photo-input"
+              type="file"
+              accept="image/jpeg,image/png"
+              multiple
+              [disabled]="
+                isSubmitting ||
+                selectedPhotos.length >= maxPhotos
+              "
+              (change)="onPhotosSelected($event)"
+            >
+
+            <!-- FIGMA PHOTO GRID -->
+
+            <div class="photo-upload-card">
+
+              <div class="photo-tile-grid">
+
+                <!-- SELECTED PHOTO PREVIEWS -->
+
+                @for (
+                  preview of photoPreviews;
+                  track preview.url;
+                  let index = $index
+                ) {
+
+                  <div class="photo-preview-tile">
+
+                    <img
+                      [src]="preview.url"
+                      [alt]="
+                        'Selected supporting photo ' +
+                        (index + 1)
+                      "
+                    >
+
+                    <button
+                      type="button"
+                      class="photo-remove-button"
+                      [attr.aria-label]="
+                        'Remove photo ' + (index + 1)
+                      "
+                      [disabled]="isSubmitting"
+                      (click)="removePhoto(index)"
+                    >
+                      <mat-icon aria-hidden="true">
+                        close
+                      </mat-icon>
+                    </button>
+
+                  </div>
+
+                }
+
+                <!-- ADD PHOTOS TILE -->
+
+                <button
+                  type="button"
+                  class="photo-action-tile"
+                  [disabled]="
+                    isSubmitting ||
+                    selectedPhotos.length >= maxPhotos
+                  "
+                  (click)="cameraInput.click()"
+                >
+                  <mat-icon
+                    class="photo-action-icon"
+                    aria-hidden="true"
+                  >
+                    photo_camera
+                  </mat-icon>
+
+                  <span>Add Photos</span>
+
+                  <small>
+                    (Max {{ maxPhotos }} Photos)
+                  </small>
+                </button>
+
+                <!-- UPLOAD PHOTOS TILE -->
+
+                <button
+                  type="button"
+                  class="photo-action-tile"
+                  [disabled]="
+                    isSubmitting ||
+                    selectedPhotos.length >= maxPhotos
+                  "
+                  (click)="photoInput.click()"
+                >
+                  <mat-icon
+                    class="photo-action-icon"
+                    aria-hidden="true"
+                  >
+                    folder_open
+                  </mat-icon>
+
+                  <span>Upload Photos</span>
+
+                  <small>
+                    (Max {{ maxPhotos }} Upload)
+                  </small>
+                </button>
+
+              </div>
+
+            </div>
+
+            <p class="photo-guidance" role="status">
+              {{ selectedPhotos.length }} /
+              {{ maxPhotos }} photos selected
+              · JPG or PNG · Maximum 3 MB each
+            </p>
+
+            <!-- =====================================
+                 REVIEW YOUR REPORT
+                 ===================================== -->
+
+            <div class="report-review">
+
+              <h3>Review Your Report</h3>
+
+              <p>
+                <strong>Problem Type:</strong>
+                {{ problemType }}
+              </p>
+
+              @if (title) {
+
+                <p>
+                  <strong>Title:</strong>
+                  {{ title }}
+                </p>
+
+              }
+
+              @if (problemLevel) {
+
+                <p>
+                  <strong>Problem Level:</strong>
+                  {{ problemLevel }}
+                </p>
+
+              }
+
+              <p>
+                <strong>Description:</strong>
+                {{ description }}
+              </p>
+
+              <!-- NEW: DISPLAY ENTERED ADDRESS -->
+
+              <p>
+                <strong>Address:</strong>
+                {{ addressDraft.trim() || 'Not specified' }}
+              </p>
+
+              <!-- EXISTING LATITUDE -->
+
+              <p>
+                <strong>Latitude:</strong>
+                {{ latitude?.toFixed(6) }}
+              </p>
+
+              <!-- EXISTING LONGITUDE -->
+
+              <p>
+                <strong>Longitude:</strong>
+                {{ longitude?.toFixed(6) }}
+              </p>
+
+              <p>
+                <strong>Supporting Photos:</strong>
+                {{ selectedPhotos.length }}
+              </p>
+
+              @if (createdReportId) {
+
+                <p role="status">
+                  Your report exists in Firestore.
+                  Retry attaching photos to the same report.
+                </p>
+
+                <p>
+                  <strong>Report ID:</strong>
+                  {{ createdReportId }}
+                </p>
+
+              }
+
+            </div>
+
+          </section>
+
+        }
+
+        <!-- VALIDATION ERRORS -->
+
+        @if (errorMessage) {
+          <p class="form-error" role="alert">
+            {{ errorMessage }}
+          </p>
+        }
+
+        <!-- BACK / NEXT / SUBMIT -->
+
+        <nav
+          class="step-actions"
+          aria-label="Report submission steps"
         >
-          Clear All Photos
-        </button>
 
-      } @else {
+          @if (currentStep === 1) {
 
-        <p>
-          No supporting photos selected.
-        </p>
-
-      }
-
-      <hr>
-
-      <!-- REPORT SUMMARY -->
-
-      <h3>Review Your Report</h3>
-
-      <p>
-        <strong>Problem Type:</strong>
-        {{ problemType }}
-      </p>
-
-      <p>
-        <strong>Description:</strong>
-        {{ description }}
-      </p>
-
-      <p>
-        <strong>Latitude:</strong>
-        {{ latitude?.toFixed(6) }}
-      </p>
-
-      <p>
-        <strong>Longitude:</strong>
-        {{ longitude?.toFixed(6) }}
-      </p>
-
-      <p>
-        <strong>Supporting Photos:</strong>
-        {{ selectedPhotos.length }}
-      </p>
-
-      <!-- RETRY INFORMATION -->
-
-      @if (createdReportId) {
-
-        <p role="status">
-          Your report already exists in Firestore.
-          Retry attaching photos to the same report.
-        </p>
-
-        <p>
-          <strong>Report ID:</strong>
-          {{ createdReportId }}
-        </p>
-
-      }
-
-    }
-
-    <hr>
-
-    <!-- =====================================
-         STEP NAVIGATION
-         ===================================== -->
-
-    <nav aria-label="Report submission steps">
-
-      @if (currentStep > 1) {
-
-        <button
-          type="button"
-          [disabled]="
-            isSubmitting ||
-            createdReportId !== null
-          "
-          (click)="previousStep()"
-        >
-          Back
-        </button>
-
-      }
-
-      @if (currentStep < 4) {
-
-        <button
-          type="button"
-          [disabled]="isSubmitting"
-          (click)="nextStep()"
-        >
-          Next
-        </button>
-
-      } @else {
-
-        <button
-          type="submit"
-          [disabled]="
-            isSubmitting ||
-            selectedPhotos.length === 0
-          "
-        >
-
-          @if (isSubmitting) {
-
-            Submitting Report...
-
-          } @else if (createdReportId) {
-
-            Retry Photo Upload
+            <a
+              class="action-button secondary"
+              routerLink="/community/dashboard"
+            >
+              Cancel
+            </a>
 
           } @else {
 
-            Submit Report With Photos
+            <button
+              class="action-button secondary"
+              type="button"
+              [disabled]="
+                isSubmitting ||
+                createdReportId !== null
+              "
+              (click)="previousStep()"
+            >
+              Back
+            </button>
 
           }
 
-        </button>
+          @if (currentStep < 4) {
 
-      }
+            <button
+              class="action-button primary"
+              type="button"
+              [disabled]="isSubmitting"
+              (click)="nextStep()"
+            >
+              Next
+            </button>
 
-    </nav>
+          } @else {
 
-  </form>
+            <button
+              class="action-button primary"
+              type="submit"
+              [disabled]="
+                isSubmitting ||
+                selectedPhotos.length === 0
+              "
+            >
 
-  <!-- =====================================
-       ERROR MESSAGE
-       ===================================== -->
+              @if (isSubmitting) {
 
-  @if (errorMessage) {
+                Submitting Report...
 
-    <p role="alert">
-      {{ errorMessage }}
-    </p>
+              } @else if (createdReportId) {
 
-  }
+                Retry Photo Upload
 
-}
+              } @else {
+
+                Submit Report With Photos
+
+              }
+
+            </button>
+
+          }
+
+        </nav>
+
+      </form>
+    }
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+
+  <nav
+    class="mobile-report-nav"
+    aria-label="Bottom navigation"
+  >
+
+    <a routerLink="/community/dashboard">
+      <mat-icon aria-hidden="true">home</mat-icon>
+      <span>Home</span>
+    </a>
+
+    <a
+      routerLink="/community/create-report"
+      class="active"
+      aria-current="page"
+    >
+      <mat-icon aria-hidden="true">
+        add_circle
+      </mat-icon>
+      <span>Reports</span>
+    </a>
+
+    <a routerLink="/community/my-reports">
+      <mat-icon aria-hidden="true">
+        assignment
+      </mat-icon>
+      <span>My Reports</span>
+    </a>
+
+    <a routerLink="/community/profile">
+      <mat-icon aria-hidden="true">
+        person
+      </mat-icon>
+      <span>My Profile</span>
+    </a>
+
+  </nav>
+
+</div>

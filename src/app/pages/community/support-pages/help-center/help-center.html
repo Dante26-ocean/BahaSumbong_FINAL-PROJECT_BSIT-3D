@@ -1,361 +1,723 @@
 
-<!-- ====================================== -->
-<!-- BAHASUMBONG COMMUNITY HELP CENTER -->
-<!-- ====================================== -->
+<div
+  class="help-center-page"
+  [class.sidebar-collapsed]="sidebarCollapsed"
+>
 
-<section class="help-center-page">
+  <!-- DESKTOP SIDEBAR -->
 
-  <!-- ==================================== -->
-  <!-- HELP CENTER HEADER -->
-  <!-- ==================================== -->
-
-  <header class="help-center-header">
-
-    <h1>
-      <mat-icon aria-hidden="true">
-        help_outline
-      </mat-icon>
-
-      Help Center
-    </h1>
-
-    <p>
-      Find answers to common questions about
-      using BahaSumbong.
-    </p>
-
-    <a routerLink="/community/dashboard">
-
-      <mat-icon aria-hidden="true">
-        arrow_back
-      </mat-icon>
-
-      Back to Dashboard
-
-    </a>
-
-  </header>
-
-  <hr>
-
-  <!-- ==================================== -->
-  <!-- SEARCH HELP ARTICLES -->
-  <!-- ==================================== -->
-
-  <section
-    class="help-search-section"
-    aria-label="Search help articles"
+  <aside
+    class="help-sidebar"
+    aria-label="Community navigation"
   >
 
-    <h2>
-      <mat-icon aria-hidden="true">
-        search
-      </mat-icon>
+    <div class="sidebar-top">
 
-      Search for Help
-    </h2>
+      <div class="sidebar-logo-row">
 
-    <p>
-      Enter a keyword or question to find
-      related help articles.
-    </p>
+        <img
+          src="/auth-pics/USTP-LOGO.jpg"
+          class="sidebar-logo"
+          alt="USTP logo"
+        >
 
-    <label for="helpSearch">
-      Search Questions:
-    </label>
+        <button
+          type="button"
+          class="sidebar-toggle"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="!sidebarCollapsed"
+          aria-label="Toggle sidebar"
+        >
+          <mat-icon aria-hidden="true">
+            menu
+          </mat-icon>
+        </button>
 
-    <input
-      id="helpSearch"
-      type="search"
-      placeholder="Search for help..."
-      [value]="searchText()"
-      (input)="updateSearch($any($event.target).value)"
-    >
+      </div>
 
-    @if (searchText()) {
+      <h1 class="system-name">
+        <strong>BahaSumbong:</strong>
+        A Flood Prone Area &amp;
+        Drainage Mapping System
+      </h1>
+
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/community/dashboard"
+        class="side-link"
+        aria-label="Home"
+      >
+        <mat-icon aria-hidden="true">
+          home
+        </mat-icon>
+
+        <span>Home</span>
+      </a>
+
+      <a
+        routerLink="/community/create-report"
+        class="side-link"
+        aria-label="Create Report"
+      >
+        <mat-icon aria-hidden="true">
+          add_circle
+        </mat-icon>
+
+        <span>Report</span>
+      </a>
+
+      <a
+        routerLink="/community/my-reports"
+        class="side-link"
+        aria-label="My Reports"
+      >
+        <mat-icon aria-hidden="true">
+          assignment
+        </mat-icon>
+
+        <span>My reports</span>
+      </a>
+
+      <a
+        routerLink="/community/profile"
+        class="side-link active"
+        aria-label="My Profile"
+      >
+        <mat-icon aria-hidden="true">
+          person
+        </mat-icon>
+
+        <span>My profile</span>
+      </a>
+
+    </nav>
+
+    <!-- SYNCHRONIZED RESIDENT ACCOUNT -->
+
+    <div class="sidebar-account">
+
+      @if (accountPhotoUrl) {
+
+        <img
+          [src]="accountPhotoUrl"
+          class="account-avatar"
+          alt="Resident profile picture"
+          referrerpolicy="no-referrer"
+        >
+
+      } @else {
+
+        <mat-icon
+          class="account-fallback"
+          aria-hidden="true"
+        >
+          account_circle
+        </mat-icon>
+
+      }
+
+      <div class="account-text">
+
+        <strong>{{ displayName }}</strong>
+
+        <small>{{ accountEmail }}</small>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- MOBILE AND TABLET HEADER -->
+
+  <header class="mobile-help-header">
+
+    @if (currentView() === 'home') {
+
+      <a
+        routerLink="/community/profile"
+        class="mobile-back"
+        aria-label="Back to My Profile"
+      >
+        <mat-icon aria-hidden="true">
+          arrow_back_ios
+        </mat-icon>
+      </a>
+
+    } @else {
 
       <button
         type="button"
-        (click)="updateSearch('')"
+        class="mobile-back"
+        (click)="backToHelpCenter()"
+        aria-label="Back to Help Center"
       >
-
         <mat-icon aria-hidden="true">
-          close
+          arrow_back_ios
         </mat-icon>
-
-        Clear Search
-
       </button>
 
     }
 
-  </section>
+    <span>Help Center</span>
 
-  <hr>
+  </header>
 
-  <!-- ==================================== -->
-  <!-- HELP CENTER CATEGORIES -->
-  <!-- ==================================== -->
+  <!-- MAIN CONTENT -->
 
-  <section
-    class="help-categories-section"
-    aria-labelledby="helpCategoriesHeading"
-  >
+  <main class="help-main">
 
-    <h2 id="helpCategoriesHeading">
-      Browse Help Topics
-    </h2>
+    <!-- DESKTOP BACK NAVIGATION -->
 
-    <p>
-      Select a topic to find related questions.
-    </p>
+    <div class="desktop-back-navigation">
 
-    <div
-      class="help-category-list"
-      role="group"
-      aria-label="Help topic filters"
-    >
+      @if (currentView() === 'home') {
 
-      @for (
-        category of categories;
-        track category.id
-      ) {
+        <a
+          routerLink="/community/dashboard"
+          class="back-link"
+        >
+          <mat-icon aria-hidden="true">
+            arrow_back_ios
+          </mat-icon>
+
+          <span>Back to Home</span>
+        </a>
+
+      } @else {
 
         <button
           type="button"
-          class="help-category-button"
-          [class.active]="
-            selectedCategory() === category.id
-          "
-          [attr.aria-pressed]="
-            selectedCategory() === category.id
-          "
-          (click)="selectCategory(category.id)"
+          class="back-link"
+          (click)="backToHelpCenter()"
         >
-
           <mat-icon aria-hidden="true">
-            {{ category.icon }}
+            arrow_back_ios
           </mat-icon>
 
-          {{ category.label }}
-
+          <span>Back to Help Center</span>
         </button>
 
       }
 
     </div>
 
-  </section>
+    <div class="help-content">
 
-  <hr>
+      <!-- MAIN HELP CENTER VIEW -->
 
-  <!-- ==================================== -->
-  <!-- HELP ARTICLE SUMMARY -->
-  <!-- ==================================== -->
+      @if (currentView() === 'home') {
 
-  <section class="help-articles-section">
-
-    <h2>
-      Frequently Asked Questions
-    </h2>
-
-    <p role="status" aria-live="polite">
-
-      <strong>Showing:</strong>
-      {{ visibleArticleCount() }}
-      of
-      {{ totalArticles }}
-      help articles
-
-    </p>
-
-    <!-- ================================== -->
-    <!-- EMPTY SEARCH RESULTS -->
-    <!-- ================================== -->
-
-    @if (filteredArticles().length === 0) {
-
-      <div class="help-empty-state">
-
-        <mat-icon aria-hidden="true">
-          search_off
-        </mat-icon>
-
-        <h3>No Matching Questions Found</h3>
-
-        <p>
-          We couldn't find any help articles
-          matching your search or selected topic.
-        </p>
-
-        <p>
-          Try a different keyword or browse
-          all available topics.
-        </p>
-
-        <button
-          type="button"
-          (click)="clearFilters()"
+        <section
+          class="help-hero"
+          aria-label="Help Center search"
         >
 
-          <mat-icon aria-hidden="true">
-            refresh
-          </mat-icon>
+          <div class="hero-introduction">
 
-          Show All Questions
+            <div class="hero-icon">
+              <mat-icon aria-hidden="true">
+                headset_mic
+              </mat-icon>
+            </div>
 
-        </button>
+            <div class="hero-text">
 
-      </div>
+              <h1>How can we help you?</h1>
 
-    } @else {
+              <p>
+                Find answers to common questions
+                or get in touch with our support team.
+              </p>
 
-      <!-- ================================== -->
-      <!-- FREQUENTLY ASKED QUESTIONS -->
-      <!-- ================================== -->
+            </div>
 
-      <div class="help-articles-list">
+          </div>
 
-        @for (
-          article of filteredArticles();
-          track article.id
-        ) {
+          <!-- SEARCH HELP ARTICLES -->
 
-          <article class="help-article">
+          <div class="help-search">
 
-            <h3>
+            <mat-icon aria-hidden="true">
+              search
+            </mat-icon>
+
+            <input
+              type="search"
+              placeholder="Search for questions or topics ..."
+              aria-label="Search for help questions or topics"
+              autocomplete="off"
+              [value]="searchText()"
+              (input)="updateSearch($any($event.target).value)"
+            >
+
+            @if (searchText()) {
 
               <button
                 type="button"
-                class="help-question-button"
-                [attr.aria-expanded]="
-                  isArticleExpanded(article.id)
-                "
-                [attr.aria-controls]="
-                  'help-answer-' + article.id
-                "
-                (click)="toggleArticle(article.id)"
+                class="clear-search"
+                aria-label="Clear search"
+                (click)="updateSearch('')"
               >
-
-                <span>
-                  {{ article.question }}
-                </span>
-
-                @if (isArticleExpanded(article.id)) {
-
-                  <mat-icon aria-hidden="true">
-                    expand_less
-                  </mat-icon>
-
-                } @else {
-
-                  <mat-icon aria-hidden="true">
-                    expand_more
-                  </mat-icon>
-
-                }
-
+                <mat-icon aria-hidden="true">
+                  close
+                </mat-icon>
               </button>
-
-            </h3>
-
-            <!-- ============================ -->
-            <!-- EXPANDED ARTICLE ANSWER -->
-            <!-- ============================ -->
-
-            @if (isArticleExpanded(article.id)) {
-
-              <div
-                class="help-article-answer"
-                [id]="'help-answer-' + article.id"
-              >
-
-                <p>
-                  {{ article.answer }}
-                </p>
-
-                @if (
-                  article.route &&
-                  article.routeLabel
-                ) {
-
-                  <p>
-
-                    <a [routerLink]="article.route">
-
-                      {{ article.routeLabel }}
-
-                      <mat-icon aria-hidden="true">
-                        arrow_forward
-                      </mat-icon>
-
-                    </a>
-
-                  </p>
-
-                }
-
-              </div>
 
             }
 
-          </article>
+          </div>
+
+        </section>
+
+        <!-- HELP CENTER TOPIC CARDS -->
+
+        @if (!searchText().trim()) {
+
+          <section class="help-topics">
+
+            <h2 class="section-heading">
+              Frequently Asked Questions
+            </h2>
+
+            <!-- ACCOUNT AND LOGIN -->
+
+            <button
+              type="button"
+              class="help-topic-card"
+              (click)="openTopic('account')"
+            >
+
+              <span class="topic-icon">
+                <mat-icon aria-hidden="true">
+                  person
+                </mat-icon>
+              </span>
+
+              <span class="topic-text">
+
+                <strong>Account and Login</strong>
+
+                <small>
+                  Account issues, and more
+                </small>
+
+              </span>
+
+              <mat-icon
+                class="topic-chevron"
+                aria-hidden="true"
+              >
+                chevron_right
+              </mat-icon>
+
+            </button>
+
+            <!-- REPORTS -->
+
+            <button
+              type="button"
+              class="help-topic-card"
+              (click)="openTopic('reports')"
+            >
+
+              <span class="topic-icon">
+                <mat-icon aria-hidden="true">
+                  assignment
+                </mat-icon>
+              </span>
+
+              <span class="topic-text">
+
+                <strong>Reports</strong>
+
+                <small>
+                  How to submit a report and check status
+                </small>
+
+              </span>
+
+              <mat-icon
+                class="topic-chevron"
+                aria-hidden="true"
+              >
+                chevron_right
+              </mat-icon>
+
+            </button>
+
+          </section>
 
         }
 
-      </div>
+      }
 
-    }
+      <!-- ACCOUNT AND LOGIN VIEW -->
 
-  </section>
+      @if (currentView() === 'account') {
 
-  <hr>
+        <section class="topic-banner">
 
-  <!-- ==================================== -->
-  <!-- ADDITIONAL GUIDANCE -->
-  <!-- ==================================== -->
+          <div class="banner-icon">
+            <mat-icon aria-hidden="true">
+              person
+            </mat-icon>
+          </div>
 
-  <section class="help-guidance-section">
+          <div class="banner-text">
 
-    <h2>
-      <mat-icon aria-hidden="true">
-        info_outline
-      </mat-icon>
+            <h1>Account and Login</h1>
 
-      Important Information
-    </h2>
+            <p>
+              Account issues, and more.
+            </p>
 
-    <p>
-      BahaSumbong allows approved residents
-      to report flooding and drainage problems
-      and monitor their report statuses.
-    </p>
+          </div>
 
-    <p>
-      Reported information depends on
-      resident submissions and may not
-      have been independently verified.
-    </p>
+        </section>
 
-    <p>
-      BahaSumbong is an academic
-      demonstration system.
-      It does not predict floods or
-      replace official disaster monitoring
-      and emergency response services.
-    </p>
+      }
 
-  </section>
+      <!-- REPORTS VIEW -->
 
-  <hr>
+      @if (currentView() === 'reports') {
 
-  <!-- ==================================== -->
-  <!-- HELP CENTER NAVIGATION -->
-  <!-- ==================================== -->
+        <section class="topic-banner">
+
+          <div class="banner-icon">
+
+            <mat-icon aria-hidden="true">
+              assignment
+            </mat-icon>
+
+          </div>
+
+          <div class="banner-text">
+
+            <h1>Reports</h1>
+
+            <p>
+              How to submit a report and check status
+            </p>
+
+          </div>
+
+        </section>
+
+        <!-- SIX ILLUSTRATED INSTRUCTIONS -->
+
+        <section
+          class="report-guide"
+          aria-label="Step-by-step report instructions"
+        >
+
+          @for (
+            step of reportGuide;
+            track step.number
+          ) {
+
+            <article
+              class="guide-step"
+              [class.reverse-step]="step.number % 2 === 0"
+            >
+
+              <div class="guide-description">
+
+                <h2>
+                  Step {{ step.number }}:
+                </h2>
+
+                <h3>{{ step.title }}</h3>
+
+                <p>{{ step.description }}</p>
+
+              </div>
+
+              <figure class="guide-image">
+
+                <img
+                  [src]="step.image"
+                  [alt]="step.alt"
+                  loading="lazy"
+                >
+
+              </figure>
+
+            </article>
+
+          }
+
+        </section>
+
+        <div class="report-guide-actions">
+
+          <a
+            routerLink="/community/create-report"
+            class="primary-button"
+          >
+            <mat-icon aria-hidden="true">
+              add_circle
+            </mat-icon>
+
+            Create a Report
+          </a>
+
+          <a
+            routerLink="/community/my-reports"
+            class="secondary-button"
+          >
+            <mat-icon aria-hidden="true">
+              assignment
+            </mat-icon>
+
+            View My Reports
+          </a>
+
+        </div>
+
+        <!-- REPORT FAQ TOPIC FILTERS -->
+
+        <div
+          class="help-category-list"
+          role="group"
+          aria-label="Filter report help topics"
+        >
+
+          @for (
+            category of reportCategories;
+            track category.id
+          ) {
+
+            <button
+              type="button"
+              class="help-category-button"
+              [class.active]="selectedCategory() === category.id"
+              [attr.aria-pressed]="selectedCategory() === category.id"
+              (click)="selectCategory(category.id)"
+            >
+
+              <mat-icon aria-hidden="true">
+                {{ category.icon }}
+              </mat-icon>
+
+              {{ category.label }}
+
+            </button>
+
+          }
+
+        </div>
+
+      }
+
+      <!-- REUSABLE FAQ LIST -->
+
+      @if (
+        currentView() !== 'home' ||
+        searchText().trim()
+      ) {
+
+        <section class="help-articles-section">
+
+          <h2 class="section-heading">
+
+            @if (currentView() === 'home') {
+              Search Results
+            } @else {
+              Frequently Asked Questions
+            }
+
+          </h2>
+
+          @if (currentView() === 'home') {
+
+            <p
+              class="article-count"
+              role="status"
+              aria-live="polite"
+            >
+              {{ visibleArticleCount() }}
+              of
+              {{ totalArticles }}
+              help articles
+            </p>
+
+          }
+
+          <!-- NO MATCHING QUESTIONS -->
+
+          @if (filteredArticles().length === 0) {
+
+            <div class="help-empty-state">
+
+              <mat-icon aria-hidden="true">
+                search_off
+              </mat-icon>
+
+              <h3>No Matching Questions Found</h3>
+
+              <p>
+                Try another keyword or
+                browse all available topics.
+              </p>
+
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="clearFilters()"
+              >
+                Show All Questions
+              </button>
+
+            </div>
+
+          } @else {
+
+            <div class="help-articles-list">
+
+              @for (
+                article of filteredArticles();
+                track article.id
+              ) {
+
+                <article
+                  class="help-article"
+                  [class.expanded]="isArticleExpanded(article.id)"
+                >
+
+                  <h3>
+
+                    <button
+                      type="button"
+                      class="help-question-button"
+                      [attr.aria-expanded]="isArticleExpanded(article.id)"
+                      [attr.aria-controls]="'help-answer-' + article.id"
+                      (click)="toggleArticle(article.id)"
+                    >
+
+                      <span>
+                        {{ article.question }}
+                      </span>
+
+                      <mat-icon aria-hidden="true">
+
+                        @if (isArticleExpanded(article.id)) {
+                          expand_less
+                        } @else {
+                          expand_more
+                        }
+
+                      </mat-icon>
+
+                    </button>
+
+                  </h3>
+
+                  <div
+                    class="help-article-answer"
+                    [id]="'help-answer-' + article.id"
+                    [hidden]="!isArticleExpanded(article.id)"
+                  >
+
+                    <p>{{ article.answer }}</p>
+
+                    @if (
+                      article.route &&
+                      article.routeLabel
+                    ) {
+
+                      <a
+                        class="article-link"
+                        [routerLink]="article.route"
+                      >
+
+                        {{ article.routeLabel }}
+
+                        <mat-icon aria-hidden="true">
+                          arrow_forward
+                        </mat-icon>
+
+                      </a>
+
+                    }
+
+                  </div>
+
+                </article>
+
+              }
+
+            </div>
+
+          }
+
+        </section>
+
+      }
+
+      <!-- =================================
+           CONTACT SUPPORT CARD
+           DIRECT GMAIL INTEGRATION
+           ================================= -->
+
+      @if (currentView() === 'home') {
+
+        <section class="contact-card">
+
+          <div class="contact-icon">
+
+            <mat-icon aria-hidden="true">
+              mail_outline
+            </mat-icon>
+
+          </div>
+
+          <div class="contact-content">
+
+            <h2>Still need help?</h2>
+
+            <p>
+              Our support team is ready to assist you.
+            </p>
+
+            <!-- OPEN GMAIL IN A NEW BROWSER TAB -->
+
+            <a
+              href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dantedarren547%40gmail.com&amp;su=BahaSumbong%20Support%20Request&amp;body=Hello%20Administrator%2C%0A%0AI%20need%20assistance%20regarding%3A%0A%0A"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="contact-button"
+              aria-label="Contact Us through Gmail (opens in a new tab)"
+            >
+
+              <mat-icon aria-hidden="true">
+                mail_outline
+              </mat-icon>
+
+              <span>Contact Us</span>
+
+            </a>
+
+          </div>
+
+        </section>
+
+      }
+
+    </div>
+
+  </main>
+
+  <!-- MOBILE AND TABLET BOTTOM NAVIGATION -->
 
   <nav
-    class="help-footer-navigation"
-    aria-label="Help Center navigation"
+    class="mobile-help-nav"
+    aria-label="Bottom navigation"
   >
 
     <a routerLink="/community/dashboard">
@@ -364,74 +726,43 @@
         home
       </mat-icon>
 
-      Community Dashboard
+      <span>Home</span>
+
+    </a>
+
+    <a routerLink="/community/create-report">
+
+      <mat-icon aria-hidden="true">
+        add_circle
+      </mat-icon>
+
+      <span>Reports</span>
 
     </a>
 
     <a routerLink="/community/my-reports">
 
       <mat-icon aria-hidden="true">
-        description
+        assignment
       </mat-icon>
 
-      My Reports
+      <span>My Reports</span>
 
     </a>
 
-    <a routerLink="/community/map">
+    <a
+      routerLink="/community/profile"
+      class="active"
+    >
 
       <mat-icon aria-hidden="true">
-        map
+        person
       </mat-icon>
 
-      Community Map
-
-    </a>
-
-    <a routerLink="/community/account-and-login">
-
-      <mat-icon aria-hidden="true">
-        manage_accounts
-      </mat-icon>
-
-      Account and Login
-
-    </a>
-
-    <a routerLink="/community/contact-us">
-
-      <mat-icon aria-hidden="true">
-        contact_support
-      </mat-icon>
-
-      Contact Us
-
-    </a>
-
-    <a routerLink="/community/about-us">
-
-      <mat-icon aria-hidden="true">
-        info_outline
-      </mat-icon>
-
-      About Us
-
-    </a>
-
-    <!-- ================================== -->
-    <!-- STEP 105.2 - TERMS AND CONDITIONS -->
-    <!-- ================================== -->
-
-    <a routerLink="/community/terms-and-conditions">
-
-      <mat-icon aria-hidden="true">
-        gavel
-      </mat-icon>
-
-      Terms and Conditions
+      <span>My Profile</span>
 
     </a>
 
   </nav>
 
-</section>
+</div>

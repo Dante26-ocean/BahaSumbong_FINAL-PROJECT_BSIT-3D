@@ -2,8 +2,10 @@
 import {
   Component,
   NgZone,
+  ChangeDetectorRef,
   OnInit,
-  OnDestroy
+  OnDestroy,
+  signal
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
@@ -26,8 +28,12 @@ import {
 
 import { auth, db } from '../../../firebase';
 
+import {
+  buildBackendApiUrl
+} from '../../../config/backend-api.config';
+
 // ==========================================
-// ADMINISTRATOR NOTIFICATION TYPES
+// NOTIFICATION TYPES
 // ==========================================
 
 export type AdminNotificationType =
@@ -35,9 +41,9 @@ export type AdminNotificationType =
   | 'community_report'
   | 'support_request';
 
-// ==========================================
-// ADMINISTRATOR NOTIFICATION INTERFACE
-// ==========================================
+type NotificationFilter =
+  | 'all'
+  | AdminNotificationType;
 
 export interface AdminNotification {
   id: string;
@@ -45,44 +51,82 @@ export interface AdminNotification {
   referenceId: string;
   title: string;
   message: string;
+  subtitle: string;
   date: Date | null;
   dateText: string;
   timestamp: number;
   targetRoute: string;
+  photoFingerprint: string;
+}
+
+interface ThumbnailRequest {
+  fingerprint: string;
+  controller: AbortController;
+  started: boolean;
+  url: string | null;
 }
 
 @Component({
   selector: 'app-notifications',
   standalone: true,
+
   imports: [
     RouterLink,
     MatIconModule
   ],
+
   templateUrl: './notifications.html',
   styleUrl: './notifications.css',
 })
 export class Notifications implements OnInit, OnDestroy {
 
   // ==========================================
-  // NOTIFICATION STATE
+  // NOTIFICATION STATES
   // ==========================================
 
   notifications: AdminNotification[] = [];
 
   isLoading = true;
-
   isAuthorized = false;
 
   errorMessage = '';
 
   pendingVerificationCount = 0;
-
   pendingReportCount = 0;
-
   pendingSupportCount = 0;
 
   // ==========================================
-  // REAL-TIME SOURCE DATA
+  // SEARCH AND FILTER TABS
+  // ==========================================
+
+  searchQuery = '';
+
+  selectedFilter: NotificationFilter = 'all';
+
+  readonly filterTabs: {
+    value: NotificationFilter;
+    label: string;
+  }[] = [
+    {
+      value: 'all',
+      label: 'All'
+    },
+    {
+      value: 'verification_request',
+      label: 'Verification Requests'
+    },
+    {
+      value: 'community_report',
+      label: 'Community Reports'
+    },
+    {
+      value: 'support_request',
+      label: 'Support Requests'
+    }
+  ];
+
+  // ==========================================
+  // REAL-TIME NOTIFICATION DATA
   // ==========================================
 
   private verificationNotifications:
@@ -95,9 +139,7 @@ export class Notifications implements OnInit, OnDestroy {
     AdminNotification[] = [];
 
   private verificationLoaded = false;
-
   private reportsLoaded = false;
-
   private supportLoaded = false;
 
   // ==========================================
@@ -120,51 +162,66 @@ export class Notifications implements OnInit, OnDestroy {
 
   private isDestroyed = false;
 
+  private activeAdminUid: string | null = null;
+
+  // ==========================================
+  // PROTECTED REPORT THUMBNAILS
+  // ==========================================
+
+  readonly thumbnailUrls =
+    signal<Record<string, string>>({});
+
+  private readonly thumbnailRequests =
+    new Map<string, ThumbnailRequest>();
+
+  private activeThumbnailLoads = 0;
+
+  private readonly maxConcurrentThumbnails = 3;
+
   constructor(
-    private readonly ngZone: NgZone
+    private readonly ngZone: NgZone,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   // ==========================================
-  // INITIALIZE ADMINISTRATOR NOTIFICATIONS
+  // COMPONENT INITIALIZATION
   // ==========================================
 
   ngOnInit(): void {
 
     this.unsubscribeAuth = onAuthStateChanged(
+
       auth,
 
-      (user) => {
+      user => {
         void this.initializeNotifications(user);
       },
 
-      (error) => {
+      error => {
 
         if (this.isDestroyed) {
           return;
         }
-
-        this.currentLoadId++;
-
-        this.stopFirestoreListeners();
 
         console.error(
           'Administrator authentication error:',
           error
         );
 
-        this.ngZone.run(() => {
+        this.currentLoadId++;
 
-          this.notifications = [];
+        this.activeAdminUid = null;
 
-          this.verificationNotifications = [];
-          this.reportNotifications = [];
-          this.supportNotifications = [];
+        this.stopFirestoreListeners();
 
-          this.pendingVerificationCount = 0;
-          this.pendingReportCount = 0;
-          this.pendingSupportCount = 0;
+        this.clearThumbnails();
+
+        this.updateUI(() => {
+
+          this.resetNotificationData();
 
           this.isLoading = false;
+
           this.isAuthorized = false;
 
           this.errorMessage =
@@ -173,7 +230,50 @@ export class Notifications implements OnInit, OnDestroy {
         });
 
       }
+
     );
+
+  }
+
+  // ==========================================
+  // UPDATE ANGULAR VIEW
+  // ==========================================
+
+  private updateUI(action: () => void): void {
+
+    if (this.isDestroyed) {
+      return;
+    }
+
+    this.ngZone.run(() => {
+
+      action();
+
+      this.cdr.markForCheck();
+
+    });
+
+  }
+
+  // ==========================================
+  // RESET NOTIFICATION DATA
+  // ==========================================
+
+  private resetNotificationData(): void {
+
+    this.notifications = [];
+
+    this.verificationNotifications = [];
+    this.reportNotifications = [];
+    this.supportNotifications = [];
+
+    this.verificationLoaded = false;
+    this.reportsLoaded = false;
+    this.supportLoaded = false;
+
+    this.pendingVerificationCount = 0;
+    this.pendingReportCount = 0;
+    this.pendingSupportCount = 0;
 
   }
 
@@ -185,39 +285,33 @@ export class Notifications implements OnInit, OnDestroy {
     user: User | null
   ): Promise<void> {
 
+    if (this.isDestroyed) {
+      return;
+    }
+
     const loadId = ++this.currentLoadId;
+
+    this.activeAdminUid = null;
 
     this.stopFirestoreListeners();
 
-    this.ngZone.run(() => {
+    this.clearThumbnails();
 
-      this.notifications = [];
+    this.updateUI(() => {
 
-      this.verificationNotifications = [];
-      this.reportNotifications = [];
-      this.supportNotifications = [];
-
-      this.verificationLoaded = false;
-      this.reportsLoaded = false;
-      this.supportLoaded = false;
-
-      this.pendingVerificationCount = 0;
-      this.pendingReportCount = 0;
-      this.pendingSupportCount = 0;
+      this.resetNotificationData();
 
       this.isLoading = true;
+
       this.isAuthorized = false;
+
       this.errorMessage = '';
 
     });
 
-    // ======================================
-    // CHECK FIREBASE AUTHENTICATION
-    // ======================================
-
     if (!user) {
 
-      this.ngZone.run(() => {
+      this.updateUI(() => {
 
         this.isLoading = false;
 
@@ -227,13 +321,10 @@ export class Notifications implements OnInit, OnDestroy {
       });
 
       return;
+
     }
 
     try {
-
-      // ======================================
-      // RETRIEVE ADMINISTRATOR PROFILE
-      // ======================================
 
       const adminRef = doc(
         db,
@@ -244,17 +335,17 @@ export class Notifications implements OnInit, OnDestroy {
       const adminSnapshot =
         await getDocFromServer(adminRef);
 
-      // Ignore outdated authentication requests.
       if (
         this.isDestroyed ||
-        loadId !== this.currentLoadId
+        loadId !== this.currentLoadId ||
+        auth.currentUser?.uid !== user.uid
       ) {
         return;
       }
 
       if (!adminSnapshot.exists()) {
 
-        this.ngZone.run(() => {
+        this.updateUI(() => {
 
           this.isLoading = false;
 
@@ -264,11 +355,8 @@ export class Notifications implements OnInit, OnDestroy {
         });
 
         return;
-      }
 
-      // ======================================
-      // VALIDATE ADMINISTRATOR ROLE
-      // ======================================
+      }
 
       const adminData = adminSnapshot.data();
 
@@ -278,7 +366,7 @@ export class Notifications implements OnInit, OnDestroy {
 
       if (!isValidAdministrator) {
 
-        this.ngZone.run(() => {
+        this.updateUI(() => {
 
           this.isLoading = false;
 
@@ -288,28 +376,25 @@ export class Notifications implements OnInit, OnDestroy {
         });
 
         return;
+
       }
 
-      // ======================================
-      // AUTHORIZE ADMINISTRATOR
-      // ======================================
+      this.activeAdminUid = user.uid;
 
-      this.ngZone.run(() => {
+      this.updateUI(() => {
 
         this.isAuthorized = true;
+
         this.errorMessage = '';
 
       });
 
-      // ======================================
-      // START REAL-TIME NOTIFICATIONS
-      // ======================================
+      // START REAL-TIME FIRESTORE LISTENERS
 
       this.listenToVerificationRequests(loadId);
 
       this.listenToCommunityReports(loadId);
 
-      // Step 106.1:
       this.listenToSupportRequests(loadId);
 
     } catch (error) {
@@ -321,16 +406,25 @@ export class Notifications implements OnInit, OnDestroy {
         return;
       }
 
+      this.currentLoadId++;
+
+      this.activeAdminUid = null;
+
       this.stopFirestoreListeners();
+
+      this.clearThumbnails();
 
       console.error(
         'Failed to initialize admin notifications:',
         error
       );
 
-      this.ngZone.run(() => {
+      this.updateUI(() => {
+
+        this.resetNotificationData();
 
         this.isLoading = false;
+
         this.isAuthorized = false;
 
         this.errorMessage =
@@ -343,6 +437,259 @@ export class Notifications implements OnInit, OnDestroy {
   }
 
   // ==========================================
+  // VALIDATE CURRENT SESSION
+  // ==========================================
+
+  private isCurrentLoad(
+    loadId: number
+  ): boolean {
+
+    return (
+      !this.isDestroyed &&
+      loadId === this.currentLoadId &&
+      this.activeAdminUid !== null &&
+      auth.currentUser?.uid === this.activeAdminUid
+    );
+
+  }
+
+  // ==========================================
+  // SEARCH AND FILTER FUNCTIONS
+  // ==========================================
+
+  get filteredNotifications(): AdminNotification[] {
+
+    const search =
+      this.searchQuery.trim().toLowerCase();
+
+    return this.notifications.filter(
+      notification => {
+
+        const matchesFilter =
+          this.selectedFilter === 'all' ||
+          notification.type === this.selectedFilter;
+
+        const searchableText = [
+
+          notification.title,
+
+          notification.message,
+
+          notification.subtitle,
+
+          notification.referenceId,
+
+          notification.dateText,
+
+          this.getNotificationTypeLabel(
+            notification.type
+          )
+
+        ].join(' ').toLowerCase();
+
+        const matchesSearch =
+          !search ||
+          searchableText.includes(search);
+
+        return matchesFilter && matchesSearch;
+
+      }
+    );
+
+  }
+
+  onSearchInput(event: Event): void {
+
+    const input =
+      event.target as HTMLInputElement;
+
+    this.searchQuery = input.value;
+
+  }
+
+  selectFilter(
+    filter: NotificationFilter
+  ): void {
+
+    this.selectedFilter = filter;
+
+  }
+
+  clearFilters(): void {
+
+    this.searchQuery = '';
+
+    this.selectedFilter = 'all';
+
+  }
+
+  // ==========================================
+  // NOTIFICATION TYPE LABELS
+  // ==========================================
+
+  getNotificationTypeLabel(
+    type: AdminNotificationType
+  ): string {
+
+    switch (type) {
+
+      case 'verification_request':
+        return 'Verification Request';
+
+      case 'community_report':
+        return 'Community Report';
+
+      case 'support_request':
+        return 'Support Request';
+
+    }
+
+  }
+
+  getNotificationIcon(
+    type: AdminNotificationType
+  ): string {
+
+    switch (type) {
+
+      case 'verification_request':
+        return 'verified_user';
+
+      case 'community_report':
+        return 'assignment';
+
+      case 'support_request':
+        return 'support_agent';
+
+    }
+
+  }
+
+  // ==========================================
+  // DIRECT NOTIFICATION NAVIGATION
+  // ==========================================
+
+  getNotificationRoute(
+    notification: AdminNotification
+  ): string[] {
+
+    switch (notification.type) {
+
+      case 'verification_request':
+
+        return [
+          '/admin/user-details',
+          notification.referenceId
+        ];
+
+      case 'community_report':
+
+        return [
+          '/admin/reports'
+        ];
+
+      case 'support_request':
+
+        return [
+          '/admin/support-requests'
+        ];
+
+    }
+
+  }
+
+  getNotificationQueryParams(
+    notification: AdminNotification
+  ): Record<string, string> {
+
+    switch (notification.type) {
+
+      case 'community_report':
+
+        return {
+          reportId: notification.referenceId
+        };
+
+      case 'support_request':
+
+        return {
+          requestId: notification.referenceId
+        };
+
+      default:
+
+        return {};
+
+    }
+
+  }
+
+  // ==========================================
+  // FORMAT DATES
+  // ==========================================
+
+  private readDate(value: unknown): Date | null {
+
+    return value instanceof Timestamp
+      ? value.toDate()
+      : null;
+
+  }
+
+  private formatDate(date: Date | null): string {
+
+    if (!date) {
+      return 'Date unavailable';
+    }
+
+    const dateText = date.toLocaleDateString(
+      'en-US',
+      {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      }
+    );
+
+    const timeText = date.toLocaleTimeString(
+      'en-US',
+      {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }
+    );
+
+    return `${dateText} | ${timeText}`;
+
+  }
+
+  // ==========================================
+  // CREATE NOTIFICATION OBJECT
+  // ==========================================
+
+  private createNotification(
+    notification: Omit<
+      AdminNotification,
+      'dateText' | 'timestamp'
+    >
+  ): AdminNotification {
+
+    return {
+
+      ...notification,
+
+      dateText:
+        this.formatDate(notification.date),
+
+      timestamp:
+        notification.date?.getTime() ?? 0
+
+    };
+
+  }
+
+  // ==========================================
   // LISTEN FOR VERIFICATION REQUESTS
   // ==========================================
 
@@ -351,87 +698,74 @@ export class Notifications implements OnInit, OnDestroy {
   ): void {
 
     const verificationQuery = query(
+
       collection(db, 'verificationRequests'),
+
       where('status', '==', 'pending')
+
     );
 
     this.unsubscribeVerifications = onSnapshot(
 
       verificationQuery,
 
-      (snapshot) => {
+      snapshot => {
 
-        if (
-          this.isDestroyed ||
-          loadId !== this.currentLoadId
-        ) {
+        if (!this.isCurrentLoad(loadId)) {
           return;
         }
 
         const notifications:
           AdminNotification[] = [];
 
-        snapshot.forEach((requestSnapshot) => {
+        snapshot.forEach(requestSnapshot => {
 
           const data = requestSnapshot.data();
 
-          if (data['status'] !== 'pending') {
+          if (
+            data['status'] !== 'pending' ||
+            data['uid'] !== requestSnapshot.id
+          ) {
             return;
           }
 
-          if (data['uid'] !== requestSnapshot.id) {
-            return;
-          }
+          const date =
+            this.readDate(data['submittedAt']);
 
-          // ==================================
-          // VERIFICATION SUBMISSION DATE
-          // ==================================
+          notifications.push(
+            this.createNotification({
 
-          const submittedAt =
-            data['submittedAt'] instanceof Timestamp
-              ? data['submittedAt'] as Timestamp
-              : null;
+              id: `verification-${requestSnapshot.id}`,
 
-          const date = submittedAt
-            ? submittedAt.toDate()
-            : null;
+              type: 'verification_request',
 
-          // ==================================
-          // CREATE ADMIN NOTIFICATION
-          // ==================================
+              referenceId: requestSnapshot.id,
 
-          notifications.push({
+              title:
+                'New Resident Verification Request',
 
-            id: `verification-${requestSnapshot.id}`,
+              message:
+                'A resident has submitted an account verification request awaiting administrator review.',
 
-            type: 'verification_request',
+              subtitle:
+                'Resident account verification',
 
-            referenceId: requestSnapshot.id,
+              date,
 
-            title: 'New Resident Verification Request',
+              targetRoute:
+                '/admin/verification-requests',
 
-            message:
-              'A resident has submitted an account verification request awaiting administrator review.',
+              photoFingerprint: ''
 
-            date,
-
-            dateText: date
-              ? date.toLocaleString()
-              : 'Date unavailable',
-
-            timestamp: date
-              ? date.getTime()
-              : 0,
-
-            targetRoute: '/admin/verification-requests'
-
-          });
+            })
+          );
 
         });
 
-        this.ngZone.run(() => {
+        this.updateUI(() => {
 
-          this.verificationNotifications = notifications;
+          this.verificationNotifications =
+            notifications;
 
           this.verificationLoaded = true;
 
@@ -441,8 +775,13 @@ export class Notifications implements OnInit, OnDestroy {
 
       },
 
-      (error) => {
-        this.handleListenerError(error, loadId);
+      error => {
+
+        this.handleListenerError(
+          error,
+          loadId
+        );
+
       }
 
     );
@@ -458,27 +797,27 @@ export class Notifications implements OnInit, OnDestroy {
   ): void {
 
     const reportsQuery = query(
+
       collection(db, 'reports'),
+
       where('status', '==', 'pending')
+
     );
 
     this.unsubscribeReports = onSnapshot(
 
       reportsQuery,
 
-      (snapshot) => {
+      snapshot => {
 
-        if (
-          this.isDestroyed ||
-          loadId !== this.currentLoadId
-        ) {
+        if (!this.isCurrentLoad(loadId)) {
           return;
         }
 
         const notifications:
           AdminNotification[] = [];
 
-        snapshot.forEach((reportSnapshot) => {
+        snapshot.forEach(reportSnapshot => {
 
           const data = reportSnapshot.data();
 
@@ -486,76 +825,62 @@ export class Notifications implements OnInit, OnDestroy {
             return;
           }
 
-          // ==================================
-          // PROBLEM TYPE
-          // ==================================
-
           const problemType =
             this.formatProblemType(
               data['problemType']
             );
 
-          // ==================================
-          // REPORT SUBMISSION DATE
-          // ==================================
-
-          const createdAt =
-            data['createdAt'] instanceof Timestamp
-              ? data['createdAt'] as Timestamp
-              : null;
-
-          const date = createdAt
-            ? createdAt.toDate()
-            : null;
-
-          // ==================================
-          // REPORT LOCATION
-          // ==================================
+          const description =
+            typeof data['description'] === 'string'
+              ? data['description'].trim()
+              : '';
 
           const location =
             typeof data['locationDescription'] === 'string'
-              ? data['locationDescription']
+              ? data['locationDescription'].trim()
               : '';
 
+          const date =
+            this.readDate(data['createdAt']);
+
           const message = location
+
             ? `A ${problemType.toLowerCase()} report was submitted at ${location}.`
+
             : `A new ${problemType.toLowerCase()} report is pending review.`;
 
-          // ==================================
-          // CREATE ADMIN NOTIFICATION
-          // ==================================
+          notifications.push(
+            this.createNotification({
 
-          notifications.push({
+              id: `report-${reportSnapshot.id}`,
 
-            id: `report-${reportSnapshot.id}`,
+              type: 'community_report',
 
-            type: 'community_report',
+              referenceId: reportSnapshot.id,
 
-            referenceId: reportSnapshot.id,
+              title: description || problemType,
 
-            title: 'New Community Report',
+              message,
 
-            message,
+              subtitle:
+                location || 'Location unavailable',
 
-            date,
+              date,
 
-            dateText: date
-              ? date.toLocaleString()
-              : 'Date unavailable',
+              targetRoute: '/admin/reports',
 
-            timestamp: date
-              ? date.getTime()
-              : 0,
+              photoFingerprint:
+                this.getPhotoFingerprint(data)
 
-            targetRoute: '/admin/reports'
-
-          });
+            })
+          );
 
         });
 
-        this.ngZone.run(() => {
+        this.updateUI(() => {
 
-          this.reportNotifications = notifications;
+          this.reportNotifications =
+            notifications;
 
           this.reportsLoaded = true;
 
@@ -565,8 +890,13 @@ export class Notifications implements OnInit, OnDestroy {
 
       },
 
-      (error) => {
-        this.handleListenerError(error, loadId);
+      error => {
+
+        this.handleListenerError(
+          error,
+          loadId
+        );
+
       }
 
     );
@@ -574,38 +904,35 @@ export class Notifications implements OnInit, OnDestroy {
   }
 
   // ==========================================
-  // STEP 106.1 - LISTEN FOR SUPPORT REQUESTS
+  // LISTEN FOR SUPPORT REQUESTS
   // ==========================================
 
   private listenToSupportRequests(
     loadId: number
   ): void {
 
-    // Only new/open support requests appear
-    // in administrator pending notifications.
-
     const supportQuery = query(
+
       collection(db, 'supportRequests'),
+
       where('status', '==', 'open')
+
     );
 
     this.unsubscribeSupport = onSnapshot(
 
       supportQuery,
 
-      (snapshot) => {
+      snapshot => {
 
-        if (
-          this.isDestroyed ||
-          loadId !== this.currentLoadId
-        ) {
+        if (!this.isCurrentLoad(loadId)) {
           return;
         }
 
         const notifications:
           AdminNotification[] = [];
 
-        snapshot.forEach((supportSnapshot) => {
+        snapshot.forEach(supportSnapshot => {
 
           const data = supportSnapshot.data();
 
@@ -613,65 +940,51 @@ export class Notifications implements OnInit, OnDestroy {
             return;
           }
 
-          // ==================================
-          // SUPPORT REQUEST SUBMISSION DATE
-          // ==================================
-
-          const createdAt =
-            data['createdAt'] instanceof Timestamp
-              ? data['createdAt'] as Timestamp
-              : null;
-
-          const date = createdAt
-            ? createdAt.toDate()
-            : null;
-
-          // ==================================
-          // SUPPORT REQUEST SUBJECT
-          // ==================================
-
           const subject =
             typeof data['subject'] === 'string'
               ? data['subject'].trim()
               : '';
 
-          // ==================================
-          // CREATE SUPPORT NOTIFICATION
-          // ==================================
+          const date =
+            this.readDate(data['createdAt']);
 
-          notifications.push({
+          notifications.push(
+            this.createNotification({
 
-            id: `support-${supportSnapshot.id}`,
+              id: `support-${supportSnapshot.id}`,
 
-            type: 'support_request',
+              type: 'support_request',
 
-            referenceId: supportSnapshot.id,
+              referenceId: supportSnapshot.id,
 
-            title: 'New Support Request',
+              title:
+                subject || 'New Support Request',
 
-            message: subject
-              ? `A resident submitted a support request: ${subject}`
-              : 'A resident submitted a support request awaiting review.',
+              message: subject
 
-            date,
+                ? `A resident submitted a support request: ${subject}`
 
-            dateText: date
-              ? date.toLocaleString()
-              : 'Date unavailable',
+                : 'A resident submitted a support request awaiting review.',
 
-            timestamp: date
-              ? date.getTime()
-              : 0,
+              subtitle:
+                'Open resident support request',
 
-            targetRoute: '/admin/support-requests'
+              date,
 
-          });
+              targetRoute:
+                '/admin/support-requests',
+
+              photoFingerprint: ''
+
+            })
+          );
 
         });
 
-        this.ngZone.run(() => {
+        this.updateUI(() => {
 
-          this.supportNotifications = notifications;
+          this.supportNotifications =
+            notifications;
 
           this.supportLoaded = true;
 
@@ -681,8 +994,13 @@ export class Notifications implements OnInit, OnDestroy {
 
       },
 
-      (error) => {
-        this.handleListenerError(error, loadId);
+      error => {
+
+        this.handleListenerError(
+          error,
+          loadId
+        );
+
       }
 
     );
@@ -690,7 +1008,7 @@ export class Notifications implements OnInit, OnDestroy {
   }
 
   // ==========================================
-  // FORMAT COMMUNITY REPORT TYPE
+  // FORMAT REPORT PROBLEM TYPE
   // ==========================================
 
   private formatProblemType(
@@ -708,15 +1026,22 @@ export class Notifications implements OnInit, OnDestroy {
       case 'damaged_drainage':
         return 'Damaged Drainage';
 
+      case 'overflowing_water':
+        return 'Overflowing Water';
+
+      case 'others':
+      case 'other':
+        return 'Others';
+
       default:
-        return 'Community';
+        return 'Community Report';
 
     }
 
   }
 
   // ==========================================
-  // COMBINE ALL THREE NOTIFICATION SOURCES
+  // COMBINE NOTIFICATION SOURCES
   // ==========================================
 
   private updateNotificationList(): void {
@@ -739,12 +1064,10 @@ export class Notifications implements OnInit, OnDestroy {
 
     ];
 
-    // Show newest items first.
     combinedNotifications.sort(
       (a, b) => b.timestamp - a.timestamp
     );
 
-    // Update each notification count.
     this.pendingVerificationCount =
       this.verificationNotifications.length;
 
@@ -760,10 +1083,409 @@ export class Notifications implements OnInit, OnDestroy {
 
     this.errorMessage = '';
 
+    this.syncThumbnails();
+
   }
 
   // ==========================================
-  // FIRESTORE LISTENER ERROR HANDLING
+  // VALIDATE PROTECTED REPORT PHOTO REFERENCES
+  // ==========================================
+
+  private getPhotoFingerprint(
+    data: Record<string, unknown>
+  ): string {
+
+    const photos = data['reportPhotos'];
+
+    if (
+      !Array.isArray(photos) ||
+      photos.length < 1 ||
+      photos.length > 3
+    ) {
+      return '';
+    }
+
+    const validPhotos = photos.every(photo => {
+
+      if (
+        !photo ||
+        typeof photo !== 'object'
+      ) {
+        return false;
+      }
+
+      return (
+        typeof photo['publicId'] === 'string' &&
+        photo['publicId'].length > 0 &&
+        ['jpg', 'jpeg', 'png'].includes(
+          String(photo['format'])
+        ) &&
+        photo['deliveryType'] === 'authenticated'
+      );
+
+    });
+
+    if (!validPhotos) {
+      return '';
+    }
+
+    return JSON.stringify(
+      photos.map(photo => [
+        photo['publicId'],
+        photo['format'],
+        photo['deliveryType']
+      ])
+    );
+
+  }
+
+  // ==========================================
+  // SYNCHRONIZE REPORT THUMBNAILS
+  // ==========================================
+
+  private syncThumbnails(): void {
+
+    if (
+      this.isDestroyed ||
+      !this.isAuthorized ||
+      !this.activeAdminUid
+    ) {
+      return;
+    }
+
+    const desired = new Map(
+
+      this.notifications
+
+        .filter(notification =>
+
+          notification.type === 'community_report' &&
+
+          notification.photoFingerprint !== ''
+
+        )
+
+        .map(notification => [
+
+          notification.referenceId,
+
+          notification
+
+        ])
+
+    );
+
+    // Remove thumbnails for outdated reports.
+
+    for (
+      const [id, request] of this.thumbnailRequests
+    ) {
+
+      const notification = desired.get(id);
+
+      if (
+        !notification ||
+        notification.photoFingerprint !== request.fingerprint
+      ) {
+
+        this.releaseThumbnail(id);
+
+      }
+
+    }
+
+    // Queue protected photos.
+
+    for (const notification of desired.values()) {
+
+      const reportId =
+        notification.referenceId;
+
+      if (this.thumbnailRequests.has(reportId)) {
+        continue;
+      }
+
+      this.thumbnailRequests.set(reportId, {
+
+        fingerprint:
+          notification.photoFingerprint,
+
+        controller: new AbortController(),
+
+        started: false,
+
+        url: null
+
+      });
+
+    }
+
+    this.processThumbnailQueue();
+
+  }
+
+  // ==========================================
+  // LIMIT CONCURRENT PHOTO REQUESTS
+  // ==========================================
+
+  private processThumbnailQueue(): void {
+
+    if (
+      this.isDestroyed ||
+      !this.activeAdminUid ||
+      auth.currentUser?.uid !== this.activeAdminUid
+    ) {
+      return;
+    }
+
+    for (
+      const [reportId, request] of this.thumbnailRequests
+    ) {
+
+      if (
+        this.activeThumbnailLoads >=
+        this.maxConcurrentThumbnails
+      ) {
+        break;
+      }
+
+      if (request.started) {
+        continue;
+      }
+
+      request.started = true;
+
+      this.activeThumbnailLoads++;
+
+      void this.loadThumbnail(
+        reportId,
+        request
+      ).finally(() => {
+
+        this.activeThumbnailLoads--;
+
+        this.processThumbnailQueue();
+
+      });
+
+    }
+
+  }
+
+  // ==========================================
+  // LOAD PROTECTED REPORT PHOTO
+  // ==========================================
+
+  private async loadThumbnail(
+    reportId: string,
+    request: ThumbnailRequest
+  ): Promise<void> {
+
+    try {
+
+      const admin = auth.currentUser;
+
+      if (
+        !admin ||
+        admin.uid !== this.activeAdminUid
+      ) {
+        return;
+      }
+
+      const token = await admin.getIdToken();
+
+      if (
+        this.isDestroyed ||
+        request.controller.signal.aborted ||
+        auth.currentUser?.uid !== admin.uid ||
+        this.activeAdminUid !== admin.uid
+      ) {
+        return;
+      }
+
+      const endpoint = buildBackendApiUrl(
+
+        '/api/reports/' +
+
+        encodeURIComponent(reportId) +
+
+        '/photos/0'
+
+      );
+
+      const response = await fetch(endpoint, {
+
+        method: 'GET',
+
+        headers: {
+
+          Authorization: `Bearer ${token}`
+
+        },
+
+        cache: 'no-store',
+
+        signal: request.controller.signal
+
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const contentType = response.headers
+
+        .get('content-type')
+
+        ?.split(';')[0]
+
+        .trim()
+
+        .toLowerCase();
+
+      if (
+        contentType !== 'image/jpeg' &&
+        contentType !== 'image/png'
+      ) {
+        return;
+      }
+
+      const blob = await response.blob();
+
+      if (
+        blob.size === 0 ||
+        blob.size > 5 * 1024 * 1024 ||
+        this.isDestroyed ||
+        request.controller.signal.aborted ||
+        auth.currentUser?.uid !== admin.uid ||
+        this.activeAdminUid !== admin.uid ||
+        this.thumbnailRequests.get(reportId) !== request
+      ) {
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+
+      request.url = url;
+
+      this.thumbnailUrls.update(previous => ({
+
+        ...previous,
+
+        [reportId]: url
+
+      }));
+
+    } catch (error) {
+
+      if (
+        !request.controller.signal.aborted &&
+        !this.isDestroyed
+      ) {
+
+        console.warn(
+          'Unable to load notification thumbnail:',
+          error
+        );
+
+      }
+
+    }
+
+  }
+
+  // ==========================================
+  // RELEASE PROTECTED THUMBNAILS
+  // ==========================================
+
+  private releaseThumbnail(
+    reportId: string
+  ): void {
+
+    const request =
+      this.thumbnailRequests.get(reportId);
+
+    if (request) {
+
+      request.controller.abort();
+
+      if (request.url) {
+
+        URL.revokeObjectURL(request.url);
+
+      }
+
+      this.thumbnailRequests.delete(reportId);
+
+    }
+
+    this.thumbnailUrls.update(previous => {
+
+      const updated = {
+        ...previous
+      };
+
+      delete updated[reportId];
+
+      return updated;
+
+    });
+
+  }
+
+  onThumbnailError(
+    reportId: string
+  ): void {
+
+    const request =
+      this.thumbnailRequests.get(reportId);
+
+    if (request?.url) {
+
+      URL.revokeObjectURL(request.url);
+
+      request.url = null;
+
+    }
+
+    this.thumbnailUrls.update(previous => {
+
+      const updated = {
+        ...previous
+      };
+
+      delete updated[reportId];
+
+      return updated;
+
+    });
+
+  }
+
+  private clearThumbnails(): void {
+
+    for (
+      const request of this.thumbnailRequests.values()
+    ) {
+
+      request.controller.abort();
+
+      if (request.url) {
+
+        URL.revokeObjectURL(request.url);
+
+      }
+
+    }
+
+    this.thumbnailRequests.clear();
+
+    this.thumbnailUrls.set({});
+
+  }
+
+  // ==========================================
+  // FIRESTORE ERROR HANDLING
   // ==========================================
 
   private handleListenerError(
@@ -771,10 +1493,7 @@ export class Notifications implements OnInit, OnDestroy {
     loadId: number
   ): void {
 
-    if (
-      this.isDestroyed ||
-      loadId !== this.currentLoadId
-    ) {
+    if (!this.isCurrentLoad(loadId)) {
       return;
     }
 
@@ -783,26 +1502,17 @@ export class Notifications implements OnInit, OnDestroy {
       error
     );
 
-    // Invalidate callbacks from all previous listeners.
     this.currentLoadId++;
+
+    this.activeAdminUid = null;
 
     this.stopFirestoreListeners();
 
-    this.ngZone.run(() => {
+    this.clearThumbnails();
 
-      this.notifications = [];
+    this.updateUI(() => {
 
-      this.verificationNotifications = [];
-      this.reportNotifications = [];
-      this.supportNotifications = [];
-
-      this.verificationLoaded = false;
-      this.reportsLoaded = false;
-      this.supportLoaded = false;
-
-      this.pendingVerificationCount = 0;
-      this.pendingReportCount = 0;
-      this.pendingSupportCount = 0;
+      this.resetNotificationData();
 
       this.isLoading = false;
 
@@ -814,7 +1524,7 @@ export class Notifications implements OnInit, OnDestroy {
   }
 
   // ==========================================
-  // REFRESH ADMINISTRATOR NOTIFICATIONS
+  // REFRESH NOTIFICATIONS
   // ==========================================
 
   refreshNotifications(): void {
@@ -836,18 +1546,21 @@ export class Notifications implements OnInit, OnDestroy {
   private stopFirestoreListeners(): void {
 
     this.unsubscribeVerifications?.();
+
     this.unsubscribeVerifications = null;
 
     this.unsubscribeReports?.();
+
     this.unsubscribeReports = null;
 
     this.unsubscribeSupport?.();
+
     this.unsubscribeSupport = null;
 
   }
 
   // ==========================================
-  // CLEAN UP COMPONENT LISTENERS
+  // COMPONENT CLEANUP
   // ==========================================
 
   ngOnDestroy(): void {
@@ -856,9 +1569,14 @@ export class Notifications implements OnInit, OnDestroy {
 
     this.currentLoadId++;
 
+    this.activeAdminUid = null;
+
     this.stopFirestoreListeners();
 
+    this.clearThumbnails();
+
     this.unsubscribeAuth?.();
+
     this.unsubscribeAuth = null;
 
   }

@@ -1,335 +1,414 @@
 
-<!-- ====================================== -->
-<!-- ADMINISTRATOR NOTIFICATIONS -->
-<!-- ====================================== -->
+<div class="notifications-page">
 
-<section class="admin-notifications-page">
+  <section class="notifications-main">
 
-  <h2>Administrator Notifications</h2>
+    <!-- =====================================
+         BACK TO HOME
+    ====================================== -->
 
-  <p>
-    View pending resident verification requests,
-    newly submitted community reports, and
-    open resident support requests.
-  </p>
+    <a
+      routerLink="/admin/dashboard"
+      class="back-link"
+    >
 
-  <!-- ==================================== -->
-  <!-- DASHBOARD NAVIGATION -->
-  <!-- ==================================== -->
+      <mat-icon aria-hidden="true">
+        arrow_back_ios
+      </mat-icon>
 
-  <p>
-    <a routerLink="/admin/dashboard">
-      Back to Dashboard
+      <span>Back to Home</span>
+
     </a>
-  </p>
 
-  <hr>
+    <!-- =====================================
+         PAGE HEADING
+    ====================================== -->
 
-  <!-- ==================================== -->
-  <!-- LOADING STATE -->
-  <!-- ==================================== -->
+    <div class="notifications-heading">
 
-  @if (isLoading) {
+      <h1>My Notifications</h1>
 
-    <div class="notifications-loading">
-
-      <p role="status">
-        Loading administrator notifications...
+      <p>
+        View pending resident verification requests,
+        community reports, and support requests.
       </p>
 
     </div>
 
-  }
+    <!-- =====================================
+         LOADING STATE
+    ====================================== -->
 
-  <!-- ==================================== -->
-  <!-- UNAUTHORIZED STATE -->
-  <!-- ==================================== -->
+    @if (isLoading) {
 
-  @else if (!isAuthorized) {
+      <div class="notifications-state">
 
-    <div class="notifications-unauthorized">
+        <mat-icon
+          class="state-icon"
+          aria-hidden="true"
+        >
+          hourglass_empty
+        </mat-icon>
 
-      <p role="alert">
-        {{ errorMessage || 'Administrator access is required.' }}
-      </p>
-
-    </div>
-
-  }
-
-  <!-- ==================================== -->
-  <!-- ERROR STATE -->
-  <!-- ==================================== -->
-
-  @else if (errorMessage) {
-
-    <div class="notifications-error">
-
-      <p role="alert">
-        {{ errorMessage }}
-      </p>
-
-      <button
-        type="button"
-        (click)="refreshNotifications()"
-      >
-        Try Again
-      </button>
-
-    </div>
-
-  }
-
-  <!-- ==================================== -->
-  <!-- ADMINISTRATOR NOTIFICATION CONTENT -->
-  <!-- ==================================== -->
-
-  @else {
-
-    <div class="notifications-content">
-
-      <!-- ================================== -->
-      <!-- NOTIFICATION SUMMARY -->
-      <!-- ================================== -->
-
-      <div class="notifications-summary">
-
-        <h3>Notification Summary</h3>
-
-        <p>
-          <strong>Total Pending Notifications:</strong>
-          {{ notifications.length }}
-        </p>
-
-        <p>
-          <strong>Pending Verification Requests:</strong>
-          {{ pendingVerificationCount }}
-        </p>
-
-        <p>
-          <strong>Pending Community Reports:</strong>
-          {{ pendingReportCount }}
-        </p>
-
-        <!-- STEP 106.1 - SUPPORT REQUEST COUNT -->
-
-        <p>
-          <strong>Open Support Requests:</strong>
-          {{ pendingSupportCount }}
+        <p role="status">
+          Loading administrator notifications...
         </p>
 
       </div>
 
-      <!-- ================================== -->
-      <!-- REFRESH NOTIFICATIONS -->
-      <!-- ================================== -->
+    }
 
-      <div class="notifications-actions">
+    <!-- =====================================
+         UNAUTHORIZED STATE
+    ====================================== -->
+
+    @else if (!isAuthorized) {
+
+      <div class="notifications-state">
+
+        <mat-icon
+          class="state-icon error-icon"
+          aria-hidden="true"
+        >
+          error_outline
+        </mat-icon>
+
+        <p
+          class="state-error"
+          role="alert"
+        >
+
+          {{
+            errorMessage ||
+            'Administrator access is required.'
+          }}
+
+        </p>
+
+      </div>
+
+    }
+
+    <!-- =====================================
+         ERROR STATE
+    ====================================== -->
+
+    @else if (errorMessage) {
+
+      <div class="notifications-state">
+
+        <mat-icon
+          class="state-icon error-icon"
+          aria-hidden="true"
+        >
+          error_outline
+        </mat-icon>
+
+        <p
+          class="state-error"
+          role="alert"
+        >
+          {{ errorMessage }}
+        </p>
 
         <button
           type="button"
+          class="state-action-button"
           (click)="refreshNotifications()"
         >
-          Refresh Notifications
+
+          Try Again
+
         </button>
 
       </div>
 
-      <hr>
+    }
 
-      <!-- ================================== -->
-      <!-- EMPTY NOTIFICATIONS STATE -->
-      <!-- ================================== -->
+    <!-- =====================================
+         NOTIFICATIONS CONTENT
+    ====================================== -->
 
-      @if (notifications.length === 0) {
+    @else {
 
-        <div class="notifications-empty">
+      <div class="notifications-content">
 
-          <h3>No Pending Notifications</h3>
+        <!-- =================================
+             SEARCH BAR
+        ================================== -->
 
-          <p>
-            There are currently no pending
-            resident verification requests,
-            pending community reports, or
-            open support requests.
-          </p>
+        <div class="notifications-search-row">
 
-          <p>
-            New pending items will appear here
-            automatically when they are submitted.
-          </p>
+          <div class="search-box">
+
+            <mat-icon aria-hidden="true">
+              search
+            </mat-icon>
+
+            <input
+              type="search"
+              placeholder="Search for notification"
+              aria-label="Search for notification"
+              autocomplete="off"
+              [value]="searchQuery"
+              (input)="onSearchInput($event)"
+            >
+
+          </div>
+
+          <button
+            type="button"
+            class="refresh-button"
+            aria-label="Refresh notifications"
+            title="Refresh notifications"
+            (click)="refreshNotifications()"
+          >
+
+            <mat-icon aria-hidden="true">
+              refresh
+            </mat-icon>
+
+          </button>
 
         </div>
 
-      } @else {
+        <!-- =================================
+             NOTIFICATION FILTER TABS
+        ================================== -->
 
-        <!-- ================================== -->
-        <!-- NOTIFICATIONS LIST -->
-        <!-- ================================== -->
-
-        <div class="notifications-list">
-
-          <h3>Pending Notifications</h3>
+        <div
+          class="notification-tabs"
+          role="group"
+          aria-label="Filter notifications"
+        >
 
           @for (
-            notification of notifications;
-            track notification.id
+            tab of filterTabs;
+            track tab.value
           ) {
 
-            <article
-              class="notification-item"
-              [class.verification-notification]="
-                notification.type === 'verification_request'
+            <button
+              type="button"
+              class="notification-tab"
+
+              [class.active]="
+                selectedFilter === tab.value
               "
-              [class.report-notification]="
-                notification.type === 'community_report'
+
+              [attr.aria-pressed]="
+                selectedFilter === tab.value
               "
-              [class.support-notification]="
-                notification.type === 'support_request'
-              "
+
+              (click)="selectFilter(tab.value)"
             >
 
-              <!-- NOTIFICATION TITLE -->
+              {{ tab.label }}
 
-              <div class="notification-title">
-
-                <h4>
-                  {{ notification.title }}
-                </h4>
-
-              </div>
-
-              <!-- NOTIFICATION TYPE -->
-
-              <div class="notification-type">
-
-                <p>
-                  <strong>Type:</strong>
-
-                  @if (
-                    notification.type === 'verification_request'
-                  ) {
-
-                    Resident Verification Request
-
-                  } @else if (
-                    notification.type === 'community_report'
-                  ) {
-
-                    Community Report
-
-                  } @else if (
-                    notification.type === 'support_request'
-                  ) {
-
-                    <mat-icon aria-hidden="true">
-                      support_agent
-                    </mat-icon>
-
-                    Resident Support Request
-
-                  }
-
-                </p>
-
-              </div>
-
-              <!-- NOTIFICATION MESSAGE -->
-
-              <div class="notification-message">
-
-                <p>
-                  {{ notification.message }}
-                </p>
-
-              </div>
-
-              <!-- NOTIFICATION DATE -->
-
-              <div class="notification-date">
-
-                <p>
-                  <strong>Submitted:</strong>
-                  {{ notification.dateText }}
-                </p>
-
-              </div>
-
-              <!-- REFERENCE IDENTIFIER -->
-
-              <div class="notification-reference">
-
-                <p>
-                  <strong>Reference ID:</strong>
-                  {{ notification.referenceId }}
-                </p>
-
-              </div>
-
-              <!-- ================================== -->
-              <!-- DIRECT NOTIFICATION NAVIGATION -->
-              <!-- ================================== -->
-
-              <div class="notification-actions">
-
-                @if (
-                  notification.type === 'verification_request'
-                ) {
-
-                  <a
-                    [routerLink]="[
-                      '/admin/user-details',
-                      notification.referenceId
-                    ]"
-                  >
-                    View Resident Details
-                  </a>
-
-                } @else if (
-                  notification.type === 'community_report'
-                ) {
-
-                  <a
-                    routerLink="/admin/reports"
-                    [queryParams]="{
-                      reportId: notification.referenceId
-                    }"
-                  >
-                    View Community Report
-                  </a>
-
-                } @else if (
-                  notification.type === 'support_request'
-                ) {
-
-                  <!-- STEP 106.1 - SUPPORT INBOX NAVIGATION -->
-
-                  <a routerLink="/admin/support-requests">
-
-                    <mat-icon aria-hidden="true">
-                      support_agent
-                    </mat-icon>
-
-                    Manage Support Request
-
-                  </a>
-
-                }
-
-              </div>
-
-              <hr>
-
-            </article>
+            </button>
 
           }
 
         </div>
 
-      }
+        <!-- =================================
+             EMPTY NOTIFICATIONS STATE
+        ================================== -->
 
-    </div>
+        @if (notifications.length === 0) {
 
-  }
+          <div
+            class="notifications-state notifications-empty"
+          >
 
-</section>
+            <p role="status">
+              No notifications received.
+            </p>
+
+          </div>
+
+        }
+
+        <!-- =================================
+             NO SEARCH RESULTS
+        ================================== -->
+
+        @else if (filteredNotifications.length === 0) {
+
+          <div
+            class="notifications-state notifications-empty"
+          >
+
+            <p role="status">
+              No matching notifications found.
+            </p>
+
+            <button
+              type="button"
+              class="clear-filter-button"
+              (click)="clearFilters()"
+            >
+
+              Clear Filters
+
+            </button>
+
+          </div>
+
+        }
+
+        <!-- =================================
+             NOTIFICATIONS LIST
+        ================================== -->
+
+        @else {
+
+          <div
+            class="notifications-list"
+            aria-live="polite"
+          >
+
+            @for (
+              notification of filteredNotifications;
+              track notification.id
+            ) {
+
+              <!-- ===========================
+                   CLICKABLE NOTIFICATION CARD
+              ============================ -->
+
+              <a
+                class="notification-card"
+
+                [routerLink]="
+                  getNotificationRoute(notification)
+                "
+
+                [queryParams]="
+                  getNotificationQueryParams(notification)
+                "
+
+                [attr.aria-label]="
+                  getNotificationTypeLabel(notification.type)
+                  + ': ' + notification.title
+                "
+
+                [attr.title]="notification.message"
+              >
+
+                <!-- =========================
+                     NOTIFICATION THUMBNAIL
+                ========================== -->
+
+                <div
+                  class="notification-thumbnail"
+
+                  [class.verification-thumbnail]="
+                    notification.type ===
+                    'verification_request'
+                  "
+
+                  [class.support-thumbnail]="
+                    notification.type ===
+                    'support_request'
+                  "
+                >
+
+                  <!-- REAL PROTECTED REPORT PHOTO -->
+
+                  @if (
+                    notification.type === 'community_report' &&
+                    thumbnailUrls()[notification.referenceId];
+                    as photoUrl
+                  ) {
+
+                    <img
+                      [src]="photoUrl"
+                      alt="Submitted community report photo"
+                      loading="lazy"
+                      decoding="async"
+                      (error)="
+                        onThumbnailError(
+                          notification.referenceId
+                        )
+                      "
+                    >
+
+                  }
+
+                  <!-- CATEGORY ICON FALLBACK -->
+
+                  @else {
+
+                    <mat-icon aria-hidden="true">
+
+                      {{
+                        getNotificationIcon(
+                          notification.type
+                        )
+                      }}
+
+                    </mat-icon>
+
+                  }
+
+                </div>
+
+                <!-- =========================
+                     NOTIFICATION INFORMATION
+                ========================== -->
+
+                <div class="notification-information">
+
+                  <h3
+                    class="notification-title"
+                    [attr.title]="notification.title"
+                  >
+
+                    {{ notification.title }}
+
+                  </h3>
+
+                  <p class="notification-subtitle">
+
+                    {{ notification.subtitle }}
+
+                  </p>
+
+                  <p class="notification-date">
+
+                    {{ notification.dateText }}
+
+                  </p>
+
+                </div>
+
+                <!-- =========================
+                     NAVIGATION ARROW
+                ========================== -->
+
+                <div
+                  class="notification-arrow"
+                  aria-hidden="true"
+                >
+
+                  <mat-icon>
+                    chevron_right
+                  </mat-icon>
+
+                </div>
+
+              </a>
+
+            }
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+</div>

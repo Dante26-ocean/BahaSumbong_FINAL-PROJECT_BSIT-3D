@@ -370,14 +370,10 @@ app.use(
   profilePhotoUploadRoutes(verifyFirebaseToken)
 );
 
-// =========================================
-// NEW: PROTECTED PROFILE PHOTO VIEWER
-// =========================================
 
-// Allow approved residents to securely
+// NEW: PROTECTED PROFILE PHOTO VIEWER
 // retrieve their own custom profile picture.
-//
-// GET /api/profile/photo
+
 
 const profilePhotoViewRoutes =
   require('./profile-photo-view');
@@ -404,13 +400,6 @@ async function startServer() {
       'Firebase Admin SDK connected successfully!'
     );
 
-    // Use the configured host and port.
-    //
-    // Local default:
-    // 127.0.0.1:3000
-    //
-    // Production default:
-    // 0.0.0.0:<PORT>
 
     app.listen(PORT, HOST, () => {
 

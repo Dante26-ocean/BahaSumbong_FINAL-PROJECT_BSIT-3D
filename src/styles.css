@@ -28,3 +28,15 @@ app-root {
   display: block;
   min-height: 100dvh;
 }
+
+
+/* =========================================
+   ADMIN REPORTS LAYOUT STABILITY
+   ========================================= */
+
+/* Reserve scrollbar space to prevent UI
+   resizing when filtering community reports. */
+
+html:has(.reports-page) {
+  scrollbar-gutter: stable;
+}

@@ -1,0 +1,1026 @@
+
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a,
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =====================================
+   MAIN THEME
+===================================== */
+
+.my-reports-page {
+  --navy: #0d2440;
+  --pale: #e7f0fa;
+  --blue: #0866ff;
+  --border-color: #b3c3d2;
+
+  min-height: 100dvh;
+
+  background: var(--pale);
+  color: var(--navy);
+
+  font-family: Inter, Arial, sans-serif;
+}
+
+/* =====================================
+   DESKTOP SIDEBAR
+===================================== */
+
+.reports-sidebar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 auto 0 0;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 269px;
+  height: 100dvh;
+
+  padding: 25px 17px 22px;
+  overflow-y: auto;
+
+  background: var(--navy);
+  color: var(--pale);
+
+  transition: width 0.22s ease;
+}
+
+.sidebar-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+  padding: 0 8px;
+}
+
+.sidebar-logo {
+  width: 82px;
+  height: 82px;
+
+  object-fit: contain;
+
+  border-radius: 11px;
+  background: #fff;
+}
+
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+  color: var(--pale);
+}
+
+.sidebar-toggle mat-icon {
+  width: 31px;
+  height: 31px;
+  font-size: 31px;
+}
+
+.system-name {
+  margin: 18px 0 38px;
+
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.8px;
+
+  text-align: center;
+}
+
+/* =====================================
+   SIDEBAR LINKS
+===================================== */
+
+.sidebar-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+  min-height: 42px;
+  padding: 8px 12px;
+
+  border-radius: 8px;
+
+  text-decoration: none;
+  color: var(--pale);
+
+  font-size: 13px;
+}
+
+.side-link mat-icon {
+  flex: none;
+
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.side-link:hover,
+.side-link.active {
+  background: rgba(231, 240, 250, 0.2);
+}
+
+/* =====================================
+   SIDEBAR ACCOUNT
+===================================== */
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+  margin-top: auto;
+  padding: 17px 6px 0;
+
+  border-top: 1px solid rgba(
+    231, 240, 250, 0.25
+  );
+}
+
+.account-avatar {
+  flex: none;
+
+  width: 42px;
+  height: 42px;
+
+  object-fit: cover;
+
+  border-radius: 50%;
+  background: #fff;
+}
+
+.account-fallback {
+  width: 39px;
+  height: 39px;
+  font-size: 39px;
+}
+
+.account-text {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.account-text strong,
+.account-text small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.account-text strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.account-text small {
+  font-size: 10px;
+}
+
+/* =====================================
+   COLLAPSED SIDEBAR
+===================================== */
+
+.sidebar-collapsed .reports-sidebar {
+  width: 78px;
+}
+
+.sidebar-collapsed .sidebar-logo,
+.sidebar-collapsed .system-name,
+.sidebar-collapsed .side-link span,
+.sidebar-collapsed .account-text {
+  display: none;
+}
+
+.sidebar-collapsed .sidebar-logo-row,
+.sidebar-collapsed .side-link,
+.sidebar-collapsed .sidebar-account {
+  justify-content: center;
+}
+
+.sidebar-collapsed .sidebar-nav {
+  margin-top: 33px;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.reports-main {
+  margin-left: 269px;
+  min-height: 100dvh;
+
+  padding: 24px 32px 50px;
+
+  transition: margin-left 0.22s ease;
+}
+
+.sidebar-collapsed .reports-main {
+  margin-left: 78px;
+}
+
+.reports-content {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* Hide mobile-only elements on desktop. */
+
+.mobile-reports-header,
+.mobile-reports-nav {
+  display: none;
+}
+
+/* =====================================
+   DESKTOP TOPBAR
+===================================== */
+
+.reports-desktop-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+  min-height: 38px;
+
+  margin-bottom: 15px;
+}
+
+.back-home {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: var(--navy);
+  text-decoration: none;
+
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.back-home mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+/* =====================================
+   SEARCH BAR
+===================================== */
+
+.reports-search {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  width: min(100%, 310px);
+  height: 38px;
+
+  padding: 0 11px;
+
+  border: 1px solid #9bb0c5;
+  border-radius: 7px;
+
+  background: transparent;
+}
+
+.reports-search:focus-within {
+  border-color: var(--blue);
+  outline: 1px solid var(--blue);
+}
+
+.reports-search > mat-icon {
+  flex: none;
+
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+
+  color: var(--navy);
+}
+
+.reports-search input {
+  flex: 1;
+  min-width: 0;
+
+  height: 100%;
+
+  border: 0;
+  outline: 0;
+
+  background: transparent;
+  color: var(--navy);
+
+  font-size: 12px;
+}
+
+.reports-search input::placeholder {
+  color: #60748a;
+}
+
+/* =====================================
+   FIX 1: PREVENT DOUBLE SEARCH BAR
+===================================== */
+
+/* On desktop, only the top-right search is shown. */
+
+.reports-search.mobile-search {
+  display: none;
+}
+
+/* Keep the desktop search visible. */
+
+.reports-search.desktop-search {
+  display: flex;
+}
+
+/* =====================================
+   FIX 2: REMOVE BROWSER'S BUILT-IN X
+===================================== */
+
+/* Chrome, Edge, Safari and other WebKit browsers. */
+
+.reports-search
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Older Microsoft browsers. */
+
+.reports-search
+input[type="search"]::-ms-clear {
+  display: none;
+}
+
+/* =====================================
+   CUSTOM CLEAR SEARCH BUTTON
+===================================== */
+
+.clear-search {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: none;
+
+  width: 23px;
+  height: 23px;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+  color: var(--navy);
+}
+
+.clear-search mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.clear-search:hover {
+  color: var(--blue);
+}
+
+.clear-search:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* =====================================
+   STATUS FILTER TABS
+===================================== */
+
+.report-filters {
+  display: grid;
+
+  grid-template-columns: repeat(
+    4,
+    minmax(0, 1fr)
+  );
+
+  gap: 25px;
+  margin-bottom: 29px;
+}
+
+.filter-button {
+  position: relative;
+
+  min-width: 0;
+  height: 44px;
+
+  padding: 7px 9px;
+
+  border: 1px solid #b6c7d7;
+  border-radius: 6px;
+
+  background: var(--pale);
+  color: var(--navy);
+
+  box-shadow: 1px 2px 1px rgba(
+    13, 36, 64, 0.23
+  );
+
+  font-size: 14px;
+  text-align: center;
+
+  white-space: nowrap;
+}
+
+.filter-button:hover {
+  background: #dae8f6;
+}
+
+.filter-button.active::after {
+  content: "";
+
+  position: absolute;
+
+  left: 7%;
+  right: 7%;
+  bottom: 0;
+
+  height: 3px;
+
+  background: var(--navy);
+  border-radius: 2px;
+}
+
+.filter-button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* =====================================
+   REPORT LIST
+===================================== */
+
+.reports-list {
+  display: grid;
+  gap: 16px;
+}
+
+/* =====================================
+   INDIVIDUAL REPORT CARD
+===================================== */
+
+.report-card {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    90px
+    minmax(0, 1fr)
+    100px;
+
+  align-items: center;
+
+  gap: 22px;
+
+  min-height: 89px;
+  padding: 6px 12px;
+
+  border: 1px solid #b3c3d2;
+  border-radius: 12px;
+
+  background: var(--pale);
+
+  box-shadow: 1px 2px 1px rgba(
+    13, 36, 64, 0.25
+  );
+
+  color: var(--navy);
+  text-decoration: none;
+
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.report-card:hover {
+  border-color: #7d9bb9;
+  background: #dceaf8;
+}
+
+.report-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* =====================================
+   REPORT PHOTO THUMBNAIL
+===================================== */
+
+.report-thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 90px;
+  height: 79px;
+
+  overflow: hidden;
+
+  border-radius: 5px;
+
+  background: #d5e1ed;
+  color: #66829d;
+}
+
+.report-thumbnail img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.report-thumbnail mat-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+}
+
+/* =====================================
+   REPORT TEXT
+===================================== */
+
+.report-information {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+  gap: 6px;
+}
+
+.report-information h2 {
+  margin: 0;
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-information p {
+  margin: 0;
+
+  font-size: 11px;
+  line-height: 1.2;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-date {
+  color: #2b455f;
+  font-size: 10px !important;
+}
+
+/* =====================================
+   REPORT STATUS LABEL
+===================================== */
+
+.report-status {
+  justify-self: end;
+  align-self: end;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 95px;
+  min-height: 21px;
+
+  margin-bottom: 10px;
+  padding: 3px 7px;
+
+  border-radius: 4px;
+
+  color: var(--navy);
+  background: #cbd9e6;
+
+  white-space: nowrap;
+  text-align: center;
+
+  font-size: 10px;
+}
+
+.report-status.status-pending {
+  background: #e9a3a9;
+  color: #8e2429;
+}
+
+.report-status.status-progress {
+  background: #dce68b;
+  color: #818b00;
+}
+
+.report-status.status-resolved {
+  background: #1ac66c;
+  color: #083b25;
+}
+
+.report-status.status-rejected {
+  background: #b7c1cc;
+  color: #4e1725;
+}
+
+/* =====================================
+   LOADING / EMPTY / ERROR STATES
+===================================== */
+
+.reports-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 230px;
+  padding: 30px 20px;
+
+  border: 1px solid #b5c6d8;
+  border-radius: 12px;
+
+  text-align: center;
+}
+
+.reports-message mat-icon {
+  width: 44px;
+  height: 44px;
+  font-size: 44px;
+
+  color: #627f9b;
+}
+
+.reports-message h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.reports-message p {
+  margin: 0;
+  max-width: 350px;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reports-message.error {
+  color: #9b2323;
+}
+
+.new-report-link,
+.reset-filters-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 37px;
+  padding: 9px 17px;
+
+  border: 1px solid var(--navy);
+  border-radius: 7px;
+
+  background: var(--navy);
+  color: #fff;
+
+  text-decoration: none;
+  font-size: 12px;
+}
+
+/* =====================================
+   TABLET AND MOBILE
+===================================== */
+
+@media (max-width: 900px) {
+
+  /* HIDE DESKTOP SIDEBAR */
+
+  .reports-sidebar,
+  .reports-desktop-topbar {
+    display: none;
+  }
+
+  /* MOBILE TOP HEADER */
+
+  .mobile-reports-header {
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    height: 70px;
+    padding: 0 19px;
+
+    border-radius: 0 0 7px 7px;
+
+    background: var(--navy);
+    color: var(--pale);
+
+    font-size: 16px;
+  }
+
+  .mobile-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--pale);
+    text-decoration: none;
+  }
+
+  .mobile-back mat-icon {
+    width: 25px;
+    height: 25px;
+    font-size: 25px;
+  }
+
+  /* MOBILE MAIN */
+
+  .reports-main,
+  .sidebar-collapsed .reports-main {
+    margin-left: 0;
+
+    padding: 18px 10px 90px;
+  }
+
+  .reports-content {
+    max-width: 720px;
+  }
+
+  /* =====================================
+     MOBILE SEARCH
+  ===================================== */
+
+  /* Display only the mobile search bar. */
+
+  .reports-search.mobile-search {
+    display: flex;
+
+    width: 100%;
+    height: 37px;
+
+    margin-bottom: 18px;
+  }
+
+  .mobile-search input {
+    font-size: 12px;
+  }
+
+  /* =====================================
+     MOBILE FILTER TABS
+  ===================================== */
+
+  .report-filters {
+    grid-template-columns: repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+    gap: 9px;
+    margin-bottom: 26px;
+  }
+
+  .filter-button {
+    height: 37px;
+    padding: 6px 3px;
+
+    font-size: 11px;
+    border-radius: 7px;
+  }
+
+  .filter-button.active::after {
+    height: 3px;
+  }
+
+  /* =====================================
+     MOBILE REPORT CARDS
+  ===================================== */
+
+  .reports-list {
+    gap: 17px;
+  }
+
+  .report-card {
+    grid-template-columns:
+      83px
+      minmax(0, 1fr);
+
+    gap: 13px;
+
+    min-height: 91px;
+    padding: 6px 8px;
+
+    border-radius: 14px;
+  }
+
+  .report-thumbnail {
+    width: 83px;
+    height: 76px;
+  }
+
+  .report-information {
+    gap: 4px;
+    align-self: start;
+
+    padding-top: 5px;
+    padding-bottom: 14px;
+  }
+
+  .report-information h2 {
+    font-size: 12px;
+  }
+
+  .report-information p {
+    font-size: 11px;
+  }
+
+  .report-information .report-date {
+    font-size: 10px !important;
+  }
+
+  /* STATUS AT LOWER RIGHT */
+
+  .report-status {
+    position: absolute;
+
+    right: 10px;
+    bottom: 9px;
+
+    min-width: 0;
+    min-height: 17px;
+    max-width: 90px;
+
+    margin: 0;
+    padding: 2px 5px;
+
+    border-radius: 4px;
+
+    font-size: 9px;
+  }
+
+  /* =====================================
+     MOBILE BOTTOM NAVIGATION
+  ===================================== */
+
+  .mobile-reports-nav {
+    position: fixed;
+    z-index: 15;
+
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    display: grid;
+
+    grid-template-columns: repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
+    height: calc(
+      56px + env(safe-area-inset-bottom, 0px)
+    );
+
+    padding-bottom:
+      env(safe-area-inset-bottom, 0px);
+
+    border-top: 1px solid #abbac9;
+
+    background: var(--pale);
+  }
+
+  .mobile-reports-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0;
+
+    color: var(--navy);
+    text-decoration: none;
+
+    font-size: 9px;
+  }
+
+  .mobile-reports-nav a mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+  }
+
+  .mobile-reports-nav a.active {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .reports-message {
+    min-height: 190px;
+    padding: 22px 14px;
+  }
+}
+
+/* =====================================
+   SMALL MOBILE DEVICES
+===================================== */
+
+@media (max-width: 360px) {
+
+  .reports-main,
+  .sidebar-collapsed .reports-main {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .report-filters {
+    gap: 6px;
+  }
+
+  .filter-button {
+    font-size: 10px;
+  }
+
+  .report-card {
+    grid-template-columns:
+      75px
+      minmax(0, 1fr);
+
+    gap: 10px;
+  }
+
+  .report-thumbnail {
+    width: 75px;
+    height: 73px;
+  }
+
+  .report-information h2 {
+    font-size: 11px;
+  }
+
+  .report-information p {
+    font-size: 10px;
+  }
+
+  .report-status {
+    font-size: 8px;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .reports-sidebar,
+  .reports-main,
+  .report-card {
+    transition: none;
+  }
+}
